@@ -6,6 +6,7 @@ from pyspark.sql import SparkSession
 spark = SparkSession.builder \
     .appName("example") \
     .master("local[*]") \
+    .config("spark.python.worker.timeout", "120") \
     .getOrCreate()
 
 
