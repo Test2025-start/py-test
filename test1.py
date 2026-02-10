@@ -56,17 +56,23 @@ import pandas as pd
 #newdict = {key:len(key) for key in listdemo}
 #print(newdict)
 
-file_path = r'D:\599663\tylaChoi\py-test\file_demo.sql'
-str=r"545"
 
-with open(file_path,'a+') as fp:
-    print(fp.name)
+# 打开目录的
+#file_path = r'D:\599663\tylaChoi\py-test\file_demo.sql'
+#str=r"545"
 
-    #file_demo = open(file_path, 'a+')
-    fp.write('\n' + str)
-    fp.seek(0)
-    print(fp.read())
-    #print(fp.readline())
+#with open(file_path,'a+') as fp:
+#    print(fp.name)
 
-curr_dir = os.getcwd()
-print(curr_dir)
+#    #file_demo = open(file_path, 'a+')
+#    fp.write('\n' + str)
+#    fp.seek(0)
+#    print(fp.read())
+#    #print(fp.readline())
+
+#curr_dir = os.getcwd()
+#print(curr_dir)
+
+
+test = os.getcwd()
+print(test)
