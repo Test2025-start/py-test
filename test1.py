@@ -74,5 +74,13 @@ import pandas as pd
 #print(curr_dir)
 
 
-test = os.getcwd()
-print(test)
+#test = os.getcwd()
+#print(test)
+
+list = [1,2,3,4,5,6,7,8,9,10]
+it = iter(list)
+#while True:
+#    print(next(it))
+
+for x in it:
+    print(x)

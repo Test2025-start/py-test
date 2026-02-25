@@ -1,0 +1,4 @@
+# 爬虫项目依赖（从小白到精英）
+requests>=2.28.0
+beautifulsoup4>=4.11.0
+openpyxl>=3.0.0
