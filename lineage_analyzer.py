@@ -493,3 +493,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+#使用方法：py -3 d:\599663\tylaChoi\py-test\lineage_analyzer.py -p D:\Git\bigdata-pms-operator-main -t ads_pms.ads_pms_emp_opt_perf_month -d both
