@@ -1,0 +1,29 @@
+{
+  "tasks": [
+    {
+      "name": "dwd_user_info_task",
+      "target_table": "dwd_user_info",
+      "source_tables": ["ods_user_basic", "ods_user_extend"]
+    },
+    {
+      "name": "dwd_order_detail_task",
+      "target_table": "dwd_order_detail",
+      "source_tables": ["ods_order", "ods_order_item", "ods_product"]
+    },
+    {
+      "name": "dws_user_order_summary_task",
+      "target_table": "dws_user_order_summary",
+      "source_tables": ["dwd_user_info", "dwd_order_detail"]
+    },
+    {
+      "name": "ads_user_analysis_task",
+      "target_table": "ads_user_analysis",
+      "source_tables": ["dws_user_order_summary", "dwd_user_info"]
+    },
+    {
+      "name": "ads_sales_report_task",
+      "target_table": "ads_sales_report",
+      "source_tables": ["dws_user_order_summary", "dwd_order_detail"]
+    }
+  ]
+}
