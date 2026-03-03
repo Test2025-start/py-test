@@ -1,0 +1,5641 @@
+{
+  "target": "ads_pms.ads_pms_emp_opt_perf_month",
+  "direct_deps": [
+    "dws_pms.dws_pms_emp_opt_perf_month"
+  ],
+  "tasks": [
+    "src\\main\\script\\subitem\\opt_ads\\kernel\\job_insert_ads_pms_emp_opt_perf_month.sql"
+  ],
+  "upstream_count": 1266,
+  "upstream": {
+    "dws_pms.dws_pms_emp_opt_perf_month": {
+      "level": 1,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_month.sql"
+      ]
+    },
+    "v_employee_score": {
+      "level": 3,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special": {
+      "level": 28,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special.sql"
+      ]
+    },
+    "vdm_oc_pub.v_o_pms_operator_modulus_main_config": {
+      "level": 31,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_perf_month_basic": {
+      "level": 3,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_month_basic.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_perf_lock_user": {
+      "level": 5,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_perf_lock_user.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_organ_last_stage_detail": {
+      "level": 15,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_organ_last_stage_detail.sql"
+      ]
+    },
+    "unnest": {
+      "level": 30,
+      "tasks": []
+    },
+    "v_organ_id_spait": {
+      "level": 17,
+      "tasks": []
+    },
+    "v_organ_id_remove_repeat": {
+      "level": 17,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_pms_department_month": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_metric": {
+      "level": 27,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_metric.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_metric_detail": {
+      "level": 24,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_metric.sql"
+      ]
+    },
+    "v_dws_pms_emp_opt_pub_config_metric": {
+      "level": 27,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pms_operator_modulus_price_config": {
+      "level": 27,
+      "tasks": []
+    },
+    "v_basic_amount_sum3": {
+      "level": 5,
+      "tasks": []
+    },
+    "v_no_base_range_flag_days": {
+      "level": 5,
+      "tasks": []
+    },
+    "v_manager_demotion_post_wage_config": {
+      "level": 5,
+      "tasks": []
+    },
+    "v_basic_amount_sum1": {
+      "level": 5,
+      "tasks": []
+    },
+    "v_tmp_pms_emp_opt_employee_lock_user": {
+      "level": 5,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_min_salary": {
+      "level": 7,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_min_salary.sql"
+      ]
+    },
+    "config_new_emp_min_salary_tmp_2": {
+      "level": 9,
+      "tasks": []
+    },
+    "config_new_emp_min_salary_tmp": {
+      "level": 9,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_split": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_split.sql"
+      ]
+    },
+    "v_split_handle": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_detail": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_detail.sql"
+      ]
+    },
+    "v_modulus_detail_dealwith_440_pre": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_modulus_detail_dealwith_440_mid": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_modulus_detail_dealwith_440_res": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_modulus_detail_mid": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pms_opt_metric": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_modulus_supplement_detail": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_metric_unit_price_diff": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_performance_employee_month": {
+      "level": 2,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_performance_employee_month.sql"
+      ]
+    },
+    "dim_oc.dim_oc_pms_performance_employee_day": {
+      "level": 4,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_pms_performance_employee_month": {
+      "level": 31,
+      "tasks": []
+    },
+    "dim_oc_opt_performance_employee_month": {
+      "level": 31,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_hrms_temporary_worker": {
+      "level": 31,
+      "tasks": []
+    },
+    "v_guarantee_second_entry_config": {
+      "level": 31,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_pms_organ_modulus_consume": {
+      "level": 30,
+      "tasks": []
+    },
+    "get_duty_name_arr": {
+      "level": 9,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_employee_basic_tag": {
+      "level": 5,
+      "tasks": []
+    },
+    "v_special_employee_attendance_info": {
+      "level": 5,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_new_emp_min_salary": {
+      "level": 6,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_new_emp_min_salary.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_organ_cross_detail": {
+      "level": 7,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_operator_modulus_main_config": {
+      "level": 7,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_config_entry_interval": {
+      "level": 6,
+      "tasks": []
+    },
+    "v_basic_amount_sum2": {
+      "level": 5,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_pms_attendance_month": {
+      "level": 10,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_v_basic_amount_sum2_tmp": {
+      "level": 5,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_hrms_companyholiday": {
+      "level": 9,
+      "tasks": []
+    },
+    "v_employee_tag": {
+      "level": 5,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_no_base_config": {
+      "level": 7,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_no_base_config.sql"
+      ]
+    },
+    "v_no_base_config": {
+      "level": 8,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_special_employee_attendance_info_date_detail": {
+      "level": 4,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_month_basic.sql"
+      ]
+    },
+    "v_ration_dim_date": {
+      "level": 4,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_employee_lock_user": {
+      "level": 4,
+      "tasks": []
+    },
+    "v_dwd_oc_hrms_attendance_schedule": {
+      "level": 4,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_hrms_attendance_schedule": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_dim_oc_hrms_companyholiday": {
+      "level": 4,
+      "tasks": []
+    },
+    "idm.pms_performance_time_dim": {
+      "level": 29,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_perf_daily": {
+      "level": 4,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_daily.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_abnormal_perf_dict": {
+      "level": 6,
+      "tasks": []
+    },
+    "v_hr_traning_teaching_sign_record": {
+      "level": 6,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_pms_perf_employee_support_detail": {
+      "level": 30,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_is_second_entry": {
+      "level": 6,
+      "tasks": []
+    },
+    "v_new_emp_traning_days": {
+      "level": 6,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pms_config": {
+      "level": 6,
+      "tasks": []
+    },
+    "v_pms_emp_opt_new_emp_entry_days": {
+      "level": 6,
+      "tasks": []
+    },
+    "tmp_2": {
+      "level": 27,
+      "tasks": []
+    },
+    "v_performance_check": {
+      "level": 6,
+      "tasks": []
+    },
+    "tmp_1": {
+      "level": 27,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_perf_neutral_gear_duration": {
+      "level": 6,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_neutral_gear_duration.sql"
+      ]
+    },
+    "v_tmp_attendance_schedule_day": {
+      "level": 7,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_performance_employee_day": {
+      "level": 4,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_performance_employee_day.sql"
+      ]
+    },
+    "v_duty_no_share_config": {
+      "level": 30,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_support_employee_support": {
+      "level": 30,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_main_data_employee": {
+      "level": 30,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_pub_duty_no_share_config": {
+      "level": 30,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_pms_organ_lower_level_tag_month": {
+      "level": 30,
+      "tasks": []
+    },
+    "v_hrms_employee_support_day": {
+      "level": 30,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_performance_employee_day": {
+      "level": 30,
+      "tasks": []
+    },
+    "v_duty_no_share_config_2": {
+      "level": 30,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_perf_amount_detail": {
+      "level": 7,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_amount_detail.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_miss_scan_discount": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_miss_scan_discount.sql"
+      ]
+    },
+    "v_opt_perf_amount_detail_3": {
+      "level": 8,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_vehicle_allowance_person_version_detail": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_vehicle_allowance_person_version_detail.sql"
+      ]
+    },
+    "v_vehicle_allowance_emp_detail": {
+      "level": 9,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_vehicle_allowance_ceiling": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_vehicle_allowance_ceiling.sql"
+      ]
+    },
+    "v_emp_opt_pub_config_special_emp_tmp": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_emp_opt_pub_config_special_organ_tmp": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_emp_opt_pub_config_special_tmp": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_emp_opt_pub_config_special_organ_tmp_1": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_emp_opt_pub_config_special_union_tmp": {
+      "level": 10,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_work": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_work.sql"
+      ]
+    },
+    "metric_hierarchy_sort_handle": {
+      "level": 9,
+      "tasks": []
+    },
+    "step_hierarchy_sort_handle": {
+      "level": 9,
+      "tasks": []
+    },
+    "pms_emp_organ_detail": {
+      "level": 9,
+      "tasks": []
+    },
+    "modulus_handle": {
+      "level": 9,
+      "tasks": []
+    },
+    "organ_hierarchy_sort_handle": {
+      "level": 9,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_goods_allowance": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_goods_allowance.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_overtime": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_overtime.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special_pickup_support": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special_pickup_support.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_high_insured": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_high_insured.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_allocation_difficulty": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_allocation_difficulty.sql"
+      ]
+    },
+    "v_modulus_allocation_difficulty": {
+      "level": 9,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_vms_car_charge": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_clear_cargo_scan": {
+      "level": 27,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_temporary": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_temporary.sql"
+      ]
+    },
+    "v_opt_perf_amount_detail_2": {
+      "level": 8,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_vms_vehicle_info_plate_user_his": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_suit": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_suit.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special_partner_discount": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special_partner_discount.sql"
+      ]
+    },
+    "v_opt_pub_config_special_partner_discount": {
+      "level": 9,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special_card_support_config": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special_card_support.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_perf_metric_detail": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_metric_detail.sql"
+      ]
+    },
+    "v_dws_pms_emp_opt_perf_metric_detail_result": {
+      "level": 9,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_trust_customer_discount": {
+      "level": 9,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_trust_customer_discount.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_perf_waybill_detail": {
+      "level": 9,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_waybill_detail.sql"
+      ]
+    },
+    "node_id_name": {
+      "level": 10,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_metric_detail_merge": {
+      "level": 10,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_metric_detail_merge_delivery.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_metric_detail_merge_driving.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_metric_detail_merge_handover.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_metric_detail_merge_pickup.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_metric_detail_merge_transfer.sql"
+      ]
+    },
+    "tmp_pms_emp_opt_batch_basic_info": {
+      "level": 11,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_waybill_report": {
+      "level": 26,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_waybill_report.sql"
+      ]
+    },
+    "v_tmp_pms_opt_pub_waybill_report": {
+      "level": 27,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_waybill_detail": {
+      "level": 10,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_waybill_detail.sql"
+      ]
+    },
+    "vdm_oc_pub.v_o_oms_waybill_goods_size": {
+      "level": 28,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_oms_waybill_detail": {
+      "level": 29,
+      "tasks": []
+    },
+    "v_waybill_asset_cnt": {
+      "level": 28,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_hrms_employee": {
+      "level": 28,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_perf_weight_modulus": {
+      "level": 28,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_perf_weight.sql"
+      ]
+    },
+    "v_emp_phone_1": {
+      "level": 28,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_repeat_report_waybill": {
+      "level": 28,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_repeat_report_waybill.sql"
+      ]
+    },
+    "v_oms_waybill_detail_exclude": {
+      "level": 29,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_pickup_waybill_report_repeat_upload": {
+      "level": 29,
+      "tasks": []
+    },
+    "v_report_repeat_upload_basic": {
+      "level": 29,
+      "tasks": []
+    },
+    "v_report_repeat_upload_min": {
+      "level": 29,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_waybill_report": {
+      "level": 29,
+      "tasks": []
+    },
+    "modulus_perf_weight": {
+      "level": 28,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_pickup_waybill_package_type_confirm": {
+      "level": 28,
+      "tasks": []
+    },
+    "v_limit_pub_config_special": {
+      "level": 20,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_wooden_frame": {
+      "level": 28,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_oms_elec_waybill_detail": {
+      "level": 28,
+      "tasks": []
+    },
+    "v_emp_phone_2": {
+      "level": 28,
+      "tasks": []
+    },
+    "v_tmp_operator_modulus_main_config": {
+      "level": 28,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_vts_transport_order": {
+      "level": 28,
+      "tasks": []
+    },
+    "v_c2c_pub_config_special": {
+      "level": 28,
+      "tasks": []
+    },
+    "opt_pub_waybill_detail": {
+      "level": 28,
+      "tasks": []
+    },
+    "v_before_wooden_frame_size": {
+      "level": 28,
+      "tasks": []
+    },
+    "dim_oc_oms_waybill_detail_size": {
+      "level": 28,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_delivery_sign_report_scan_detail": {
+      "level": 28,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_vts_fullcar_order": {
+      "level": 28,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_vts_transport_waybill": {
+      "level": 28,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_scan_asset_count_waybill": {
+      "level": 28,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_scan_asset_count_waybill.sql"
+      ]
+    },
+    "v_blend_operation_asset_batch_2": {
+      "level": 29,
+      "tasks": []
+    },
+    "v_blend_operation_asset_batch_1": {
+      "level": 29,
+      "tasks": []
+    },
+    "v_blend_operation_asset_batch_3": {
+      "level": 29,
+      "tasks": []
+    },
+    "v_blend_operation_asset_batch_4": {
+      "level": 29,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_blend_operation_asset_batch": {
+      "level": 29,
+      "tasks": []
+    },
+    "v_pda_wooden_frame": {
+      "level": 28,
+      "tasks": []
+    },
+    "v_driver_package_type": {
+      "level": 28,
+      "tasks": []
+    },
+    "pickup_batch": {
+      "level": 11,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_batch_basic_info_delivery": {
+      "level": 11,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_metric_detail": {
+      "level": 11,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_added_fee.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_coaming_crate.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_new_energy_recycle.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_receipt.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_receipt.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_special.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_special.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_special.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_special.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_special.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_special.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_metric_detail_turnover_box.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_clear_scanning": {
+      "level": 26,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_clear_scanning.sql"
+      ]
+    },
+    "v_tmp_pms_opt_pub_clear_scanning": {
+      "level": 27,
+      "tasks": []
+    },
+    "v_waybill_merge_metric_dealwith": {
+      "level": 12,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_ecs_agent_wq_expenses_task_extend": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_waybill_explode_share_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_take_goods_sign_discount": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_take_goods_sign_discount.sql"
+      ]
+    },
+    "v_config_json_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_config_json_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_config_json_3": {
+      "level": 14,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_pms_organ_last_stage_detail": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pd_added_value_fee": {
+      "level": 25,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_added_value_fee.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_added_value_fee": {
+      "level": 22,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_added_value_fee.sql"
+      ]
+    },
+    "v_pda_blend_work_order": {
+      "level": 26,
+      "tasks": []
+    },
+    "v_waybill_details_1": {
+      "level": 26,
+      "tasks": []
+    },
+    "v_tmp_pms_value_added_fee": {
+      "level": 26,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_added_value_fee": {
+      "level": 26,
+      "tasks": []
+    },
+    "v_tmp_pms_value_added_fee_union_pre": {
+      "level": 25,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pms_added_value_fee": {
+      "level": 25,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_work_order_added_value_fee": {
+      "level": 24,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_added_value_fee.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_sign_report": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_sign_report.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_sign_report": {
+      "level": 27,
+      "tasks": []
+    },
+    "v_tmp_pms_opt_pub_sign_report": {
+      "level": 27,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_finance_approve": {
+      "level": 24,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_finance_approve.sql"
+      ]
+    },
+    "vdm_oc_pub.v_o_fms_finance_audit_incream_value_info": {
+      "level": 27,
+      "tasks": []
+    },
+    "tmp_3": {
+      "level": 27,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_follow": {
+      "level": 27,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_fms_finance_approve": {
+      "level": 27,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_blend_work_order": {
+      "level": 24,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_sign_report_real": {
+      "level": 24,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_sign_report_real.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_pms_sign_report_real": {
+      "level": 27,
+      "tasks": []
+    },
+    "v_tmp_pms_opt_pub_sign_report_real": {
+      "level": 27,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_delivery_part_sign_report": {
+      "level": 23,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_waybill_report_real": {
+      "level": 24,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_waybill_report_real.sql"
+      ]
+    },
+    "v_tmp_pms_opt_pub_waybill_report_real": {
+      "level": 27,
+      "tasks": []
+    },
+    "vdm_oc_pub.i_pda_pms_waybill_report_real": {
+      "level": 27,
+      "tasks": []
+    },
+    "v_modulus_appreciation": {
+      "level": 24,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_pub_added_value_fee_pre": {
+      "level": 24,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pda_added_value_fee": {
+      "level": 23,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_added_value_fee.sql"
+      ]
+    },
+    "v_waybill_details_2": {
+      "level": 23,
+      "tasks": []
+    },
+    "v_stairs_delivery_core": {
+      "level": 12,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pms_operator_wooden_recycle": {
+      "level": 12,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_basic_node_group_id_merge_his": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_operator_clear_goods_network_config": {
+      "level": 12,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_ecs_agent_wq_expenses_task": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_config_metric_spacic": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_waybill_explode": {
+      "level": 13,
+      "tasks": []
+    },
+    "ads_pms.ads_pms_emp_opt_delivery_waybill_batch_merge_cm": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_emp_opt_delivery_waybill_batch": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_transit_box_use_2": {
+      "level": 12,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_turnover_box": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_take_goods_sign_waybill": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_take_goods_sign_waybill.sql"
+      ]
+    },
+    "v_route_raw_control_basic_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_route_raw_control": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_route_raw_control.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_route_raw_control": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_route_raw_control_basic_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_delivery_metric_detail_fulvehl": {
+      "level": 12,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pms_operator_fee_apply": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_transit_box_use_4": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_stairs_delivery_core_3": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_delivery_metric_detail": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_fulvehl_cost_time": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_fulvehl_cost_time.sql"
+      ]
+    },
+    "v_o_vts_transport_order": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_checkin": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_delivery_fulvehl_total_cost_time": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_car_in_out_time_1": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_car_in_out_time": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pickup_load_unload_fee": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_pickup_load_unload_fee.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_emp_opt_delivery_fulvehl_total_cost_time": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_delivery_fulvehl_total_cost_time_result": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_tmp_pms_emp_opt_fulvehl_pickup_other_time_batch": {
+      "level": 15,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_vts_car_type_config": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_waybill_others_cost_time_detail": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_car_in_out_time_2": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_fulvehl_delivery_pda_car_other_time_merge": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_fulvehl_cost_time.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_all_module_combine_detail": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_all_module_combine_detail.sql"
+      ]
+    },
+    "v_pms_emp_opt_pub_checkin_delivery": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_waybill_report": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_union": {
+      "level": 16,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_handover_scan": {
+      "level": 24,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_sign_report": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_transfer_arrive_goods": {
+      "level": 16,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_transfer_arrive_goods": {
+      "level": 20,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_transfer_arrive_goods.sql"
+      ]
+    },
+    "v_transfer_arrive_goods_tmp": {
+      "level": 21,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_basic_node_group_name_merge_his": {
+      "level": 21,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_transfer_arrive_goods": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_handover_scan": {
+      "level": 16,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_checkin": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_checkin.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_checkin": {
+      "level": 17,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_checkin": {
+      "level": 17,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_checkin_pickup": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_waybill_others_cost_time_result": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_emp_opt_fulvehl_delivery_time_in_out_time_batch_repationship": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_fulvehl_delivery_other_time": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_fulvehl_cost_time.sql"
+      ]
+    },
+    "v_tmp_pms_emp_opt_delivery_fulvehl_with_config": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_delivery_fulvehl_others_cost_time": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_emp_opt_fulvehl_delivery_time_other_operate_invalid_time": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_o_vts_car_type_config_max_limit": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_car_in_out_time_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_full_vehicle_car_in_out_time": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_stairs_delivery": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_stairs_delivery.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_stairs_delivery": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_stairs_delivery": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_wooden_recycle": {
+      "level": 12,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pms_operator_waybill_modulus_audit": {
+      "level": 12,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_ecs_wq_goods": {
+      "level": 12,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_ims_liquid_asset_recycle": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_coaming_crate_data_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_clear_scanning_core": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_coaming_crate_data_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_delivery_metric_child_parent_detail": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_delivery_waybill_detail": {
+      "level": 12,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_ecs_agent_wq_goods_expense_detail": {
+      "level": 12,
+      "tasks": []
+    },
+    "ads_pms.ads_pms_emp_opt_pub_stairs_audit_detail_merge_cm": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_ecs_wq_goods": {
+      "level": 12,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_receipt_envelope": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_coaming_crate_data_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_special_metric_detail": {
+      "level": 12,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_coaming_crate": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_coaming_crate_data_4": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_added_value_fee": {
+      "level": 12,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pms_operator_clear_gonetwork_config": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_child_parent_cnt": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_transit_box_use": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_transit_box_use_3": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_fullcar_package_discount": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_fullcar_package_discount.sql"
+      ]
+    },
+    "v_stairs_delivery_core_1": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_stairs_config_metric": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_stairs_delivery_core_2": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_stairs_modulus_main_config": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_remove_wooden": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_remove_wooden.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_remove_wooden": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_wooden_frame_good_size_detail": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_o_pda_wooden_frame": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_o_wooden_size_detail_pre": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_o_wooden_size_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pub_special_con_config_special": {
+      "level": 20,
+      "tasks": []
+    },
+    "v_waybill_explode_share_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_waybill_detail": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_waybill_detail.sql"
+      ]
+    },
+    "v_cold_chain_cost_time": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_waybill_explode_share_ratio_merge": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_delivery_operator_scan_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_waybill_checkin_detail": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_waybill_checkin_detail.sql"
+      ]
+    },
+    "checkin_detail_tmp": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_checkin": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pms_performance_employee": {
+      "level": 14,
+      "tasks": []
+    },
+    "checkin_detail_tmp2": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pd_satisfied_customer_code": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_satisfaction_detail.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pd_satisfied_customer_address": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_satisfaction_detail.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pd_satisfied_phone": {
+      "level": 15,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_satisfaction_detail.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_coo_satisfaction_detail": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_waybill_basic": {
+      "level": 20,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_waybill_basic.sql"
+      ]
+    },
+    "v_part_delivery_base": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_exclude_customer": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_dws_pms_opt_pub_child_order": {
+      "level": 21,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_read_to_send": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_read_to_send.sql"
+      ]
+    },
+    "v_dwd_oc_pda_read_to_send": {
+      "level": 22,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_read_to_send": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_pda_route_raw_control": {
+      "level": 21,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_receipt_waybill": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_receipt_waybill.sql"
+      ]
+    },
+    "vdm_oc_pub.v_o_pda_delivery_receipt_scan": {
+      "level": 22,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_tms_receipt_waybill": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_o_receipt_scan": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_config_special": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_dwd_oc_tms_receipt_waybill": {
+      "level": 22,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_crm_customer": {
+      "level": 21,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_delivery_receipt_check": {
+      "level": 21,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_child_order": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_child_order.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_parent_relation": {
+      "level": 22,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_delivery_part_delivery_management": {
+      "level": 23,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_exc_full_task_waybill": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_exc_full_task_waybill.sql"
+      ]
+    },
+    "vdm_oc_pub.v_o_tms_chartered_car_task_waybill": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_trunkline_waybill": {
+      "level": 22,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_chartered_car_task": {
+      "level": 22,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_special_line_info": {
+      "level": 22,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_trunkline_waybill": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_tms_chartered_car_task_waybill": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_tms_chartered_car_task": {
+      "level": 22,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_trunkline": {
+      "level": 22,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_partial_delivery_perf_weight": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_partial_delivery_perf_weight.sql"
+      ]
+    },
+    "vdm_oc_pub.v_o_pda_delivery_part_delivery_size": {
+      "level": 23,
+      "tasks": []
+    },
+    "v_part_delivery_management_upload_log": {
+      "level": 23,
+      "tasks": []
+    },
+    "v_part_delivery_management_base": {
+      "level": 23,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_part_sign_report": {
+      "level": 23,
+      "tasks": []
+    },
+    "v_part_delivery_size_log": {
+      "level": 23,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_part_delivery_management_upload_log": {
+      "level": 23,
+      "tasks": []
+    },
+    "v_partial_delivery_info": {
+      "level": 23,
+      "tasks": []
+    },
+    "v_partail_number_sign_report_sacn": {
+      "level": 23,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_delivery_part_delivery_management_upload_log": {
+      "level": 23,
+      "tasks": []
+    },
+    "v_part_delivery_management": {
+      "level": 23,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_delivery_part_delivery_size_log": {
+      "level": 23,
+      "tasks": []
+    },
+    "v_part_sign_report": {
+      "level": 23,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_handover_scan_basic": {
+      "level": 22,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_handover_scan_basic.sql"
+      ]
+    },
+    "tmp1": {
+      "level": 24,
+      "tasks": []
+    },
+    "v_tmp_dws_pms_pda_handover_scan_2": {
+      "level": 24,
+      "tasks": []
+    },
+    "v_scan_asset_count_delivery_waybill": {
+      "level": 24,
+      "tasks": []
+    },
+    "v_scan_asset_count_load_waybill": {
+      "level": 24,
+      "tasks": []
+    },
+    "v_tmp_dws_pms_pda_handover_scan": {
+      "level": 24,
+      "tasks": []
+    },
+    "v_tmp_dws_pms_pda_handover_scan_4": {
+      "level": 24,
+      "tasks": []
+    },
+    "v_tmp_dws_pms_pda_handover_scan_3": {
+      "level": 24,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_part_delivery_management": {
+      "level": 23,
+      "tasks": []
+    },
+    "v_part_delivery_size_partial_volume": {
+      "level": 23,
+      "tasks": []
+    },
+    "as": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_o_receipt_check": {
+      "level": 21,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_delivery_waybill_scan_basic": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_ecs_agent_warehouse_appoint": {
+      "level": 11,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_customer_discount_batch": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_waybill_batch.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_customer_batch_new": {
+      "level": 19,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_waybill_batch.sql"
+      ]
+    },
+    "v_delivery_waybill_batch_3": {
+      "level": 19,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_delivery_waybill_basic": {
+      "level": 19,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_delivery_waybill_time_batch_union": {
+      "level": 19,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_waybill_sign_in_time_batch_pre": {
+      "level": 18,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_waybill_batch.sql"
+      ]
+    },
+    "v_o_delivery_batch_1": {
+      "level": 18,
+      "tasks": []
+    },
+    "v_delivery_customer_batch_new_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_waybill_sign_uploader_time_batch": {
+      "level": 17,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_waybill_batch.sql"
+      ]
+    },
+    "v_delivery_batch_ready_0": {
+      "level": 18,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_delivery_node_batch": {
+      "level": 18,
+      "tasks": []
+    },
+    "v_delivery_waybill_batch_ready_3": {
+      "level": 17,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_waybill_sign_in_time_batch": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_waybill_batch.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_emp_opt_delivery_waybill_special_customer_batch": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_delivery_batch_ready_2": {
+      "level": 17,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_delivery_waybill_in_out_node_merge_batch": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_delivery_node_batch_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_delivery_customer_batch_new_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_delivery_node_batch_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_waybill_sign_uploader_time_batch_pre": {
+      "level": 16,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_waybill_batch.sql"
+      ]
+    },
+    "v_delivery_waybill_batch_2": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_delivery_waybill_batch_ready_4": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_delivery_batch_ready_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_o_delivery_batch_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_delivery_waybill_batch_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_waybill_special_customer_batch": {
+      "level": 15,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_waybill_batch.sql"
+      ]
+    },
+    "v_delivery_batch_ready_4": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_delivery_batch_ready": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_delivery_waybill_batch_ready_1": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_delivery_waybill_batch_ready_2": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_delivery_waybill_batch_0": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_route_raw_control_pre": {
+      "level": 15,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_route_raw_control_pre.sql"
+      ]
+    },
+    "v_tmp_emp_opt_pub_route_raw_control_pre": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_tmp_emp_opt_pub_route_raw_control_pre_2": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_o_ecs_agent_warehouse_appoint_exist": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_scan_explode_share_result": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_o_ecs_agent_warehouse_appoint": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_customer_discount_batch_votes_sum": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_waybill_batch": {
+      "level": 11,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_waybill_batch.sql"
+      ]
+    },
+    "v_o_ecs_agent_warehouse_appoint_not_exist": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_delivery_discount_detail": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_delivery_discount_batch.sql"
+      ]
+    },
+    "v_delivery_batch_basic_3": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_delivery_batch_basic_5": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_delivery_batch_basic_4": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_delivery_batch_basic_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_delivery_batch_basic_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_pms_teacher_pupil_relation": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_transit_box_use_5": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_stairs_delivery_basic": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_metric_detail": {
+      "level": 11,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_added_fee.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_box_corr.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_coaming_crate.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_part1.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_part1.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_part2.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_part2.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_part2.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_part2.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_part2.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_part3.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_part3.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_part3.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_receipt.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_special.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_metric_detail_turnover_box.sql"
+      ]
+    },
+    "v_tmp_special_project_detail": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_tmp_special_project_detail_share_1": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_waybill_explode_share_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_stairs_pickup_core": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_stairs_pickup_core_1": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_tmp_special_project_detail_101": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_pickup_metric_detail": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_tmp_waybill_merge_metric_dealwith": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_box_corr_detail": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_tmp_special_project_detail_111": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_stairs_delivery": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_stairs_limit_config_metric": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms_emp_opt_pickup_waybill_detail_rown": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_stairs_pickup_core_3": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_tmp_special_project_detail_cold_chain": {
+      "level": 12,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_basic_node_group_affiliate_id_merge_his": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pub_config_special": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_factory_emp": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_factory_emp.sql"
+      ]
+    },
+    "v_dws_pms_emp_opt_pub_modulus_split": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pickup_waybill_detail": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_fulvehl_cost_time": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_fulvehl_cost_time.sql"
+      ]
+    },
+    "v_module_data": {
+      "level": 14,
+      "tasks": []
+    },
+    "pickup_fulvehl_cost_time": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_optvehicle_other_job_detail": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_tmp_pms_emp_opt_fulvehl_pickup_time_in_out_time": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_vts_task": {
+      "level": 14,
+      "tasks": []
+    },
+    "other_time": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_emp_opt_fulvehl_pickup_time_in_out_time_batch_repationship": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_optvehicle_other_time": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_tmp_pms_emp_opt_fulvehl_pickup_time_in_out_time_batch_merge": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_optvehicle_other_time_detail": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pickup_fulvehl_cost_time_final_cacl": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_vehicle_time_batch": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_optfulvehl_pickup_batch": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_optvehicle_time_batch_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "pickup_fulvehl_cost_time_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "batch_24": {
+      "level": 14,
+      "tasks": []
+    },
+    "car_type_config_loading_time": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_sign": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_fulvehl_pickup_pda_car_other_time_merge": {
+      "level": 14,
+      "tasks": []
+    },
+    "batch_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_tmp_pms_emp_optvehicle_other_time_detail_single_module": {
+      "level": 14,
+      "tasks": []
+    },
+    "batch_22": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_fulvehl_pickup_time_bacth_basic": {
+      "level": 14,
+      "tasks": []
+    },
+    "i_pms_vehicle_time_batch": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_fulvehl_pickup_other_time": {
+      "level": 14,
+      "tasks": []
+    },
+    "batch_23": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_emp_opt_fulvehl_pickup_time_other_operate_invalid_time": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_fulvehl_pickup_invalid": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_fulvehl_final_other_time": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_o_fake_checkin_analyse": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_optvehicle_time_batch_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_vehicle_time_car_detail": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_vts_task_node_log": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_fake_checkin_analyse": {
+      "level": 14,
+      "tasks": []
+    },
+    "pickup_delivery_checkin_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_fulvehl_pickup_cost_time_basic_mid": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_fulvehl_cost_time.sql"
+      ]
+    },
+    "v_pickup_fulvehl_cost_time_cacl": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_vts_transport_order": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_waybill_detail": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_waybill_detail.sql"
+      ]
+    },
+    "pickup_delivery_detail_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_pickup_delivery_detail_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "pickup_delivery_detail_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_charter_express_config": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_opt_pub_pickup_handover_weight_discount": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_discount_detail": {
+      "level": 10,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_discount_batch.sql"
+      ]
+    },
+    "v_pickup_batch_basic_3": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pickup_batch_basic_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pickup_batch_basic_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pickup_batch_basic_5": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_waybill_basic": {
+      "level": 15,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_waybill_basic.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_return_waybill_pickup": {
+      "level": 18,
+      "tasks": []
+    },
+    "tmp_pms.dws_pms_emp_opt_pickup_child_order": {
+      "level": 18,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_exclude_fullcar_network": {
+      "level": 17,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_waybill_basic.sql"
+      ]
+    },
+    "tmp2": {
+      "level": 17,
+      "tasks": []
+    },
+    "tmp4": {
+      "level": 17,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_dispatch_pick": {
+      "level": 17,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_vms_vehicle_info_plate_his": {
+      "level": 21,
+      "tasks": []
+    },
+    "tmp3": {
+      "level": 17,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_oms_order_return_waybill": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_pickup_batch_basic_4": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_coo_common_work_order": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_waybill_batch": {
+      "level": 11,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_waybill_batch.sql"
+      ]
+    },
+    "v_pickup_batch_4": {
+      "level": 16,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_order_batch": {
+      "level": 15,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_waybill_batch.sql"
+      ]
+    },
+    "v_pickup_batch_2": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_pickup_batch": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pickup_order_batch_2": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pickup_batch_ready_0": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pickup_batch_ready_1": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pickup_batch_ready_2": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pickup_customer_batch_1": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_customer_batch": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_waybill_batch.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_emp_opt_pickup_batch_ready": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pickup_batch_3": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pickup_order_batch_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pickup_customer_batch_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_tmp_pickup_delivery_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_arrive_goods": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_arrive_goods.sql"
+      ]
+    },
+    "v_tmp_pda_handover_scan": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_handover_scan": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_handover_scan.sql"
+      ]
+    },
+    "v_pickup_cold_chain_cost_time": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pickup_handover_weight_discount": {
+      "level": 20,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_pickup_handover_weight_discount.sql"
+      ]
+    },
+    "v_dwd_oc_pda_route_raw_control_2": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_route_raw_control": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_route_raw_control_1": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_common_work_order": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_oms_order_state_change": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_charter_express_discount": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_charter_express_discount.sql"
+      ]
+    },
+    "v_dws_pms_emp_opt_pub_route_raw_control": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_pickup_cust_votes": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_dispatch_order": {
+      "level": 13,
+      "tasks": []
+    },
+    "ads_pms.ads_pms_emp_opt_pickup_waybill_batch_merge_cm": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_sorting_auto_deft_box_corr_deft_hand": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_emp_opt_pickup_waybill_batch": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pickup_fulvehl_tag": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_pickup_fulvehl_tag.sql"
+      ]
+    },
+    "v_stairs_pickup_core_2": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_tmp_special_project_detail_share_2": {
+      "level": 12,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_delivery_customer_waybill_scan": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_automated_sorting_auto_deft_hand_callback_ae": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_step_data_merge": {
+      "level": 11,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_metric_detail": {
+      "level": 11,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_metric_detail.sql"
+      ]
+    },
+    "v_tmp_handover_metric_detail_304": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pickup_return_goods": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_pickup_return_goods.sql"
+      ]
+    },
+    "v_tmp_pub_pickup_return_goods": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_pickup_return_goods": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_handover_metric_detail_305": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_tmp_handover_metric_detail_301": {
+      "level": 12,
+      "tasks": []
+    },
+    "v_tmp_handover_metric_detail_306": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_waybill_detail": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_waybill_detail.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_handover_sw_filter": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_sw_filter.sql"
+      ]
+    },
+    "v_result3": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_transfer_to_parts_enable": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_result1": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_transfer_arrive_goods_pre": {
+      "level": 15,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_transfer_arrive_goods_pre.sql"
+      ]
+    },
+    "get_heavy_flag_emp": {
+      "level": 17,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_transfer_handover_scan_flag_tmp": {
+      "level": 17,
+      "tasks": []
+    },
+    "get_basket_waybill_tmp": {
+      "level": 17,
+      "tasks": []
+    },
+    "v_scan_asset_count_arrive_waybill": {
+      "level": 17,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_continuous_load_unload": {
+      "level": 20,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_continuous_load_unload.sql"
+      ]
+    },
+    "v_opt_pub_config_hanvover": {
+      "level": 22,
+      "tasks": []
+    },
+    "get_heavy_flag_emp_3": {
+      "level": 17,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_transfer_handover_scan_flag_pre": {
+      "level": 17,
+      "tasks": []
+    },
+    "v_handover_scan": {
+      "level": 17,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_transfer_cargo_heavy_flag": {
+      "level": 16,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_transfer_arrive_goods_pre.sql"
+      ]
+    },
+    "v_result2": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_handover_scan_enable": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_sign_report": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_scan_customer_place": {
+      "level": 16,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_waybill_basic.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_emp_opt_handover_scan_c2c_mid": {
+      "level": 19,
+      "tasks": []
+    },
+    "tmp_emp_opt_pub_route_raw_control_1": {
+      "level": 19,
+      "tasks": []
+    },
+    "v_v_o_tms_stowage": {
+      "level": 19,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_scan": {
+      "level": 19,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_waybill_scan.sql"
+      ]
+    },
+    "tmp_pms.dws_pms_opt_emp_handover_scan": {
+      "level": 20,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_airport_delivery": {
+      "level": 20,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_order_return_waybill": {
+      "level": 20,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_order_return_waybill.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_emp_opt_pub_route_raw_control": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_tmp_pms_emp_car_handover_discount": {
+      "level": 20,
+      "tasks": []
+    },
+    "network_self_pick_1": {
+      "level": 20,
+      "tasks": []
+    },
+    "network_self_pick_2": {
+      "level": 20,
+      "tasks": []
+    },
+    "sign_waybill": {
+      "level": 20,
+      "tasks": []
+    },
+    "sign_waybill_1": {
+      "level": 20,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_airport_delivery": {
+      "level": 20,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_airport_delivery.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_airport_delivery": {
+      "level": 22,
+      "tasks": []
+    },
+    "scan_waybill_num": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_tmp_pms_opt_pub_airport_delivery": {
+      "level": 22,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_airport_delivery_scan_waybill_num": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_airport_delivery.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_emp_opt_handover_basket_waybill": {
+      "level": 20,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_lading_scan": {
+      "level": 20,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_lading_scan.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_follow_fly": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_follow_fly.sql"
+      ]
+    },
+    "v_result_1": {
+      "level": 22,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_tms_follow_fly": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_tmp": {
+      "level": 22,
+      "tasks": []
+    },
+    "v_pda_lading_scan_distinct": {
+      "level": 21,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_opt_pub_car_lading_scan_code": {
+      "level": 21,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_opt_pub_car_lading_scan_code.sql"
+      ]
+    },
+    "vdm_oc_pub.v_o_tms_follow_fly": {
+      "level": 22,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_follow_fly_agent": {
+      "level": 22,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_lading_scan": {
+      "level": 21,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_scan_exc_full_task_waybill": {
+      "level": 20,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_scan_exc_full_task_waybill.sql"
+      ]
+    },
+    "v_handover_scan_exc_full_task_waybill": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_exc_load_pd_full_task_waybill_detail": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_exc_load_pd_full_task_waybill": {
+      "level": 21,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_waybill_batch_number": {
+      "level": 20,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_waybill_batch_number.sql"
+      ]
+    },
+    "v_tmp_waybill_batch_number_result1": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_opt_pub_continuity_config_special": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_tmp_waybill_batch_number_result3": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_tmp_waybill_batch_number_result2": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_tmp_waybill_batch_number_result4": {
+      "level": 21,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_lading_scan": {
+      "level": 20,
+      "tasks": []
+    },
+    "v_opt_pub_config_special": {
+      "level": 17,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_handover_continuous_load_unload": {
+      "level": 20,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_handover_continuous_load_unload.sql"
+      ]
+    },
+    "network_self_pick": {
+      "level": 20,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pms_operator_handover_scan_audit": {
+      "level": 19,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_opt_emp_handover_scan_enable_mid": {
+      "level": 19,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_scan_enable_mid": {
+      "level": 18,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_waybill_basic.sql"
+      ]
+    },
+    "tmp_emp_opt_pub_route_raw_control": {
+      "level": 17,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_scan_c2c": {
+      "level": 17,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_waybill_basic.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_emp_opt_handover_scan_customer_place_mid": {
+      "level": 17,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_stowage": {
+      "level": 17,
+      "tasks": []
+    },
+    "v_waybill_report": {
+      "level": 15,
+      "tasks": []
+    },
+    "handover_lh": {
+      "level": 14,
+      "tasks": []
+    },
+    "pms_operator_emp_handover_scan_sub_merge_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_handover_scan_detail": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pda_repeatscan_handover": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_scan_multi_vehicle_detail": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_scan_multi_vehicle_detail.sql"
+      ]
+    },
+    "v_second_sweep_max": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_handover_scan": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_tmp_pda_transfer_repeatscan": {
+      "level": 16,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_transfer_repeatscan": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_handover_scan_subpart_duplicate_1": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_handover_scan_subpart_duplicate": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_handover_scan_subpart_secondscan_flag": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_handover_scan_subpart_flag_group": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_second_sweep": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_handover_scan_subpart_pickup_flag": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_scan_subpart_range": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_scan_subpart_range.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_handover_route_delivery_raw_pre": {
+      "level": 16,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_route_delivery_raw_pre.sql"
+      ]
+    },
+    "v_tmp_dws_pms_emp_opt_pub_route_raw_control_pre": {
+      "level": 17,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_route_delivery_raw": {
+      "level": 17,
+      "tasks": []
+    },
+    "v_tmp_dws_pms_emp_opt_pub_route_raw_control_pre2": {
+      "level": 17,
+      "tasks": []
+    },
+    "v_tmp_handover_scan_customer_place_2": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_handover_scan_subpart_send_count": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_handover_scan_subpart_divide": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_handover_scan_subpart_enable": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_same_site_goods_discount": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_same_site_goods_discount.sql"
+      ]
+    },
+    "v_route_raw_control": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_route_raw_control_scan": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_waybill_detail_waybill_report_distinct": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_route_raw_control_config_special": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_waybill_detail_waybill_report": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_config_special": {
+      "level": 15,
+      "tasks": []
+    },
+    "pms_operator_emp_handover_scan_sub_merge": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_cust_delivery_exclude": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_cust_delivery_exclude.sql"
+      ]
+    },
+    "dim_oc.dim_oc_basic_node_group_affiliate_id_merge_his_day": {
+      "level": 15,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_oms_waybill_detail_waybill_report": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_handover_way_site": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_way_site.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_handover_continuous_unload_load": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_handover_continuous_unload_load.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_handover_scan_sub_merge": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_handover_waybill_detail.sql"
+      ]
+    },
+    "dim_oc.dim_oc_system_lookup_service_type": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_no_node_pickup_exclude": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_no_node_pickup_exclude.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_tms_dispatch_pick_info": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_tms_dispatch_pick_info": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_tms_dispatch_pick_info_lateral": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_aviation_num_perf": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_aviation_num_perf.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_tms_stowage_log": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_emp_opt_handover_scan_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_hd_unload_avg_detail": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_hd_unload_avg_detail.sql"
+      ]
+    },
+    "v_route_raw_control_avg_flag": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_route_raw_control_result": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_route_raw_control_coiled": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_route_raw_control_lag": {
+      "level": 15,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_basic_node_group_affiliate_name_merge_his_day": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_hd_unload_avg_detail_before": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_hd_unload_avg_detail_after": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_opt_pub_handover_discount_config": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dwd_oc_tms_stowage_log": {
+      "level": 16,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_same_site_express_handover": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_same_site_express_handover.sql"
+      ]
+    },
+    "v_pda_charter_vehicle_express": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_route_control_express": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_route_control_express_handover": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_route_control": {
+      "level": 15,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_charter_vehicle_express": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_config_aviation_num_perf": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_transfer_cage_detail": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_transfer_cage_detail.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_basket_waybill": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_tmp_route_raw_control": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_oms_pre_waybill": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_handover_metric_detail_302": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_child_parent_pms_perf_weight": {
+      "level": 10,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_child_parent_pms_perf_weight.sql"
+      ]
+    },
+    "v_pms_emp_opt_pub_waybill_detail_parent_relation": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_handover_metric_detail_303": {
+      "level": 12,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_batch_weight_pickup": {
+      "level": 11,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_driving_metric_detail": {
+      "level": 11,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_driving_metric_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_driving_move_car_trailer_detail.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_driving_move_car_trailer_detail.sql"
+      ]
+    },
+    "vdm_oc_pub.v_o_coshr_task_seg_detail_export_pms": {
+      "level": 15,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_driving_swipe_card_basic": {
+      "level": 13,
+      "tasks": []
+    },
+    "outcar_integration_filter_prep_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms_driving_car_filter": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_pub_driving_logical_config": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_driving_task_seg_basic": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_driving_outcar_integration_filter": {
+      "level": 13,
+      "tasks": []
+    },
+    "driving_outcar_integration": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_move_car_config": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_task_code_reflect_manage_num_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_allocate_move_car_task_code": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_driving_outcar_integration_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_driving_allocate_move_car_detail": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_driving_move_car_trailer_detail.sql"
+      ]
+    },
+    "v_task_seg_detail_export_pms": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_trunk_task_bound_1": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_o_vms_temp_task": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_trunk_task_bound_3": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_trunk_task_bound_2": {
+      "level": 15,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_system_lookup": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_reward_conifg": {
+      "level": 15,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_vms_temp_task": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_driving_allocate_move_trailer_detail": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_driving_move_car_trailer_detail.sql"
+      ]
+    },
+    "v_o_vms_temp_task_split": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_move_car_line_config": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_tms_trunkline": {
+      "level": 12,
+      "tasks": []
+    },
+    "driving_metric_datail_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_vms_risk_face_recognition_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "driving_night_trunk": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_driving_car_filter": {
+      "level": 13,
+      "tasks": []
+    },
+    "outcar_integration_filter_prep_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "driving_metric_datail_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms_driving_task_seg_basic": {
+      "level": 13,
+      "tasks": []
+    },
+    "outcar_integration_filter_prep_4": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms_driving_car_filter_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_get_audit_flag": {
+      "level": 13,
+      "tasks": []
+    },
+    "outcar_integration_filter_prep": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_vms_face_recognition": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_trunkline_patch_number": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_driving_outcar_integration": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_driving_metric_detail.sql"
+      ]
+    },
+    "v_task_code_reflect_manage_num_1": {
+      "level": 12,
+      "tasks": []
+    },
+    "delivery_batch": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_emp_opt_pub_config_metric_detail": {
+      "level": 11,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_out_code_manual_correction": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_automated_sorting_auto_deft_hand_callback_ae": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_metric_audit_detail": {
+      "level": 11,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_metric_audit_detail.sql"
+      ]
+    },
+    "v_pms_operator_audit": {
+      "level": 12,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pms_operator_audit": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_metric_or_audit": {
+      "level": 11,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_or_audit.sql"
+      ]
+    },
+    "v_config_special": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_metric_detail": {
+      "level": 12,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_high_rail_lading.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_added_value.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_ae.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_ae.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_ae_unpack.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_airport_delivery.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_airport_delivery.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_airport_delivery.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_airport_delivery.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_airport_delivery.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_airport_delivery.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_asset_board.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_asset_board.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_cage_uncage.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_cage_uncage.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_cage_uncage.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_cargo_unloading.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_cargo_unloading.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_cargo_unloading.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_cargo_unloading.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_charter_express.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_charter_take_goods.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_coaming_crate.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_coaming_crate.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_damaged_repair.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_damaged_repair.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_entry_card_num.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_entry_card_waybill.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_entry_card_weight.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_forklift.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_forklift_scan.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_lading_scan.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_lading_scan.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_load_supervision.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_package_unpackage.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_package_unpackage.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_pack_correction.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_pack_correction.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_partial_unload.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_put_pick.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_quick_hand.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_quick_hand.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_receipt_sort.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_retention_scan.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_reweight.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_security_scan.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_security_scan.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_tally.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_tally.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_twice_scene.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_twice_scene.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_vehicle_inspection.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_vehicle_inspection.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_vehicle_inspection.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_waterproof_unpack.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_weight_measure.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_weight_measure.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_wooden_frame.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_wood_unload.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_split_pallet.sql",
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_split_pallet.sql"
+      ]
+    },
+    "v_transfer_tally_basic_discount": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_load_supervision_tmp": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_transfer_arrive_goods_inner": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_tmp_dws_opt_charter_vehicle_discount": {
+      "level": 13,
+      "tasks": []
+    },
+    "charter_vehicle_discount_tmp_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "take_goods_share_radio_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_coo_damaged_repair_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_basket_waybill": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_basket_waybill.sql"
+      ]
+    },
+    "v_pack_correction_pack_waybill_number10": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_card_management_dealwith": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_waybill_transfer_correction": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_after_cage_abnormal_scan_waybill": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_after_cage_abnormal_scan_waybill.sql"
+      ]
+    },
+    "v_route_raw_control_1": {
+      "level": 17,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_basket": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_basket_waybill": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_after_cage_abnormal_scan_number_basic": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_after_cage_abnormal_scan_waybill.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_lading_correction_waybill_detail": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_lading_correction_waybill_detail.sql"
+      ]
+    },
+    "v_pack_correction": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_waybill_flag": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_lading_scan": {
+      "level": 14,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_pack_correction": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_dwd_oc_tms_stowage_log_entry_card": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_waybill_transfer_correction_etl_data": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_dws_opt_charter_vehicle_filter": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_split_pallet_distinct": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_retention_scan_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_transfer_waterproof_unpacking": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_card_management_perf_rate": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_pms_entry_card_basket_weight2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_transfer_put_pick_etl_data": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_ae_unpack": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_emp_opt_pub_pda_forklift_oil_forklift_scan_intermediate_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_pms_entry_card_basket_weight3": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_route_raw_control_2": {
+      "level": 19,
+      "tasks": []
+    },
+    "tmp_pms.opt_transger_take_goods_filter": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_after_cage_abnormal_waybill": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dwd_oc_automated_auto_task_callback": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_transfer_pallet_detail": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_tmp_pms_miss_scan_discount_charter_express": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_share_ratio_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_receipt_receipt_machine_operator": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_metric_detail_twice_scene": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_config_special_oil_forklift_config": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_reweight_photo_performance": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_route_raw_control_280": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_open_box_check": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_automated_sorting_deft_hand_callback": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_global_goods_size_info_record_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_global_goods_size_info_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_asset_batch_pda_blend_dense": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_transfer_split_pallet_share_ratio": {
+      "level": 14,
+      "tasks": []
+    },
+    "charter_vehicle_share_ratio_tmp_4": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_waybill_transfer_correction_etl_data2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_vts_transport_transport_order_extra_intercept": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_reweight_revolume_photo": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_oil_forklift_discount": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_oil_forklift_discount.sql"
+      ]
+    },
+    "v_pda_lading_scan": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_oil_forklift_scan_2": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_pda_vehicle_express": {
+      "level": 16,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_forklift_oil_forklift_scan": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_oil_forklift_scan_duplicate": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_oil_forklift_scan_1": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_pda_airport_delivery": {
+      "level": 16,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_vts_transport_vehicle_inspection_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pda_forklift_oil_forklift_scan": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_pda_forklift_oil_forklift_scan.sql"
+      ]
+    },
+    "v_emp_opt_pub_pda_forklift_oil_forklift_scan": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_transfer_metric_detail_twice_scene_share_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_un_cage": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_route_raw_control_5": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_transfer_metric_detail_twice_scene_cross": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_pack_correction_tag_type": {
+      "level": 13,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_basic_node_group_affiliate_name_merge_his": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_unreweight_discount": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_pack_correction.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_reweight_photo": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pack_correction_filter": {
+      "level": 16,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_pack_correction.sql"
+      ]
+    },
+    "v_pack_correction_filter": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_pda_pack_correction_get_site": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_opt_pub_pack_correction": {
+      "level": 16,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_transfer_make_package": {
+      "level": 16,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pack_correction": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_pack_correction.sql"
+      ]
+    },
+    "v_reweight_photo": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pda_pack_correction": {
+      "level": 15,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_damaged_repair_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_waybill_forklift": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_lading_scan_waybill_basic": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_lading_scan_waybill_basic.sql"
+      ]
+    },
+    "v_dws_pms_emp_opt_pub_lading_scan_flag": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_co_operator_number": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_basic_data_3": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_take_goods_discount": {
+      "level": 16,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_take_goods_discount.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_handover_scan_waybill_num": {
+      "level": 17,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_take_goods_discount.sql"
+      ]
+    },
+    "v_route_raw_control_4": {
+      "level": 16,
+      "tasks": []
+    },
+    "v_route_raw_control_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_lading_scan_waybill_num": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_take_goods_discount.sql"
+      ]
+    },
+    "v_lading_scan_pretreatment": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_lading_scan_basic": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_basic_data": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_final_data": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_basic_data_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_origin_place": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_pda_card_management_share_ratio": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_distribution_entry_card": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_distribution_entry_card.sql"
+      ]
+    },
+    "dim_oc.dim_oc_ims_site_info": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_modulus_distribution_entry_card": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_exclude_transfers": {
+      "level": 14,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_ims_site_base_info": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_share_ratio_3": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_tmp_pms_transfer_asset_batch_pda_blend": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dws_pms_arrive_goods_unload_avg_detail_after": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_waybill_explode_share": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_charter_express_scan_waybill_num": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_charter_express.sql"
+      ]
+    },
+    "v_part_partial_number_disitnct": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_transfer_arrive_goods_exc_full_task_waybill": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_metric_detail_cargo_unloading.sql"
+      ]
+    },
+    "v_same_site_share_waybill": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_sorting_exclude": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_sorting_exclude.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_transfer_arrive_goods_inner_pre": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_pub_config_aviation_num_perf_receipt_organ": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_transfer_cargo_scanning": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_transfer_cargo_scanning.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pull_goods_scan": {
+      "level": 16,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_pull_goods_scan.sql"
+      ]
+    },
+    "v_pda_pull_goods_scan_distinct": {
+      "level": 17,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_card_pull_goods_area_filter": {
+      "level": 17,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_card_pull_goods_share.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_pull_goods_scan": {
+      "level": 17,
+      "tasks": []
+    },
+    "v_site_area_node_3": {
+      "level": 19,
+      "tasks": []
+    },
+    "v_site_area_node_2": {
+      "level": 19,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_card_management": {
+      "level": 19,
+      "tasks": []
+    },
+    "v_site_area_node": {
+      "level": 19,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_card_pull_goods_area_num": {
+      "level": 16,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_card_pull_goods_share.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_transfer_cargo_scanning_heavy_flag": {
+      "level": 15,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_transfer_cargo_scanning.sql"
+      ]
+    },
+    "tmp_4": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_card_cargo_same_site_share_detail": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_card_cargo_same_site_share_detail.sql"
+      ]
+    },
+    "v_route_raw_control_lag_data": {
+      "level": 15,
+      "tasks": []
+    },
+    "tmp_5": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_unreweight_discount_config": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_transfer_cargo_scanning_inner_pre": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_tms_stowage_log": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms_transfer_arrive_goods_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_exc_full_task_waybill": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_aviation_num_perf": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_transfer_unload_exclude_waybill_detail": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_transfer_unload_exclude_waybill_detail.sql"
+      ]
+    },
+    "v_dwd_oc_pda_lading_scan": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_lading_scan_uploader": {
+      "level": 15,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_pda_lading_scan": {
+      "level": 15,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_automated_auto_task_callback": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_tmp_pms_transfer_arrive_goods_detail_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_transfer_arrive_goods_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_transfer_cargo_scanning_inner": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_transfer_cargo_scan_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_card_managemen": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_emp_opt_pub_pda_forklift_oil_forklift_scan_fliter": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_waybill_flag_dealwith": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_basic_data_share_result": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_waybill_transfer_correction_etl_data3": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_retention_scan_pickup": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_waybill_transfer_correction_etl_data_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_build_cage": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_transfer_damaged_lose_car": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_pack_correction_virtual_batch": {
+      "level": 13,
+      "tasks": []
+    },
+    "take_goods_share_radio_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_put_pick_distinct": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_automated_sorting_deft_hand_callback_operator": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_waybill_explode_share_4": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_damaged_repair_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_reweight_check_waybill_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_pda_forklift_site_cargo_discount": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_sort_receipt": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_pda_waybill_forklift_share_ratio": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_o_damaged_repair_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dwd_oc_vts_transport_waybill": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_vts_transport_waybill": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_pub_card_management_forklift_base": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_vts_transport_transport_order_extra": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_retention_scan": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_automated_sorting_auto_deft_hand_config": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_transfer_ae_unpacking": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_basic_data_share_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special_charter_express": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special_charter_express.sql"
+      ]
+    },
+    "v_charter_express_config_last_stage_detail": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.opt_transfer_take_goods_share_radio_pre_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_build_cage_get_site_modulus_id": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_coo_damaged_lose_log": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_coo_damaged_repair_record_pre": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_pms_entry_card_basket_weight": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_wooden_size_type": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_receipt_machine_operator": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_transfer_asset_batch_pda_blend": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pack_correction_pack_waybill_number": {
+      "level": 13,
+      "tasks": []
+    },
+    "charter_vehicle_share_ratio_tmp_5": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_make_package_basic": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_make_package_basic.sql"
+      ]
+    },
+    "v_pda_handover_scan": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_make_package": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_make_package_audit_base": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_airport_delivery_charter_vehicle_express": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_ims_purchase_order_unload_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_un_cage_get_site": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_sort_receipt_share_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_waybill_explode_share_union": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pack_correction_virtual_batch": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_basic_data_share_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_work_order_data": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_retention_metric_detail_allocate": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_wabill_num": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_lading_scan_waybilll_number": {
+      "level": 13,
+      "tasks": []
+    },
+    "take_goods_filter_tmp_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_oil_forklift_discount": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_oil_forklift_discount.sql"
+      ]
+    },
+    "v_oil_forklift_config": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_basket": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_basket.sql"
+      ]
+    },
+    "tmp": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pda_card_management_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_retention_scan_etl_data": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_share_radio": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_opt_emp_type": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_share_ratio_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_reweight_revolume_waybill_basic": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_reweight_waybill_basic.sql"
+      ]
+    },
+    "v_modulus_perf_weight": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pms_control_site_handle": {
+      "level": 14,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_revolume_photo": {
+      "level": 13,
+      "tasks": []
+    },
+    "reweight_photo_site": {
+      "level": 14,
+      "tasks": []
+    },
+    "reweight_photo_site_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_automated_sorting_auto_operator": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_coo_damaged_repair_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_transfer_arrive_goods_waybill_number": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_config_special_pre": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_tally_basic": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_tally_basic.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_card_management": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_card_management.sql"
+      ]
+    },
+    "pda_transfer_repeatscan": {
+      "level": 15,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_opt_pub_card_management_node_type": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_card_management_fork_truck_dict": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_card_management_action_after": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_card_same_site_config": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_pda_transfer_tally_record": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pda_transfer_tally_tal_workload_1": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pda_transfer_tally_tal_workload_2": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_transfer_tally_card_management": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_transfer_tally_record": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pda_transfer_tally_record_co_operator": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_emp_opt_transfer_tally_result": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_operation_asset_batch_distinct": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_wooden_frame_waybill_basic": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_split_pallet": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_transfer_metric_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_waybill_transfer_correction_result": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_airport_delivery_waybill_basic": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_airport_delivery_waybill_basic.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_miss_scan_discount_airport_delivery": {
+      "level": 15,
+      "tasks": []
+    },
+    "summary_basic": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_agents_config": {
+      "level": 15,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_airport_delivery_waybill_basic": {
+      "level": 15,
+      "tasks": []
+    },
+    "airport_send_pretreatment": {
+      "level": 15,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_airport_add_goods_waybill_basic": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_airport_delivery_waybill_basic.sql"
+      ]
+    },
+    "v_dws_pms_emp_opt_pub_airport_delivery_flag": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_opt_emp_types": {
+      "level": 14,
+      "tasks": []
+    },
+    "window_summary_basic": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_pda_card_management_distinct405": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_parent_number_order_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_transfer_metric_detail_twice_scene_share": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_sorting_sort_operation_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "charter_vehicle_share_ratio_tmp_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_dws_opt_charter_vehicle_share_radio": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_operation_asset_batch": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_automated_sorting_auto_operator_loading_task": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_metric_detail_build_cage": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_unpackage": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_coo_damaged_lose_detail_log": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_waybill_explode_share_base": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_vts_transport_waybill_result_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_take_goods_filter_tmp_flag": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_card_management": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special_twice_scene": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special_twice_scene.sql"
+      ]
+    },
+    "v_dws_pms_emp_opt_pub_config_special_twice_scene": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_vts_transport_waybill_result_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_coo_damaged_lose_child_good": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_reweight_revolume_metric": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_follow_fly_waybill": {
+      "level": 13,
+      "tasks": []
+    },
+    "charter_sent_basket": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_allocate_value_added_fee_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_vts_transport_waybill_intercept": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_waybill_number_explode": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_pack_correction_scan_waybill_num": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_pack_correction.sql"
+      ]
+    },
+    "v_pms_pda_card_management_etl_data": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_opt_transfer_take_goods_filter_tmp_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_retention_scan": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_retention_scan.sql"
+      ]
+    },
+    "dwd_oc.dwd_oc_pda_retention_scan": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_pda_waybill_distinct": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_waybill_pack_correction_filter": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_retention_scan_etl_data_batch_pre": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_scan_number_union": {
+      "level": 13,
+      "tasks": []
+    },
+    "transfer_charter_vehicle_express_tmp": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_pack_correction_basic": {
+      "level": 13,
+      "tasks": []
+    },
+    "take_goods_share_radio_4": {
+      "level": 13,
+      "tasks": []
+    },
+    "charter_vehicle_share_ratio_tmp": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_retention_scan_card": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_co_operator_number_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_retention_scan_config_pickup": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_card_management": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_ims_purchase_order_unload_task": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_automated_auto_task_callback": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_single_build_cage": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_open_box_check": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_retention_metric_detail_pickup": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_emp_opt_pub_pda_forklift_oil_forklift_scan_intermediate_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_entry_card_basic": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_entry_card_basic.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_auto_machine_port_exclude_detail": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_auto_machine_port_exclude_detail.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_pda_lading_scan_callback": {
+      "level": 15,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_coo_basic_card_position": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_emp_opt_pub_card_management_with_support_flag": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_transfer_cargo_scanning": {
+      "level": 14,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_waybill_forklift": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_emp_opt_pub_wooden_frame": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_opt_transfer_cargo_scanning_waybill_exclude": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_emp_opt_transfer_entry_card_basic_with_flag": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_emp_opt_transfer_entry_card_basic": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special_airport_card": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special_airport_card.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special_cust_discount": {
+      "level": 15,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special_cust_discount.sql"
+      ]
+    },
+    "v_config_last_stage_detail": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_config_json": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_scan_asset_count_entry_card_waybill": {
+      "level": 14,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_wooden_frame": {
+      "level": 14,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_wooden_frame.sql"
+      ]
+    },
+    "v_dwd_oc_pda_wooden_frame_2": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_wooden_frame": {
+      "level": 15,
+      "tasks": []
+    },
+    "v_tmp_pms_automated_sorting_basic": {
+      "level": 13,
+      "tasks": []
+    },
+    "charter_vehicle_filter_tmp": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_metric_detail_partial_unload": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_tms_receipt_receipt_envelope_relationship": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_o_pda_allocate_value_added_fee_detail_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_emp_opt_pub_card_management": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_miss_scan_discount_pack_correction": {
+      "level": 13,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_tms_follow_fly_waybill": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_transfer_enter_card_etl_data": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_coo_damaged_lose_log": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_transfer_waterproof_unpacking": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_virtual_batch_operation_type": {
+      "level": 13,
+      "tasks": []
+    },
+    "transfer_charter_vehicle_express_tmp_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_emp_opt_pub_pda_forklift_oil_forklift_scan_intermediate_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_transfer_metric_detail_twice_scene_share_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_retention_scan": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_automated_auto_task_callback": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_waybill_explode_share_5": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_global_goods_size_info_record_min_max_time": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_out_code_manual_correction": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_pack_correction": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_blend_operation_asset": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_chartered_car_task_waybill": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_damaged_lose_car": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_basic_data_share_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_pda_waybill_forklift_distinct": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_coo_damaged_lose_detail_log": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_tmp_pms_automated_sorting_explode": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_automated_sorting_auto_operator": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_automated_sorting_basic": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_charter_vehicle_express_distinct": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_part_unload_cargo": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_charter_vehicle_express": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_parent_number_order_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_wooden_frame": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_wooden_frame.sql"
+      ]
+    },
+    "v_sorting_auto_deft_hand_callback_ae_deft_hand": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_card_management_basket_entry_card_number": {
+      "level": 13,
+      "tasks": []
+    },
+    "take_goods_share_radio_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_coo_damaged_lose": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_card_management_etl_data": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pms_waybill_transfer_correction_scan_cnt": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_pub_pack_correction_basic": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_security_scan_waybill_basic": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_security_scan_waybill_basic.sql"
+      ]
+    },
+    "v_transfer_security_check_scan_pre": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_security_scan_node_code": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_transfer_security_check_scan": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_transfer_security_check_scan1": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_scan_limit": {
+      "level": 14,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_pda_wabill_security_scan": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_wabill_security_scan": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_final": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_v": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_wabill_security_scan": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_ims_purchase_order_unload_task": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_put_pick_share_ratio": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_build_cage_basic": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_build_cage_basic.sql"
+      ]
+    },
+    "v_enable_basket_number": {
+      "level": 14,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_reweight_revolume_waybill_dealwith": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_cargo_photo": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_wooden_frame_waybill_basic": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_wooden_frame_waybill_basic.sql"
+      ]
+    },
+    "v_o_pda_driver_wooden_frame_good_size_detail": {
+      "level": 14,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_pda_pack_correction_virtual_batch": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_transfer_forklift_etl_data": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_transfer_waterproof_unpack": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_correction_virtual_batch_union": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_transfer_metric_detail_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_pub_split_pallet_config": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_o_damaged_lose_desc": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_transfer_split_pallet_basic": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_transfer_split_pallet.sql"
+      ]
+    },
+    "v_pda_transfer_pallet_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_o_pda_allocate_value_added_fee_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "take_goods_filter_tmp_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_cage_weight_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "charter_vehicle_share_ratio_tmp_3": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_dwd_oc_pda_charter_vehicle_express_flag": {
+      "level": 13,
+      "tasks": []
+    },
+    "tmp_pms.opt_transfer_take_goods_share_radio_pre": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_part_unload_cargo": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_automated_sorting_sort_operation_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special_forklift_cargo": {
+      "level": 13,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special_forklift_cargo.sql"
+      ]
+    },
+    "v_management_discount_config": {
+      "level": 14,
+      "tasks": []
+    },
+    "v_retention_scan_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_vts_transport_waybill_result_2": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_sort_receipt_share_1": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_retention_scan_etl_data_batch": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_vts_transport_waybill_result_4": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_hand_callback_ae_detail": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_vehicle_inspection_record": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_pda_handover_scan_waybill_number": {
+      "level": 13,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_coo_damaged_lose_desc": {
+      "level": 13,
+      "tasks": []
+    },
+    "v_waybill_is_ctc": {
+      "level": 12,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_ae_booking_discount": {
+      "level": 11,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_ae_booking_discount.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_emp_opt_batch_weight_delivery": {
+      "level": 11,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_batch_basic_info_pickup": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_metric_detail_merge": {
+      "level": 10,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_attendance_exclude": {
+      "level": 10,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_attendance_exclude.sql"
+      ]
+    },
+    "v_dim_oc_pms_performance_employee_day_pre": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_dim_oc_pms_performance_employee_day": {
+      "level": 11,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_child_parent_weight_batch": {
+      "level": 10,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_child_parent_weight_batch.sql"
+      ]
+    },
+    "v_metric_config": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_sign_pub_config_exclude": {
+      "level": 10,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_combine_weight_batch": {
+      "level": 10,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_combine_weight_batch.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_schedule": {
+      "level": 10,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_schedule.sql"
+      ]
+    },
+    "v_perf_employee_day_1": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_dim_oc_pms_performance_employee_day2": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_dim_oc_pms_performance_employee_day3": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_o_attendance_info": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_perf_employee_day_3": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_o_attendance_info_date": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_o_attendance_info_date2": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_perf_employee_day_2": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_o_attendance_info_date3": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_weipin_pub_config_special": {
+      "level": 10,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_one_waybill_more_num": {
+      "level": 9,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_one_waybill_more_num.sql"
+      ]
+    },
+    "dws_pms_emp_opt_perf_metric_detail": {
+      "level": 9,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_unit_price_diff": {
+      "level": 9,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_unit_price_diff.sql"
+      ]
+    },
+    "v_dws_pms_emp_opt_pub_config_unit_price_diff": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_pms_emp_organ_detail": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_config_unit_price_diff_2": {
+      "level": 10,
+      "tasks": []
+    },
+    "dim_oc_system_lookup_1": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_config_unit_price_diff_3": {
+      "level": 10,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_pub_config_unit_price_diff_1": {
+      "level": 10,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_emp_opt_pub_config_unit_price_diff": {
+      "level": 10,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_no_weight_discount_config": {
+      "level": 9,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_no_weight_discount_config.sql"
+      ]
+    },
+    "v_config_detail": {
+      "level": 10,
+      "tasks": []
+    },
+    "dws_pms_emp_opt_config_metric": {
+      "level": 9,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_driving_unit_price_diff": {
+      "level": 9,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_driving_unit_price_diff.sql"
+      ]
+    },
+    "v_dwd_oc_vms_car_charge": {
+      "level": 8,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_vehicle_allowance": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_vehicle_allowance.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_card_support_modulus": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_card_support_modulus.sql"
+      ]
+    },
+    "v_result_2": {
+      "level": 9,
+      "tasks": []
+    },
+    "v_result": {
+      "level": 9,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_perf_modulus_detail_1": {
+      "level": 8,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_child_parent_waybill_discount": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_child_parent_waybill_discount.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_overtime": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_overtime.sql"
+      ]
+    },
+    "v_dws_pms_emp_opt_pub_performance_employee_day_cm": {
+      "level": 9,
+      "tasks": []
+    },
+    "v_companyholiday": {
+      "level": 9,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_pd_difficulty": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_pd_difficulty.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_astrict_vehicle": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_astrict_vehicle.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_wooden_frame": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_wooden_frame.sql"
+      ]
+    },
+    "config_handle": {
+      "level": 9,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_perf_modulus_detail": {
+      "level": 8,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_customer_pickup_discount": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_customer_pickup_discount.sql"
+      ]
+    },
+    "v_dws_pms_emp_opt_perf_modulus_detail_2": {
+      "level": 8,
+      "tasks": []
+    },
+    "v_opt_perf_amount_detail_1": {
+      "level": 8,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_pd_discount": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_pd_discount.sql"
+      ]
+    },
+    "config_pick_delivery_discount_tmp": {
+      "level": 9,
+      "tasks": []
+    },
+    "config_pick_delivery_discount_tmp_2": {
+      "level": 9,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_one_key_sign_discount": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_one_key_sign_discount.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_actual_vehicle_type": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_actual_vehicle_type.sql"
+      ]
+    },
+    "v_opt_perf_amount_detail": {
+      "level": 8,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_modulus_class": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_modulus_class.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_perf_waybill_scene_modulus_detail": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_waybill_scene_modulus_detail.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_waybill_scene_type_detail": {
+      "level": 9,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_waybill_scene_type_detail.sql"
+      ]
+    },
+    "v_waybill_scene_modulus_2": {
+      "level": 11,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_scene_modulus_type_config": {
+      "level": 10,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_scene_modulus_type_config.sql"
+      ]
+    },
+    "v_scene_type_config_1": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_waybill_scene_modulus_1": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_scene_modulus_label_config": {
+      "level": 11,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_scene_waybill_label_detail": {
+      "level": 10,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_waybill_scene_label_detail.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_scene_modulus_label_config": {
+      "level": 11,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_scene_modulus_label_config.sql"
+      ]
+    },
+    "vdm_oc_pub.v_o_pms_operator_single_vote_warning_config": {
+      "level": 12,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_opt_scene_waybill_detail": {
+      "level": 11,
+      "tasks": []
+    },
+    "v_label_config_field_type": {
+      "level": 10,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_scene_modulus_config": {
+      "level": 9,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_scene_modulus_config.sql"
+      ]
+    },
+    "v_scene_modulus_normal_config_2": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_scene_modulus_normal_config": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_scene_modulus_special_config": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_organ_detail": {
+      "level": 10,
+      "tasks": []
+    },
+    "v_perf_waybill_detail_1": {
+      "level": 9,
+      "tasks": []
+    },
+    "v_perf_waybill_detail_2": {
+      "level": 9,
+      "tasks": []
+    },
+    "v_perf_waybill_detail_3": {
+      "level": 9,
+      "tasks": []
+    },
+    "v_perf_waybill_detail_4": {
+      "level": 9,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special_raw_control": {
+      "level": 8,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special_raw_control.sql"
+      ]
+    },
+    "v_total_upper_limit": {
+      "level": 6,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_perf_metric_weight_daily": {
+      "level": 6,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_metric_weight_daily.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_reward_daily": {
+      "level": 6,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_reward_daily.sql"
+      ]
+    },
+    "tmp_reward_daily": {
+      "level": 7,
+      "tasks": []
+    },
+    "v_tmp_emp_opt_perf_car_amount": {
+      "level": 7,
+      "tasks": []
+    },
+    "tmp_reward_daily_end": {
+      "level": 7,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_perf_employee_guarantee": {
+      "level": 4,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_perf_employee_guarantee.sql"
+      ]
+    },
+    "dws_pms.dws_pms_emp_opt_pub_special_personal_guarantee_config": {
+      "level": 7,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_special_personal_guarantee_config.sql"
+      ]
+    },
+    "v_emp_opt_pub_modulus_split_with_end": {
+      "level": 8,
+      "tasks": []
+    },
+    "v_opt_pub_performance_employee_month": {
+      "level": 7,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_basic_salary": {
+      "level": 7,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_basic_salary.sql"
+      ]
+    },
+    "v_performance_employee_month_duty": {
+      "level": 8,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_special_salary": {
+      "level": 7,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_special_salary.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_emp_opt_perf_daily": {
+      "level": 6,
+      "tasks": []
+    },
+    "vdm_oc_pub.v_o_operator_exception_performance_check": {
+      "level": 6,
+      "tasks": []
+    },
+    "v_emp_base_range_flag": {
+      "level": 6,
+      "tasks": []
+    },
+    "ads_pms.ads_pms_emp_opt_perf_daily_merge_cm": {
+      "level": 6,
+      "tasks": []
+    },
+    "idm.i_pms_effective_duration_day": {
+      "level": 6,
+      "tasks": []
+    },
+    "dwd_oc.dwd_oc_hrms_traning_course_sign_record": {
+      "level": 6,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_perf_amount_detail_emp_daily": {
+      "level": 6,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_amount_detail_emp_daily.sql"
+      ]
+    },
+    "tmp_pms.tmp_pms_employee_basic_info": {
+      "level": 4,
+      "tasks": []
+    },
+    "v_basic_amount_sum": {
+      "level": 4,
+      "tasks": []
+    },
+    "v_dws_pms_emp_opt_pub_config_perf_lock_user": {
+      "level": 4,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_pub_config_briefing_discount": {
+      "level": 3,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_pub\\kernel\\job_insert_dws_pms_emp_opt_pub_config_briefing_discount.sql"
+      ]
+    },
+    "config_new_emp_min_salary_tmp_max": {
+      "level": 4,
+      "tasks": []
+    },
+    "v_guaranteed_deduct_day": {
+      "level": 3,
+      "tasks": []
+    },
+    "dws_pms.dws_pms_emp_opt_perf_exception_final_detail": {
+      "level": 2,
+      "tasks": [
+        "src\\main\\script\\subitem\\opt_dws\\kernel\\job_insert_dws_pms_emp_opt_perf_month.sql"
+      ]
+    },
+    "v_basic_amount_sum5": {
+      "level": 2,
+      "tasks": []
+    },
+    "v_basic_amount_sum8": {
+      "level": 2,
+      "tasks": []
+    },
+    "dim_oc.dim_oc_pms_attendance_day": {
+      "level": 2,
+      "tasks": []
+    },
+    "v_personal_leave_deduct_amt": {
+      "level": 2,
+      "tasks": []
+    },
+    "v_basic_amount_sum7": {
+      "level": 2,
+      "tasks": []
+    },
+    "tmp_pms.tmp_pms_employee_briefing_ratio": {
+      "level": 2,
+      "tasks": []
+    },
+    "v_organ_overtime_emp_num": {
+      "level": 2,
+      "tasks": []
+    },
+    "v_basic_amount_sum6": {
+      "level": 2,
+      "tasks": []
+    }
+  },
+  "downstream_count": 0
+}
