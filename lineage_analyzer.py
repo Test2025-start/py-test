@@ -56,16 +56,17 @@ class LineageAnalyzer:
         content = self._remove_comments(content)
         
         # 解析INSERT INTO语句
-        insert_pattern = r'INSERT\s+(?:INTO\s+|OVERWRITE\s+(?:TABLE\s+)?)?(\w+(?:\.\w+)*)'
+        # 只抓取带有“库.表”格式的物理表，避免把CTE等单段名字当成表
+        insert_pattern = r'INSERT\s+(?:INTO\s+|OVERWRITE\s+(?:TABLE\s+)?)?(\w+\.\w+(?:\.\w+)*)'
         
         # 解析CREATE TABLE AS SELECT语句
-        ctas_pattern = r'CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+(?:\.\w+)*)\s+AS'
+        ctas_pattern = r'CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+\.\w+(?:\.\w+)*)\s+AS'
         
-        # 解析FROM子句中的表
-        from_pattern = r'FROM\s+(\w+(?:\.\w+)*)'
+        # 解析FROM子句中的表（同样只保留带库名的物理表）
+        from_pattern = r'FROM\s+(\w+\.\w+(?:\.\w+)*)'
         
         # 解析JOIN子句中的表
-        join_pattern = r'JOIN\s+(\w+(?:\.\w+)*)'
+        join_pattern = r'JOIN\s+(\w+\.\w+(?:\.\w+)*)'
         
         # 查找所有INSERT/CTAS语句确定目标表
         target_tables = []
