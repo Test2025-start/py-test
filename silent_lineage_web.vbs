@@ -1,0 +1,1 @@
+CreateObject("Wscript.Shell").Run "D:\599663\tylaChoi\py-test\start_lineage_web.bat", 0, False
