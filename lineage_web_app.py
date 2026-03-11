@@ -213,7 +213,7 @@ def main():
 
     st.sidebar.subheader("扫描性能设置")
     use_cache = st.sidebar.checkbox("使用扫描缓存（推荐）", value=True, help="同一目录二次进入可直接复用上次扫描结果。")
-    sql_only = st.sidebar.checkbox("只扫描 .sql（最快）", value=False, help="勾选后仅扫描/解析 .sql 文件，跳过 .hql/.json/.job/.sh。")
+    sql_only = st.sidebar.checkbox("只扫描 .sql（最快）", value=True, help="勾选后仅扫描/解析 .sql 文件，跳过 .hql/.json/.job/.sh。")
     max_file_size_mb = st.sidebar.number_input(
         "跳过超大文件（MB）",
         min_value=1.0,
@@ -332,16 +332,29 @@ def main():
             st.sidebar.header("任务名历史与联想")
             if task_history:
                 st.sidebar.write("最近使用任务名：")
-                st.sidebar.write(", ".join(task_history[-10:]))
+                last_sql = [t for t in task_history if str(t).lower().endswith(".sql")]
+                st.sidebar.write(", ".join([os.path.basename(t) for t in last_sql[-10:]]))
             else:
                 st.sidebar.write("暂无历史记录。")
 
-            selected_task = st.selectbox(
-                "从历史/已发现的任务中选择",
-                options=[""] + sorted(set(task_history).union(getattr(analyzer, "all_tasks", set()))),
-                index=0,
-                help="支持下拉选择；也可以在左侧手工输入更精确的任务名。",
+            sql_task_options = sorted(
+                {
+                    t
+                    for t in set(task_history).union(getattr(analyzer, "all_tasks", set()))
+                    if str(t).lower().endswith(".sql")
+                }
             )
+            selected_tasks = st.multiselect(
+                "从历史/已发现的任务中选择（可多选）",
+                options=sql_task_options,
+                default=[],
+                help="支持多选；也可以在左侧手工输入任务名（可逗号分隔多个）。",
+                format_func=lambda x: os.path.basename(str(x)),
+            )
+            if selected_tasks:
+                st.caption("已选任务全路径：")
+                for t in selected_tasks:
+                    st.caption(f"- `{t}`")
 
     mode = st.radio(
         "上游分析模式",
@@ -408,6 +421,54 @@ def main():
                         for src in direct_sources
                     }
 
+                # 递归模式下，增加“全部上游表（递归汇总）”，与按任务名风格一致
+                all_up_tables: List[str] = []
+                if mode == "递归所有上游任务" and upstream:
+                    # upstream 里 key 就是所有递归上游表；再加上直接上游，去重
+                    up_set: Set[str] = set(upstream.keys())
+                    up_set.update(direct_sources)
+                    all_up_tables = sorted(up_set)
+                    st.markdown("**全部上游表（递归汇总）：**")
+                    st.text("\n".join(all_up_tables))
+
+                # 递归模式下，补充“上游任务树（递归）”，格式与按任务名一致
+                merged_up_tasks: Dict[str, dict] = {}
+                merged_by_level: Dict[int, List[str]] = {}
+                if mode == "递归所有上游任务" and tasks:
+                    for t in tasks:
+                        up_tasks = analyzer.get_task_upstream_tasks(t)
+                        for up_name, info in (up_tasks or {}).items():
+                            lvl = int(info.get("level", 1))
+                            existing = merged_up_tasks.get(up_name)
+                            if existing is None:
+                                merged_up_tasks[up_name] = {
+                                    "level": lvl,
+                                    "targets": sorted(set(info.get("targets", []) or [])),
+                                    "sources": sorted(set(info.get("sources", []) or [])),
+                                }
+                            else:
+                                existing["level"] = min(int(existing.get("level", lvl)), lvl)
+                                existing["targets"] = sorted(set(existing.get("targets", [])) | set(info.get("targets", []) or []))
+                                existing["sources"] = sorted(set(existing.get("sources", [])) | set(info.get("sources", []) or []))
+
+                    if merged_up_tasks:
+                        st.markdown("**上游任务树（递归）：**")
+                        for up_name, info in merged_up_tasks.items():
+                            merged_by_level.setdefault(int(info.get("level", 1)), []).append(up_name)
+
+                        for level in sorted(merged_by_level.keys()):
+                            st.markdown(f"- 第 {level} 层：")
+                            for tname in sorted(merged_by_level[level]):
+                                info = merged_up_tasks.get(tname, {})
+                                t_targets = info.get("targets", [])
+                                t_sources = info.get("sources", [])
+                                st.write(f"  - `{tname}`")
+                                st.write(f"    - 产出表：{', '.join(t_targets) if t_targets else '无'}")
+                                st.write(f"    - 依赖表：{', '.join(t_sources) if t_sources else '无'}")
+                    else:
+                        st.markdown("**上游任务树（递归）：**")
+                        st.write("未找到上游任务。")
+
                 st.markdown("**上游血缘树：**")
                 if upstream:
                     by_level: Dict[int, List[str]] = {}
@@ -425,120 +486,166 @@ def main():
                 else:
                     st.write("未找到上游血缘。")
 
+                # 导出按钮 - 表分析结果
+                export_lines: List[str] = []
+                export_lines.append(f"表: {table}")
+                export_lines.append("")
+                export_lines.append("对应任务文件：")
+                export_lines.extend(tasks or ["(无对应任务)"])
+                export_lines.append("")
+                export_lines.append("直接上游表（当前任务的一层来源）：")
+                export_lines.extend(direct_sources or ["(未发现直接上游表)"])
+                if all_up_tables:
+                    export_lines.append("")
+                    export_lines.append("全部上游表（递归汇总）：")
+                    export_lines.extend(all_up_tables)
+                if merged_up_tasks:
+                    export_lines.append("")
+                    export_lines.append("上游任务树（递归）：")
+                    for level in sorted(merged_by_level.keys()):
+                        export_lines.append(f"第 {level} 层：")
+                        for tname in sorted(merged_by_level[level]):
+                            info = merged_up_tasks.get(tname, {})
+                            t_targets = info.get("targets", [])
+                            t_sources = info.get("sources", [])
+                            export_lines.append(f"  - {tname}")
+                            export_lines.append(f"    - 产出表：{', '.join(t_targets) if t_targets else '无'}")
+                            export_lines.append(f"    - 依赖表：{', '.join(t_sources) if t_sources else '无'}")
+                export_lines.append("")
+                export_lines.append("上游血缘树：")
+                if upstream:
+                    for level in sorted(by_level.keys()):
+                        export_lines.append(f"第 {level} 层：")
+                        for tbl in sorted(by_level[level]):
+                            t_tasks = analyzer.table_tasks.get(tbl, [])
+                            task_str = ", ".join(t_tasks) if t_tasks else "无对应任务"
+                            export_lines.append(f"  - {tbl}  （任务：{task_str}）")
+                else:
+                    export_lines.append("(未找到上游血缘)")
+
+                export_text = "\n".join(export_lines)
+                st.download_button(
+                    label="导出该表结果为 TXT",
+                    data=export_text,
+                    file_name=f"table_lineage_{table.replace('.', '_')}.txt",
+                    mime="text/plain",
+                )
+
         return
 
     # --------- 按任务名 ---------
-    user_task_input = (manual_task or "").strip() or (selected_task or "").strip()
-    if not user_task_input:
-        st.warning("请至少输入或选择一个任务名。")
+    manual_task_raw = manual_task or ""
+    manual_task_list = [t.strip() for t in manual_task_raw.split(",") if t.strip()]
+    selected_task_list = list(selected_tasks) if "selected_tasks" in locals() else []
+    user_task_inputs = manual_task_list + selected_task_list
+
+    if not user_task_inputs:
+        st.warning("请至少输入或选择一个任务名（支持多个，逗号分隔或多选）。")
         return
 
-    # 支持短任务名：先解析别名/模糊匹配
-    resolved = analyzer.resolve_task_names(user_task_input)
-    # 按你的要求：输入任务名时只找 .sql
-    resolved = [t for t in resolved if str(t).lower().endswith(".sql")]
-    if not resolved:
-        known_tasks = sorted(getattr(analyzer, "all_tasks", set()))
-        st.warning(
-            "未找到该任务名。常见原因：扫描范围不包含该任务文件；或你输入的是调度 job 名而非文件名/lineage 配置 name。"
-        )
-        st.write(f"当前扫描已发现任务数：{len(known_tasks)}")
-
-        kw = st.text_input("用关键字搜索已发现的任务（支持模糊包含）", value=user_task_input.strip())
-        kw_l = (kw or "").strip().lower()
-        matches = [t for t in known_tasks if str(t).lower().endswith(".sql")]
-        matches = [t for t in matches if kw_l and kw_l in str(t).lower()] if kw_l else []
-
-        if matches:
-            pick = st.selectbox("搜索到的任务候选", options=matches[:200], index=0)
-            if st.button("用该候选任务继续分析"):
-                task_name = pick
-                save_task_history(load_task_history() + [task_name])
-                recursive = mode == "递归所有上游任务"
-                task_result = analyzer.analyze_task_lineage(task_name, recursive_upstream_tasks=recursive)
-                st.subheader("分析结果")
-                with st.expander(f"任务：{task_name}", expanded=True):
-                    st.markdown("**当前任务产出表（下游表）：**")
-                    cur_targets = task_result.get("current", {}).get("targets", [])
-                    st.text("\n".join(cur_targets) if cur_targets else "未识别到产出表。")
-
-                    st.markdown("**当前任务依赖表（上游表）：**")
-                    cur_sources = task_result.get("current", {}).get("sources", [])
-                    st.text("\n".join(cur_sources) if cur_sources else "未识别到依赖表。")
-
-                    if recursive:
-                        upstream_tasks = task_result.get("upstream_tasks", {}) or {}
-                        st.markdown("**上游任务树（递归）：**")
-                        if not upstream_tasks:
-                            st.write("未找到上游任务。")
-                        else:
-                            by_level: Dict[int, List[str]] = {}
-                            for tname, info in upstream_tasks.items():
-                                level = info.get("level", 1)
-                                by_level.setdefault(level, []).append(tname)
-                            for level in sorted(by_level.keys()):
-                                st.markdown(f"- 第 {level} 层：")
-                                for tname in sorted(by_level[level]):
-                                    info = upstream_tasks.get(tname, {})
-                                    t_targets = info.get("targets", [])
-                                    t_sources = info.get("sources", [])
-                                    st.write(f"  - `{tname}`")
-                                    st.write(f"    - 产出表：{', '.join(t_targets) if t_targets else '无'}")
-                                    st.write(f"    - 依赖表：{', '.join(t_sources) if t_sources else '无'}")
-                            st.write(f"共 {task_result.get('upstream_task_count', 0)} 个上游任务。")
-                return
-        else:
-            st.write("在已发现任务中未搜索到匹配项。请扩大扫描目录（尽量指到具体项目根目录），或降低“跳过超大文件（MB）”限制后重扫。")
-        return
-
-    task_name = resolved[0]
-    if len(resolved) > 1:
-        st.info(f"匹配到多个任务（{len(resolved)} 个），请选择你要分析的具体任务。")
-        task_name = st.selectbox("匹配到的任务候选", options=resolved, index=0)
-
-    save_task_history(load_task_history() + [task_name])
-
-    recursive = mode == "递归所有上游任务"
-    task_result = analyzer.analyze_task_lineage(task_name, recursive_upstream_tasks=recursive)
+    all_history_updates: List[str] = []
 
     st.subheader("分析结果")
-    with st.expander(f"任务：{task_name}", expanded=True):
-        st.markdown("**当前任务产出表（下游表）：**")
-        cur_targets = task_result.get("current", {}).get("targets", [])
-        if cur_targets:
-            st.text("\n".join(cur_targets))
-        else:
-            st.write("未识别到该任务产出表（可能任务名不匹配，或该任务未包含 INSERT/CTAS/lineage 配置）。")
 
-        st.markdown("**当前任务依赖表（上游表）：**")
-        cur_sources = task_result.get("current", {}).get("sources", [])
-        if cur_sources:
-            st.text("\n".join(cur_sources))
-        else:
-            st.write("未识别到该任务依赖表。")
+    for user_task_input in user_task_inputs:
+        # 支持短任务名：先解析别名/模糊匹配，仅保留 .sql
+        resolved = analyzer.resolve_task_names(user_task_input)
+        resolved = [t for t in resolved if str(t).lower().endswith(".sql")]
+        if not resolved:
+            st.warning(f"未找到任务名：{user_task_input}（可能不在扫描范围内，或不是 .sql 文件）。")
+            continue
 
-        if recursive:
+        task_name = resolved[0]
+        all_history_updates.append(task_name)
+
+        recursive = mode == "递归所有上游任务"
+        task_result = analyzer.analyze_task_lineage(task_name, recursive_upstream_tasks=recursive)
+
+        with st.expander(f"任务：{task_name}", expanded=True):
+            # 当前任务上下游表
+            st.markdown("**当前任务产出表（下游表）：**")
+            cur_targets = task_result.get("current", {}).get("targets", [])
+            if cur_targets:
+                st.text("\n".join(cur_targets))
+            else:
+                st.write("未识别到该任务产出表（可能任务名不匹配，或该任务未包含 INSERT/CTAS/lineage 配置）。")
+
+            st.markdown("**当前任务依赖表（上游表）：**")
+            cur_sources = task_result.get("current", {}).get("sources", [])
+            if cur_sources:
+                st.text("\n".join(cur_sources))
+            else:
+                st.write("未识别到该任务依赖表。")
+
+            # 递归模式下追加“全部上游表”汇总
             upstream_tasks = task_result.get("upstream_tasks", {}) or {}
-            st.markdown("**上游任务树（递归）：**")
-            if not upstream_tasks:
-                st.write("未找到上游任务。")
-                return
+            if recursive and upstream_tasks:
+                all_up_tables: Set[str] = set(cur_sources)
+                for info in upstream_tasks.values():
+                    all_up_tables.update(info.get("sources", []))
+                st.markdown("**全部上游表（递归汇总）：**")
+                if all_up_tables:
+                    st.text("\n".join(sorted(all_up_tables)))
+                else:
+                    st.write("未汇总到上游表。")
 
-            by_level: Dict[int, List[str]] = {}
-            for tname, info in upstream_tasks.items():
-                level = info.get("level", 1)
-                by_level.setdefault(level, []).append(tname)
+            # 上游任务树保持原有格式
+            if recursive:
+                st.markdown("**上游任务树（递归）：**")
+                if not upstream_tasks:
+                    st.write("未找到上游任务。")
+                else:
+                    by_level: Dict[int, List[str]] = {}
+                    for tname, info in upstream_tasks.items():
+                        level = info.get("level", 1)
+                        by_level.setdefault(level, []).append(tname)
 
-            for level in sorted(by_level.keys()):
-                st.markdown(f"- 第 {level} 层：")
-                for tname in sorted(by_level[level]):
-                    info = upstream_tasks.get(tname, {})
-                    t_targets = info.get("targets", [])
-                    t_sources = info.get("sources", [])
-                    st.write(f"  - `{tname}`")
-                    st.write(f"    - 产出表：{', '.join(t_targets) if t_targets else '无'}")
-                    st.write(f"    - 依赖表：{', '.join(t_sources) if t_sources else '无'}")
-            st.write(f"共 {task_result.get('upstream_task_count', 0)} 个上游任务。")
+                    for level in sorted(by_level.keys()):
+                        st.markdown(f"- 第 {level} 层：")
+                        for tname in sorted(by_level[level]):
+                            info = upstream_tasks.get(tname, {})
+                            t_targets = info.get("targets", [])
+                            t_sources = info.get("sources", [])
+                            st.write(f"  - `{tname}`")
+                            st.write(f"    - 产出表：{', '.join(t_targets) if t_targets else '无'}")
+                            st.write(f"    - 依赖表：{', '.join(t_sources) if t_sources else '无'}")
+                    st.write(f"共 {task_result.get('upstream_task_count', 0)} 个上游任务。")
+
+            # 导出按钮 - 任务分析结果
+            export_lines: List[str] = []
+            export_lines.append(f"任务: {task_name}")
+            export_lines.append("")
+            export_lines.append("当前任务产出表（下游表）：")
+            export_lines.extend(cur_targets or ["(未识别到产出表)"])
+            export_lines.append("")
+            export_lines.append("当前任务依赖表（上游表）：")
+            export_lines.extend(cur_sources or ["(未识别到依赖表)"])
+            if recursive and upstream_tasks:
+                export_lines.append("")
+                export_lines.append("全部上游表（递归汇总）：")
+                export_lines.extend(sorted(all_up_tables))
+                export_lines.append("")
+                export_lines.append("上游任务树（递归）：")
+                for level in sorted(by_level.keys()):
+                    export_lines.append(f"第 {level} 层：")
+                    for tname in sorted(by_level[level]):
+                        info = upstream_tasks.get(tname, {})
+                        t_targets = info.get("targets", [])
+                        t_sources = info.get("sources", [])
+                        export_lines.append(f"  - {tname}")
+                        export_lines.append(f"    - 产出表：{', '.join(t_targets) if t_targets else '无'}")
+                        export_lines.append(f"    - 依赖表：{', '.join(t_sources) if t_sources else '无'}")
+
+            export_text = "\n".join(export_lines)
+            st.download_button(
+                label="导出该任务结果为 TXT",
+                data=export_text,
+                file_name=f"task_lineage_{os.path.basename(task_name).replace('.', '_')}.txt",
+                mime="text/plain",
+            )
+
+    if all_history_updates:
+        save_task_history(load_task_history() + all_history_updates)
 
 
 if __name__ == "__main__":
