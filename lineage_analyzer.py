@@ -9,7 +9,8 @@ import os
 import re
 import json
 from collections import defaultdict
-from typing import Dict, List, Set, Tuple, Optional
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Dict, List, Set, Tuple, Optional, Iterable, Any
 
 
 class LineageAnalyzer:
@@ -27,8 +28,64 @@ class LineageAnalyzer:
         self.table_dependencies: Dict[str, Set[str]] = defaultdict(set)
         # 表对应的任务: {表名: [任务文件列表]}
         self.table_tasks: Dict[str, List[str]] = defaultdict(list)
+        # 任务 -> 产出表/依赖表（用于“按任务名”分析）
+        self.task_targets: Dict[str, Set[str]] = defaultdict(set)
+        self.task_sources: Dict[str, Set[str]] = defaultdict(set)
+        self.all_tasks: Set[str] = set()
+        # 任务名别名索引：支持用“短任务名/文件名”反查完整任务名
+        # alias(lower) -> {full_task_name, ...}
+        self.task_aliases: Dict[str, Set[str]] = defaultdict(set)
         # 所有发现的表
         self.all_tables: Set[str] = set()
+
+    def _add_task_aliases(self, full_task_name: str) -> None:
+        full = (full_task_name or "").strip()
+        if not full:
+            return
+        full_l = full.lower()
+        self.task_aliases[full_l].add(full)
+
+        # Windows / Linux 路径统一按两种分隔符拆
+        for sep in ("/", "\\"):
+            if sep in full:
+                base = full.split(sep)[-1]
+                if base:
+                    base_l = base.lower()
+                    self.task_aliases[base_l].add(full)
+                    # 去掉扩展名
+                    stem = os.path.splitext(base_l)[0]
+                    if stem:
+                        self.task_aliases[stem].add(full)
+                break
+
+        # 若无路径分隔符，也可去掉扩展名作为别名
+        if "/" not in full and "\\" not in full:
+            stem = os.path.splitext(full_l)[0]
+            if stem:
+                self.task_aliases[stem].add(full)
+
+    def resolve_task_names(self, user_input: str) -> List[str]:
+        """
+        将用户输入（可为短任务名）解析为候选完整任务名列表（去重、排序）。
+        解析策略：
+        - 精确别名命中（全名/文件名/去扩展名）
+        - 子串包含匹配（fallback，最多返回 50 个）
+        """
+        q = (user_input or "").strip().lower()
+        if not q:
+            return []
+
+        direct = sorted(self.task_aliases.get(q, set()))
+        if direct:
+            return direct
+
+        # fallback：包含匹配
+        candidates: List[str] = []
+        for alias, fulls in self.task_aliases.items():
+            if q in alias:
+                candidates.extend(list(fulls))
+        # 去重 + 限制数量
+        return sorted(set(candidates))[:50]
         
     def parse_sql_file(self, file_path: str) -> List[Tuple[str, Set[str]]]:
         """
@@ -54,6 +111,10 @@ class LineageAnalyzer:
             
         # 移除注释
         content = self._remove_comments(content)
+
+        # 快速预判：没有关键字就不做正则全量解析（提速大仓库扫描）
+        if not re.search(r"\b(insert|overwrite|create\s+table|from|join)\b", content, flags=re.IGNORECASE):
+            return dependencies
         
         # 解析INSERT INTO语句
         # 只抓取带有“库.表”格式的物理表，避免把CTE等单段名字当成表
@@ -95,6 +156,76 @@ class LineageAnalyzer:
                 dependencies.append((target, sources))
                 
         return dependencies
+
+    def _parse_lineage_json_file(self, file_path: str) -> List[Tuple[str, str, List[str]]]:
+        """
+        解析 lineage JSON，返回 (task_name, target_table, source_tables) 列表。
+        """
+        items: List[Tuple[str, str, List[str]]] = []
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                config = json.load(f)
+            for task in config.get("tasks", []):
+                target = (task.get("target_table", "") or "").lower().strip()
+                sources = [(s or "").lower().strip() for s in task.get("source_tables", []) if s]
+                task_name = task.get("name", file_path)
+                if target:
+                    items.append((str(task_name), target, sources))
+        except Exception as e:
+            print(f"解析配置文件失败 {file_path}: {e}")
+        return items
+
+    def _iter_candidate_files(
+        self,
+        extensions: Iterable[str],
+        exclude_dirs: Set[str],
+        max_file_size_mb: Optional[float],
+    ) -> Tuple[List[Tuple[str, str]], List[Tuple[str, str]], List[str]]:
+        """
+        遍历项目目录，返回:
+        - sql/hql 文件列表 [(abs_path, rel_path), ...]
+        - task-only 文件列表（仅作为任务索引，不解析血缘）[(abs_path, rel_path), ...]
+        - lineage json 文件 abs_path 列表
+        """
+        sql_files: List[Tuple[str, str]] = []
+        task_only_files: List[Tuple[str, str]] = []
+        lineage_json_files: List[str] = []
+
+        exts = {e.lower() for e in (extensions or [])}
+        scan_sql = ".sql" in exts
+        scan_hql = ".hql" in exts
+        scan_json = ".json" in exts
+        scan_job = ".job" in exts
+        scan_sh = ".sh" in exts
+
+        for root, dirs, files in os.walk(self.project_path):
+            dirs[:] = [
+                d
+                for d in dirs
+                if not d.startswith(".") and d not in exclude_dirs
+            ]
+
+            for file in files:
+                file_lower = file.lower()
+                file_path = os.path.join(root, file)
+
+                if max_file_size_mb is not None:
+                    try:
+                        if os.path.getsize(file_path) > max_file_size_mb * 1024 * 1024:
+                            continue
+                    except OSError:
+                        continue
+
+                rel_path = os.path.relpath(file_path, self.project_path)
+
+                if scan_json and file_lower.endswith(".json") and "lineage" in file_lower:
+                    lineage_json_files.append(file_path)
+                elif (scan_sql and file_lower.endswith(".sql")) or (scan_hql and file_lower.endswith(".hql")):
+                    sql_files.append((file_path, rel_path))
+                elif (scan_job and file_lower.endswith(".job")) or (scan_sh and file_lower.endswith(".sh")):
+                    task_only_files.append((file_path, rel_path))
+
+        return sql_files, task_only_files, lineage_json_files
     
     def _remove_comments(self, sql: str) -> str:
         """移除SQL中的注释"""
@@ -131,44 +262,165 @@ class LineageAnalyzer:
                 if target:
                     self.table_dependencies[target].update(sources)
                     self.table_tasks[target].append(task_name)
+                    self.task_targets[task_name].add(target)
+                    self.task_sources[task_name].update(sources)
+                    self.all_tasks.add(task_name)
                     self.all_tables.add(target)
                     self.all_tables.update(sources)
                     
         except Exception as e:
             print(f"解析配置文件失败 {file_path}: {e}")
     
-    def scan_project(self, extensions: List[str] = None) -> None:
+    def scan_project(
+        self,
+        extensions: List[str] = None,
+        *,
+        max_workers: Optional[int] = None,
+        max_file_size_mb: Optional[float] = 10.0,
+    ) -> None:
         """
         扫描项目目录，解析所有SQL文件和配置文件
         
         Args:
             extensions: 要扫描的文件扩展名列表，默认['.sql', '.hql', '.json']
+            max_workers: 并发解析线程数；None 表示使用默认值（通常为 CPU 核心数相关）
+            max_file_size_mb: 单文件大小上限（MB），超过则跳过；None 表示不限制
         """
         if extensions is None:
-            extensions = ['.sql', '.hql', '.json']
+            extensions = ['.sql', '.hql', '.json', '.job', '.sh']
             
         print(f"正在扫描项目目录: {self.project_path}")
-        
-        for root, dirs, files in os.walk(self.project_path):
-            # 跳过隐藏目录和构建输出目录
-            dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('target', 'node_modules', '__pycache__')]
-            
-            for file in files:
-                file_lower = file.lower()
-                file_path = os.path.join(root, file)
-                rel_path = os.path.relpath(file_path, self.project_path)
-                
-                if file_lower.endswith('.json') and 'lineage' in file_lower:
-                    self.parse_config_file(file_path)
-                elif any(file_lower.endswith(ext) for ext in ['.sql', '.hql']):
-                    deps = self.parse_sql_file(file_path)
+
+        exclude_dirs = {
+            "target",
+            "node_modules",
+            "__pycache__",
+            ".git",
+            ".svn",
+            ".hg",
+            ".idea",
+            ".vscode",
+            "dist",
+            "build",
+            ".venv",
+            "venv",
+        }
+
+        sql_files, task_only_files, lineage_json_files = self._iter_candidate_files(
+            extensions=extensions,
+            exclude_dirs=exclude_dirs,
+            max_file_size_mb=max_file_size_mb,
+        )
+
+        # 并发解析 SQL/HQL 与 lineage JSON（解析结果在主线程合并，避免线程安全问题）
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futures = []
+            for abs_path, rel_path in sql_files:
+                futures.append(("sql", rel_path, pool.submit(self.parse_sql_file, abs_path)))
+            for abs_path in lineage_json_files:
+                futures.append(("json", abs_path, pool.submit(self._parse_lineage_json_file, abs_path)))
+
+            # 先把“文件存在”的任务都加入索引（即使解析不到血缘，也能被按任务名搜索到）
+            for _, rel_path in sql_files:
+                self.all_tasks.add(rel_path)
+                self._add_task_aliases(rel_path)
+            for _, rel_path in task_only_files:
+                self.all_tasks.add(rel_path)
+                self._add_task_aliases(rel_path)
+
+            for kind, meta, fut in futures:
+                try:
+                    parsed = fut.result()
+                except Exception:
+                    continue
+
+                if kind == "sql":
+                    rel_path = meta
+                    deps: List[Tuple[str, Set[str]]] = parsed or []
                     for target, sources in deps:
                         self.table_dependencies[target].update(sources)
                         self.table_tasks[target].append(rel_path)
+                        self.task_targets[rel_path].add(target)
+                        self.task_sources[rel_path].update(sources)
                         self.all_tables.add(target)
                         self.all_tables.update(sources)
-                        
+                else:
+                    # json: [(task_name, target, sources), ...]
+                    for task_name, target, sources in (parsed or []):
+                        self.table_dependencies[target].update(sources)
+                        self.table_tasks[target].append(task_name)
+                        self.task_targets[task_name].add(target)
+                        self.task_sources[task_name].update(sources)
+                        self.all_tasks.add(task_name)
+                        self._add_task_aliases(task_name)
+                        self.all_tables.add(target)
+                        self.all_tables.update(sources)
+
         print(f"扫描完成，共发现 {len(self.all_tables)} 张表")
+
+    def get_task_upstream_tasks(self, task_name: str) -> Dict[str, dict]:
+        """
+        基于“任务消费的源表 -> 产出这些表的任务”的关系，向上游递归查找所有上游任务（BFS）。
+
+        Args:
+            task_name: 任务名（SQL/HQL 相对路径，或 lineage JSON 里的 task.name）
+
+        Returns:
+            {任务名: {"level": 层级, "targets": [...], "sources": [...], "downstream_tasks": [...]}}
+        """
+        task_name = task_name.strip()
+        result: Dict[str, dict] = {}
+        visited: Set[str] = set()
+        queue: List[Tuple[str, int]] = [(task_name, 0)]
+        visited.add(task_name)
+
+        while queue:
+            current_task, level = queue.pop(0)
+            current_sources = self.task_sources.get(current_task, set())
+
+            # 找上游任务：凡是产出 current_sources 中任一表的任务，均视为 current_task 的上游
+            upstream_tasks: Set[str] = set()
+            for src_table in current_sources:
+                for producer_task in self.table_tasks.get(src_table, []):
+                    if producer_task:
+                        upstream_tasks.add(producer_task)
+
+            for up_task in sorted(upstream_tasks):
+                if up_task in visited:
+                    continue
+                visited.add(up_task)
+                result[up_task] = {
+                    "level": level + 1,
+                    "targets": sorted(self.task_targets.get(up_task, set())),
+                    "sources": sorted(self.task_sources.get(up_task, set())),
+                    "downstream_tasks": [current_task],
+                }
+                queue.append((up_task, level + 1))
+
+        return result
+
+    def analyze_task_lineage(self, task_name: str, recursive_upstream_tasks: bool = True) -> dict:
+        """
+        分析任务内的上下游表：
+        - 下游表：该任务产出的 target tables
+        - 上游表：该任务依赖的 source tables
+        - 可选：递归所有上游任务，并聚合展示其任务信息
+        """
+        task_name = task_name.strip()
+        current_targets = sorted(self.task_targets.get(task_name, set()))
+        current_sources = sorted(self.task_sources.get(task_name, set()))
+
+        upstream_tasks = self.get_task_upstream_tasks(task_name) if recursive_upstream_tasks else {}
+
+        return {
+            "task": task_name,
+            "current": {
+                "targets": current_targets,
+                "sources": current_sources,
+            },
+            "upstream_tasks": upstream_tasks,
+            "upstream_task_count": len(upstream_tasks),
+        }
     
     def get_upstream_tables(self, table_name: str) -> Dict[str, dict]:
         """
