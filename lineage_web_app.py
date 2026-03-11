@@ -346,7 +346,7 @@ def main():
     mode = st.radio(
         "上游分析模式",
         ["仅当前任务", "递归所有上游任务"],
-        index=1,
+        index=0,
     )
 
     analyze_button = st.button("开始分析")
