@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Build artifacts
+build/
+dist/
+release/
+
+# IDE
+.idea/
+.qoder/
+
+# OS / runtime
+.DS_Store
+Thumbs.db
+
