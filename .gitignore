@@ -7,6 +7,7 @@ __pycache__/
 build/
 dist/
 release/
+image_to_excel/test_images/
 
 # IDE
 .idea/
@@ -16,3 +17,7 @@ release/
 .DS_Store
 Thumbs.db
 
+
+# Large files
+*.xlsx
+*.png

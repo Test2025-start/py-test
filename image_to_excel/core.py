@@ -51,7 +51,7 @@ def import_images_to_excel(image_dir, output_excel, image_width, image_height):
                 col += 1
                 if col > 20:  # 每行最多20列
                     col = 1
-                    row += 1
+                    row += 2
                         
             except Exception as e:
                 print(f"处理图片 {filename} 时出错: {e}")
