@@ -1,0 +1,23 @@
+client.chat.completions.create 创建ChatCompletion对象
+
+主要参数有两个：
+    model:选择所用模型，如代码的qwen3-max
+    message：提供给模型的消息
+        类型：list，可以包含多个字典消息
+        每个字典消息包含2个key
+            role:角色
+            content：内容
+
+    system角色：设定助手的整体行为、角色和规则，为对话提供上下框架（如指定助手身份、回答风格、核心要求），
+    是全局的背景设定，影响后续的所有交互。
+
+    assistant角色：代表ai助手的回答，可以在代码中人为设定
+    user角色：代表用户，发送问题、指令或需求
+
+
+    message：
+    [
+        {"role": "system", "content": "你是一个Python编程专家"}
+        {"role": "assistant", "content": "我是一个Python编程专家，请问有什么可以帮助您的吗？"}
+        {"role": "user", "content": "for循环输出1到5的数字"}
+    ]

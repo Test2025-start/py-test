@@ -4,7 +4,7 @@ import os
 client = OpenAI(
     # 如果没有配置环境变量，请用阿里云百炼API Key替换：api_key="sk-xxx"
     #api_key=os.getenv("sk-ccbbecc809224290b43f6870e7053be8"),
-    api_key="",
+    #api_key="sk-ccbbecc809224290b43f6870e7053be8",
     base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
 )
 
