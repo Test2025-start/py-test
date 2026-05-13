@@ -1,8 +1,10 @@
 from openai import OpenAI
+import os
 
 #创建模型
 client = OpenAI(
-    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1"
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+    api_key=os.getenv("OPENAI_API_KEY")
 )
 #调用模型
 respond=client.chat.completions.create(
