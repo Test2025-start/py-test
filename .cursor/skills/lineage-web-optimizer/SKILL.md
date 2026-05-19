@@ -16,7 +16,7 @@ description: 优化SQL血缘分析Web工具，支持物理表提取、CTE过滤�
 
 ## 执行步骤
 
-1. 先定位核心文件：`lineage_analyzer.py` 与 `lineage_web_app.py`。
+1. 先定位核心文件：[tools/lineage/lineage_analyzer.py](../../tools/lineage/lineage_analyzer.py) 与 [tools/lineage/lineage_web_app.py](../../tools/lineage/lineage_web_app.py)。
 2. 确认 SQL 抽取规则是否只提取 `库.表`（或更深层级）格式。
 3. 明确区分两种分析模式：
    - 单层：只看直接上游。
@@ -43,9 +43,12 @@ description: 优化SQL血缘分析Web工具，支持物理表提取、CTE过滤�
 
 ## 默认命令
 
-```bash
-py -m streamlit run lineage_web_app.py
+```powershell
+cd <仓库根>
+$env:PYTHONPATH = (Get-Location).Path
+py -m streamlit run tools\lineage\lineage_web_app.py
 ```
+或运行仓库根目录的 `start_lineage_web.bat`。
 
 ## 注意事项
 

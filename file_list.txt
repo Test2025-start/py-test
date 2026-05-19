@@ -1,6 +1,0 @@
-D:\Git\bigdata-operation-cost\oc-dw\src\main\subitem\pub_oc\kernel\job_insert_vdm_oc_pub_v_o_crm_portrait_obj.sql
-D:\Git\bigdata-operation-cost\oc-dw\src\main\subitem\pub_oc\kernel\job_insert_vdm_oc_pub_v_o_crm_was_customer_addition_oa_flow.sql
-D:\Git\bigdata-operation-cost\oc-dw\src\main\subitem\pub_oc\kernel\job_insert_vdm_oc_pub_v_o_fms_finance_increment_fee_customization.sql
-D:\Git\bigdata-operation-cost\oc-dw\src\main\subitem\pub_oc\kernel\job_insert_vdm_oc_pub_v_o_hrms_briefing_apply.sql
-D:\Git\bigdata-operation-cost\oc-dw\src\main\subitem\pub_oc\kernel\job_insert_vdm_oc_pub_v_o_hrms_salary_feedback_click.sql
-D:\Git\bigdata-operation-cost\oc-dw\src\main\subitem\pub_oc\kernel\job_insert_vdm_oc_pub_v_o_kts_work_order_operate_log.sql

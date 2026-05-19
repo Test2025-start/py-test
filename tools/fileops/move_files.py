@@ -79,4 +79,4 @@ if __name__ == "__main__":
     main()
 
 
-# 应用： py .\move_files.py "D:\Git\bigdata-operation-cost\oc-dw\src\main\subitem\offline\kernel" "file_list.txt"
+# 应用（在仓库根目录）：py -m tools.fileops.move_files "D:\target_dir" "tools\fileops\examples\file_list.txt"

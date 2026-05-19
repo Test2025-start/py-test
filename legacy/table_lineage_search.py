@@ -6,7 +6,7 @@
 """
 
 import os
-from lineage_analyzer import LineageAnalyzer
+from tools.lineage.lineage_analyzer import LineageAnalyzer
 
 # 尝试导入readline模块，Windows上可能不可用
 try:

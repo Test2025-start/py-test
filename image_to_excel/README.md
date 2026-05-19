@@ -31,8 +31,25 @@
 3. 图片尺寸不宜设置过大，否则可能导致Excel文件打开缓慢
 4. 确保图片文件没有被其他程序占用
 
+## 开发脚本
+
+目录 [dev/](dev/)：
+
+- `download_images.py`：下载测试图片到 `test_images/`
+- `generate_images.py`：本地生成测试图片
+- `test_image_to_excel.py`：按脚本内路径调用核心库做联调（运行前请修改其中的目录变量）
+
+在仓库根执行示例：
+
+```powershell
+cd <仓库根>
+py image_to_excel\dev\download_images.py
+```
+
 ## 打包说明
-运行 `build_onefile.bat` 脚本可以将工具打包成可执行文件。
+
+- 运行 [build_onefile.bat](build_onefile.bat)（在 `image_to_excel` 目录下按说明执行）可打单文件 exe。
+- 可选：在仓库根执行 `py -m PyInstaller image_to_excel\ImageToExcel.spec`（输出默认在 `dist/`，与 PyInstaller 惯例一致）。
 
 ## 系统要求
 - Windows 7及以上版本

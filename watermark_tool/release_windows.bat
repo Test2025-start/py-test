@@ -2,15 +2,15 @@
 setlocal
 chcp 65001 >nul
 
-cd /d "%~dp0\.."
+cd /d "%~dp0.."
 
 if not exist ".\dist\WatermarkToolGUI.exe" (
-  echo 未找到 .\dist\WatermarkToolGUI.exe，请先执行 .\watermark_tool\build_gui_onefile.bat
+  echo Cannot find .\dist\WatermarkToolGUI.exe, please run .\watermark_tool\build_gui_onefile.bat first
   exit /b 1
 )
 
 if not exist ".\dist\WatermarkTool.exe" (
-  echo 未找到 .\dist\WatermarkTool.exe，请先执行 .\watermark_tool\build_onefile.bat
+  echo Cannot find .\dist\WatermarkTool.exe, please run .\watermark_tool\build_onefile.bat first
   exit /b 1
 )
 
@@ -26,9 +26,8 @@ copy /y ".\watermark_tool\README.md" "%PKG_DIR%\README.md" >nul
 
 powershell -NoProfile -Command "Compress-Archive -Path '%PKG_DIR%\*' -DestinationPath '%PKG_ZIP%' -Force"
 if errorlevel 1 (
-  echo 打包发布 zip 失败。
+  echo Failed to create release zip.
   exit /b 1
 )
 
-echo 发布包已生成: %PKG_ZIP%
-
+echo Release package generated: %PKG_ZIP%

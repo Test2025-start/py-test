@@ -1,0 +1,30 @@
+[ERROR] 找不到 lineage_web_app.py!
+==================================================
+  血缘分析工具 - Web 版
+==================================================
+[INFO] frozen=True
+[INFO] _MEIPASS=C:\Users\599663\AppData\Local\Temp\_MEI439442
+[INFO] _MEIPASS contents:
+       [FILE] VCRUNTIME140.dll
+       [FILE] VCRUNTIME140_1.dll
+       [FILE] _asyncio.pyd
+       [FILE] _bz2.pyd
+       [FILE] _cffi_backend.cp313-win_amd64.pyd
+       [FILE] _ctypes.pyd
+       [FILE] _decimal.pyd
+       [FILE] _hashlib.pyd
+       [FILE] _lzma.pyd
+       [FILE] _multiprocessing.pyd
+       [FILE] _overlapped.pyd
+       [FILE] _queue.pyd
+       [FILE] _socket.pyd
+       [FILE] _ssl.pyd
+       [FILE] _testcapi.pyd
+
+正在启动 Streamlit 服务...
+启动地址: http://localhost:8501
+按 Ctrl+C 停止服务
+==================================================
+[INFO] Target script: C:\Users\599663\AppData\Local\Temp\_MEI439442\lineage_web_app.py
+[INFO] Script exists: False
+按回车键退出...

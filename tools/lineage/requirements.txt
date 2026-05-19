@@ -1,0 +1,3 @@
+# Build / run the lineage Streamlit app and Windows onedir bundle.
+streamlit>=1.55.0
+pyinstaller>=6.0.0

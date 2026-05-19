@@ -118,13 +118,8 @@ if __name__ == "__main__":
     main()
 
 
-#使用实例
-#基本用法（当前目录搜索）：
-#py .\move_files_simple.py "D:\目标目录" "file_list.txt"
-
-#指定搜索目录：
-#py .\move_files_simple.py "D:\目标目录" "file_list.txt" -s "D:\搜索目录1" "D:\搜索目录2"
-
-#递归搜索：
-#py .\move_files_simple.py "D:\目标目录" "file_list.txt" -s "D:\项目根目录" -r
+# 使用示例（在仓库根目录执行）：
+# py -m tools.fileops.move_files_new "D:\目标目录" "tools\fileops\examples\file_list.txt"
+# py -m tools.fileops.move_files_new "D:\目标目录" "tools\fileops\examples\file_list.txt" -s "D:\搜索目录1" "D:\搜索目录2"
+# py -m tools.fileops.move_files_new "D:\目标目录" "tools\fileops\examples\file_list.txt" -s "D:\项目根目录" -r
 
