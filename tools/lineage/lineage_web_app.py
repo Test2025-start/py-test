@@ -12,12 +12,62 @@
 """
 
 import os
+import sys
 import hashlib
 from typing import List, Dict, Set, Optional
 
 import streamlit as st
 
-from lineage_analyzer import LineageAnalyzer
+# ── 导入 LineageAnalyzer（兼容开发环境和 PyInstaller 打包环境）──
+def _load_lineage_analyzer():
+    """加载 LineageAnalyzer 类，支持多种运行模式"""
+    # 模式1：开发环境的标准包导入
+    if not getattr(sys, "frozen", False):
+        try:
+            from tools.lineage.lineage_analyzer import LineageAnalyzer
+            return LineageAnalyzer
+        except ImportError:
+            pass
+    
+    # 模式2：PyInstaller 打包环境 —— 在 _MEIPASS 中查找
+    meipass = getattr(sys, "_MEIPASS", None)
+    
+    # 尝试 A：从 _MEIPASS/tools/lineage/ 作为包导入
+    if meipass:
+        candidate_paths = [
+            os.path.join(meipass, "tools", "lineage"),   # add-data 目标路径
+            os.path.join(meipass, "lineage"),              # 如果直接放在根目录
+            os.path.dirname(os.path.abspath(__file__)),   # 同目录（onedir 模式）
+        ]
+        
+        for search_dir in candidate_paths:
+            if not os.path.isdir(search_dir):
+                continue
+            analyzer_py = os.path.join(search_dir, "lineage_analyzer.py")
+            if not os.path.isfile(analyzer_py):
+                continue
+            
+            # 用 importlib 直接从文件路径加载
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("lineage_analyzer", analyzer_py)
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["lineage_analyzer"] = mod
+            spec.loader.exec_module(mod)
+            return mod.LineageAnalyzer
+    
+    # 尝试 B：直接导入（当 lineage_analyzer 已在 sys.path 中时）
+    try:
+        from lineage_analyzer import LineageAnalyzer
+        return LineageAnalyzer
+    except ImportError:
+        pass
+    
+    # 最终回退：尝试原始包导入
+    from tools.lineage.lineage_analyzer import LineageAnalyzer
+    return LineageAnalyzer
+
+
+LineageAnalyzer = _load_lineage_analyzer()
 
 
 HISTORY_FILE = os.path.join(os.path.expanduser("~"), ".table_search_history")
