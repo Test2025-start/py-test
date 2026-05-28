@@ -19,7 +19,7 @@ import sys
 
 # ── 路径配置 ──────────────────────────────────────────────
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)  # .../py-test
+PROJECT_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))  # .../py-test (从 tools/lineage 向上两级)
 LINEAGE_DIR = SCRIPT_DIR  # tools/lineage
 EXE_NAME = "LineageWeb"
 APP_MAIN = os.path.join(LINEAGE_DIR, "app_main.py")
@@ -57,6 +57,7 @@ def build():
         "--hidden-import=tools.lineage",
         "--hidden-import=tools.lineage.lineage_web_app",
         "--hidden-import=tools.lineage.lineage_analyzer",
+        "--hidden-import=tools.lineage.job_dependency_analyzer",
         # ★ 收集所有 streamlit 子模块（避免 ModuleNotFoundError）
         "--collect-submodules=streamlit",
         # ★ 问题3优化：精确收集 Streamlit 的元数据文件（而非 --collect-all 全量收集）

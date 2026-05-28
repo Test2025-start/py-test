@@ -1,14 +1,12 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-血缘分析可视化工具（Web 交互界面）
+项目分析工具（Web 交互界面）
 
 功能特性：
-- 交互式网页界面（基于 Streamlit）
-- 支持输入单个或多个表名进行血缘分析
-- 支持指定扫描目录；若不指定，则可选择对整机多个磁盘进行全局扫描
-- 支持只查看当前表的一层上游（单任务）或递归所有上游任务
-- 记忆历史输入的表名，并提供联想/下拉选择
+- 📊 表/任务血缘分析（原有功能）
+- 🔗 Job 依赖检测与漏配补全（新增功能）
+- 支持 SQL+Job 联合分析，检测漏配依赖并一键补全
 """
 
 import os
@@ -70,8 +68,54 @@ def _load_lineage_analyzer():
 LineageAnalyzer = _load_lineage_analyzer()
 
 
+# ── 导入 JobDependencyAnalyzer（兼容开发环境和 PyInstaller 打包环境）──
+def _load_job_dependency_analyzer():
+    """加载 JobDependencyAnalyzer 类，支持多种运行模式"""
+    if not getattr(sys, "frozen", False):
+        try:
+            from tools.lineage.job_dependency_analyzer import JobDependencyAnalyzer
+            return JobDependencyAnalyzer
+        except ImportError:
+            pass
+    
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidate_paths = [
+            os.path.join(meipass, "tools", "lineage"),
+            os.path.join(meipass, "lineage"),
+            os.path.dirname(os.path.abspath(__file__)),
+        ]
+        
+        for search_dir in candidate_paths:
+            if not os.path.isdir(search_dir):
+                continue
+            analyzer_py = os.path.join(search_dir, "job_dependency_analyzer.py")
+            if not os.path.isfile(analyzer_py):
+                continue
+            
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("job_dependency_analyzer", analyzer_py)
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["job_dependency_analyzer"] = mod
+            spec.loader.exec_module(mod)
+            return mod.JobDependencyAnalyzer
+    
+    try:
+        from job_dependency_analyzer import JobDependencyAnalyzer
+        return JobDependencyAnalyzer
+    except ImportError:
+        pass
+    
+    from tools.lineage.job_dependency_analyzer import JobDependencyAnalyzer
+    return JobDependencyAnalyzer
+
+
+JobDependencyAnalyzer = _load_job_dependency_analyzer()
+
+
 HISTORY_FILE = os.path.join(os.path.expanduser("~"), ".table_search_history")
 TASK_HISTORY_FILE = os.path.join(os.path.expanduser("~"), ".task_search_history")
+JOB_HISTORY_FILE = os.path.join(os.path.expanduser("~"), ".job_search_history")
 
 
 def load_history() -> List[str]:
@@ -134,6 +178,38 @@ def save_task_history(history: List[str]) -> None:
         with open(TASK_HISTORY_FILE, "w", encoding="utf-8") as f:
             for task in unique_history[-100:]:
                 f.write(task + "\n")
+    except Exception:
+        pass
+
+
+def load_job_history() -> List[str]:
+    """从本地历史文件中加载 Job 任务名历史记录"""
+    history: List[str] = []
+    if os.path.exists(JOB_HISTORY_FILE):
+        try:
+            with open(JOB_HISTORY_FILE, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line:
+                        history.append(line)
+        except Exception:
+            pass
+    return history
+
+
+def save_job_history(history: List[str]) -> None:
+    """保存 Job 任务名历史记录（去重 & 截断）"""
+    try:
+        unique_history: List[str] = []
+        seen: Set[str] = set()
+        for job in reversed(history):
+            if job not in seen:
+                seen.add(job)
+                unique_history.insert(0, job)
+
+        with open(JOB_HISTORY_FILE, "w", encoding="utf-8") as f:
+            for job in unique_history[-100:]:
+                f.write(job + "\n")
     except Exception:
         pass
 
@@ -215,15 +291,504 @@ def cached_scan(
     )
 
 
-def main():
-    st.set_page_config(page_title="血缘分析工具（Web）", layout="wide")
+@st.cache_resource(show_spinner=False)
+def cached_job_scan(job_dir: str) -> JobDependencyAnalyzer:
+    """缓存 Job 依赖扫描结果"""
+    analyzer = JobDependencyAnalyzer(job_dir)
+    analyzer.scan_project()
+    return analyzer
 
-    st.title("血缘分析工具（Web 交互版）")
-    st.write(
-        "支持多表血缘分析、目录/全盘扫描、单层或递归上游，并带有历史记忆与表名联想功能。"
+
+@st.cache_resource(show_spinner=False)
+def cached_lineage_scan(roots_key, roots, max_workers, max_file_size_mb):
+    """缓存 SQL 血缘扫描结果（用于 Job 漏配检测）"""
+    return scan_with_multiple_roots(
+        list(roots),
+        max_workers=max_workers,
+        max_file_size_mb=max_file_size_mb,
+        extensions=['.sql', '.hql', '.json'],
     )
 
-    # --------- 扫描范围设置 ---------
+
+def run_job_dependency_analysis():
+    """Job 依赖检测功能界面 - 完整版"""
+    st.header("Job 依赖检测")
+    st.write("检测 Azkaban .job 文件的依赖配置，结合 **SQL 上游表分析** 发现漏配依赖")
+
+    if "job_analyzer" not in st.session_state:
+        st.session_state["job_analyzer"] = None
+    if "job_scan_done" not in st.session_state:
+        st.session_state["job_scan_done"] = False
+    if "lineage_for_job" not in st.session_state:
+        st.session_state["lineage_for_job"] = None
+
+    # ── 扫描设置 ──
+    st.subheader("扫描设置")
+    col_dir, col_btn = st.columns([3, 1])
+
+    with col_dir:
+        job_scan_dir = st.text_input(
+            "项目目录",
+            value="D:\\Git",
+            help="包含 .sql / .job / .sh 的 Azkaban 项目根目录"
+        )
+
+    with col_btn:
+        st.write("")
+        scan_clicked = st.button("🔍 扫描", use_container_width=True)
+
+    if scan_clicked or st.session_state["job_scan_done"]:
+        if scan_clicked:
+            with st.spinner("正在扫描 .job 和 .sql 文件..."):
+                # 同时扫描 job 文件和 sql 文件
+                job_analyzer = cached_job_scan(job_scan_dir)
+                lineage_analyzer = cached_lineage_scan(
+                    _roots_cache_key([job_scan_dir]),
+                    (job_scan_dir,),
+                    max_workers=8,
+                    max_file_size_mb=10.0,
+                )
+                st.session_state["job_analyzer"] = job_analyzer
+                st.session_state["lineage_for_job"] = lineage_analyzer
+                st.session_state["job_scan_done"] = True
+            st.success(f"扫描完成: {len(job_analyzer.job_files)} 个 .job 文件, "
+                     f"{len(lineage_analyzer.all_tables)} 张表")
+        else:
+            job_analyzer = st.session_state.get("job_analyzer")
+            lineage_analyzer = st.session_state.get("lineage_for_job")
+
+        if job_analyzer and job_analyzer.job_files:
+            st.subheader("选择功能")
+            func_choice = st.radio(
+                "**功能**",
+                [
+                    "按任务名检测依赖 + 漏配分析",
+                    "批量检测多个任务",
+                    "按目录检测所有漏配依赖",
+                    "添加/修改依赖配置",
+                    "🚀 一键补全所有漏配依赖",
+                ],
+                label_visibility="collapsed"
+            )
+
+            if func_choice == "按任务名检测依赖 + 漏配分析":
+                _run_single_job_check(job_analyzer, lineage_analyzer)
+            elif func_choice == "批量检测多个任务":
+                _run_batch_job_check(job_analyzer, lineage_analyzer)
+            elif func_choice == "按目录检测所有漏配依赖":
+                _run_missing_dep_check(job_analyzer, lineage_analyzer)
+            elif func_choice == "添加/修改依赖配置":
+                _run_add_dependency(job_analyzer)
+            elif func_choice == "🚀 一键补全所有漏配依赖":
+                _run_auto_fix_all(job_analyzer, lineage_analyzer)
+
+
+def _run_single_job_check(analyzer: JobDependencyAnalyzer, lineage_analyzer=None):
+    """【修复1】按任务名检测 - 增加漏配依赖输出"""
+    job_history = load_job_history()
+
+    col1, col2 = st.columns([2, 1])
+    with col1:
+        task_input = st.text_input("输入要检测的任务名", value="", help=".job 文件名，不含后缀")
+    with col2:
+        st.write("**最近搜索:**")
+        if job_history:
+            st.caption(", ".join(job_history[-5:]))
+
+    if not st.button("开始检测", type="primary"):
+        return
+
+    if not task_input.strip():
+        st.warning("请输入任务名")
+        return
+
+    save_job_history(job_history + [task_input.strip()])
+
+    result = analyzer.check_task_dependency(task_input.strip())
+    if not result:
+        st.error(f"未找到任务: {task_input}")
+        return
+
+    # 安全获取属性，避免缓存的旧版本没有新属性
+    direct_deps = getattr(result, 'direct_deps', []) or []
+    cross_deps = getattr(result, 'cross_deps', []) or []
+    has_direct_dep = getattr(result, 'has_direct_dep', False)
+    has_cross_dep = getattr(result, 'has_cross_dep', False)
+
+    st.success(f"找到任务: `{result.job_name}`")
+    st.caption(f"文件路径: `{result.job_path}`")
+
+    # 基本信息
+    c1, c2 = st.columns(2)
+    with c1:
+        st.metric("直接依赖 (dependencies)", f"{len(direct_deps)} 个" if has_direct_dep else "无")
+    with c2:
+        st.metric("跨流依赖 (cross_dependencies)", f"{len(cross_deps)} 个" if has_cross_dep else "无")
+
+    if direct_deps:
+        st.markdown("**已配置的直接依赖:**")
+        for dep in direct_deps:
+            mark = "✅" if dep in analyzer.all_job_names else "❌ 未找到对应 .job"
+            st.write(f"- {dep} {mark}")
+    if cross_deps:
+        st.markdown("**已配置的跨流依赖:**")
+        for dep in cross_deps:
+            st.write(f"- `{dep}`")
+
+    # 【核心】漏配依赖检测（需要 SQL 血缘分析）
+    if lineage_analyzer:
+        st.divider()
+        st.markdown("**🔍 SQL 血缘分析 — 漏配依赖检测**")
+        enriched = analyzer.check_missing_deps_from_sql(lineage_analyzer, result.job_name)
+
+        # 安全获取属性
+        expected_deps = getattr(enriched, 'expected_deps', []) if enriched else []
+        missing_deps = getattr(enriched, 'missing_deps', []) if enriched else []
+
+        if enriched and expected_deps:
+            c_e, c_m = st.columns(2)
+            with c_e:
+                st.metric("SQL 分析应有依赖", f"{len(expected_deps)} 个")
+            with c_m:
+                if missing_deps:
+                    st.metric("⚠️ 漏配依赖", f"{len(missing_deps)} 个")
+                else:
+                    st.metric("✅ 配置完整", "0 个漏配")
+
+            if expected_deps:
+                with st.expander("SQL 分析出的应有依赖列表", expanded=False):
+                    for d in expected_deps:
+                        configured = " ✅ 已配置" if d in direct_deps else ""
+                        st.write(f"- {d}{configured}")
+
+            if missing_deps:
+                st.error(f"⚠️ 发现 **{len(missing_deps)} 个漏配依赖**: {', '.join(missing_deps)}")
+                if st.button("一键补全这些漏配依赖", key="single_fix", type="primary"):
+                    ok, msg = analyzer.add_dependency(result.job_name, dependencies=missing_deps, mode="append")
+                    if ok:
+                        st.success(msg)
+                        st.session_state["job_analyzer"] = analyzer
+                    else:
+                        st.error(msg)
+            else:
+                st.success("✓ 所有 SQL 分析出的上游依赖均已正确配置！")
+        else:
+            st.info("该任务在 SQL 血缘中未发现可关联的上游表，或该任务为数据源入口任务。")
+    else:
+        st.info("提示：需先确保 SQL 文件已扫描完成才能进行漏配分析。")
+
+    suggestions = getattr(result, 'suggestions', []) or []
+    if suggestions:
+        st.warning("**其他建议:**")
+        for s in suggestions:
+            st.write(f"- {s}")
+
+
+def _run_batch_job_check(analyzer: JobDependencyAnalyzer, lineage_analyzer=None):
+    """【修复2】批量检测 - 输出具体任务名和漏配依赖"""
+    inputs = st.text_area(
+        "输入任务名（逗号/换行分隔）",
+        value="",
+        height=120,
+        help="批量输入 .job 任务名"
+    )
+    if not st.button("批量检测", type="primary"):
+        return
+
+    if not inputs.strip():
+        st.warning("请输入至少一个任务名")
+        return
+
+    names = [n.strip() for n in inputs.replace('\n', ',').split(',') if n.strip()]
+    results = []
+    not_found = []
+
+    progress = st.progress(0, text="正在检测...")
+    for i, name in enumerate(names):
+        r = analyzer.check_task_dependency(name)
+        if r:
+            # 如果有血缘分析器，补充漏配信息
+            if lineage_analyzer:
+                r = analyzer.check_missing_deps_from_sql(lineage_analyzer, r.job_name)
+            results.append(r)
+        else:
+            not_found.append(name)
+        progress.progress((i + 1) / len(names), text=f"已检测 {i+1}/{len(names)}")
+
+    # 结果汇总
+    st.subheader("检测结果汇总")
+    has_missing_count = sum(1 for r in results if getattr(r, 'missing_deps', None))
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("总检测数", len(results))
+    m2.metric("有直接依赖", sum(1 for r in results if getattr(r, 'has_direct_dep', False)))
+    m3.metric("无任何依赖", sum(1 for r in results if not getattr(r, 'has_direct_dep', False) and not getattr(r, 'has_cross_dep', False)))
+    m4.metric("⚠️ 有漏配依赖", has_missing_count)
+
+    # 详细输出每个任务
+    for r in results:
+        r_missing = getattr(r, 'missing_deps', None) or []
+        missing_info = f" (漏配 {len(r_missing)})" if r_missing else ""
+        with st.expander(f"{'⚠️ ' if r_missing else '✅ '}{r.job_name}{missing_info}", 
+                          expanded=len(results) <= 3 and bool(r_missing)):
+            r_direct = getattr(r, 'direct_deps', []) or []
+            r_cross = getattr(r, 'cross_deps', []) or []
+            cols = st.columns(3)
+            with cols[0]:
+                st.write(f"**直接依赖:** {len(r_direct)} 个")
+                for d in r_direct:
+                    st.write(f"  - {d}")
+            with cols[1]:
+                st.write(f"**跨流依赖:** {len(r_cross)} 个")
+                for d in r_cross:
+                    st.write(f"  - `{d}`")
+            with cols[2]:
+                st.write(f"**漏配依赖:** {len(r_missing)} 个")
+                if r_missing:
+                    for d in r_missing:
+                        st.error(f"  ❌ {d}")
+                else:
+                    st.write("  ✓ 无漏配")
+
+    if not_found:
+        st.error(f"未找到: {', '.join(not_found[:10])}")
+
+
+def _run_missing_dep_check(analyzer: JobDependencyAnalyzer, lineage_analyzer=None):
+    """【修复3】按目录检测漏配依赖 - 用纯文本替代 st.dataframe 避免 pyarrow 报错"""
+    st.info("扫描所有 .job 任务，基于 SQL 血缘分析找出漏配依赖")
+
+    if not st.button("开始全面检测", type="primary"):
+        return
+
+    if not lineage_analyzer:
+        st.error("需要先扫描 SQL 文件才能进行漏配检测。请重新点击「扫描」按钮。")
+        return
+
+    with st.spinner("正在分析所有任务的漏配依赖（可能需要较长时间）..."):
+        results = analyzer.batch_check_missing_deps_from_sql(lineage_analyzer, limit=2000)
+
+    # 统计
+    total_jobs = len(analyzer.job_files)
+    has_missing = len(results)
+    ok_count = total_jobs - has_missing
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("总任务数", total_jobs)
+    c2.metric("✅ 配置正确", ok_count)
+    c3.metric("⚠️ 有漏配", has_missing)
+    c4.metric("漏配率", f"{has_missing/total_jobs*100:.1f}%" if total_jobs else "0%")
+
+    if results:
+        st.subheader(f"漏配依赖任务详情 ({has_missing} 个)")
+
+        # 用表格文本替代 st.dataframe（避免 pyarrow 问题）
+        header = "| # | 任务名 | 已配置依赖 | 漏配依赖 | 文件路径 |"
+        separator = "|---|--------|-----------|---------|----------|"
+        table_lines = [header, separator]
+        for i, r in enumerate(results[:100], 1):  # 限制显示前 100 条
+            path_short = r.job_path.replace("\\", "/").split("/")[-3:]
+            path_str = "/".join(path_short)
+            r_direct = getattr(r, 'direct_deps', []) or []
+            r_missing = getattr(r, 'missing_deps', []) or []
+            existing = ', '.join(r_direct[:3]) + ('...' if len(r_direct) > 3 else '')
+            missing = ', '.join(r_missing[:5]) + ('...' if len(r_missing) > 5 else '')
+            table_lines.append(f"| {i} | `{r.job_name}` | {existing} | **{missing}** | {path_str} |")
+
+        st.markdown('\n'.join(table_lines))
+
+        if has_missing > 100:
+            st.info(f"仅展示前 100 条，共 {has_missing} 条记录。请使用「一键补全」功能处理。")
+
+        # 导出 CSV
+        import csv, io
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=["序号", "任务名", "已配置依赖数", "漏配依赖数", "漏配详情", "文件路径"])
+        writer.writeheader()
+        for i, r in enumerate(results, 1):
+            r_direct = getattr(r, 'direct_deps', []) or []
+            r_missing = getattr(r, 'missing_deps', []) or []
+            writer.writerow({
+                "序号": i,
+                "任务名": r.job_name,
+                "已配置依赖数": len(r_direct),
+                "漏配依赖数": len(r_missing),
+                "漏配详情": ';'.join(r_missing),
+                "文件路径": r.job_path,
+            })
+        st.download_button("📥 下载漏配报告 CSV", buf.getvalue(),
+                         file_name="missing_dependencies_report.csv", mime="text/csv")
+    else:
+        st.success("🎉 所有任务的依赖配置均正确，没有发现漏配！")
+
+
+def _run_add_dependency(analyzer: JobDependencyAnalyzer):
+    """【修复4】添加/修改依赖 - 增加写入验证"""
+    job_history = load_job_history()
+
+    c1, c2 = st.columns([2, 1])
+    with c1:
+        task_input = st.text_input("输入任务名", value="", help=".job 文件名不含后缀")
+    with c2:
+        st.write("**最近搜索:**")
+        if job_history:
+            st.caption(", ".join(job_history[-5:]))
+
+    if not task_input.strip():
+        st.info("请输入要修改的任务名")
+        return
+
+    result = analyzer.check_task_dependency(task_input.strip())
+    if not result:
+        st.error(f"未找到任务: {task_input}")
+        return
+
+    st.success(f"找到: `{result.job_name}`")
+    r_direct = getattr(result, 'direct_deps', []) or []
+    r_cross = getattr(result, 'cross_deps', []) or []
+    st.markdown(f"**当前配置:**")
+    st.write(f"- 直接依赖: {r_direct if r_direct else '无'}")
+    st.write(f"- 跨流依赖: {r_cross if r_cross else '无'}")
+    st.caption(f"文件: `{result.job_path}`")
+
+    st.subheader("添加依赖")
+    mode = st.radio("模式", ["追加", "替换"], horizontal=True)
+
+    cd1, cd2 = st.columns(2)
+    with cd1:
+        new_deps = st.text_area("直接依赖 (dependencies)", value="", height=80,
+                                help="逗号分隔的任务名")
+    with cd2:
+        new_cross = st.text_area("跨流依赖 (cross_dependencies)", value="", height=80,
+                                 help="${project}.${flow}.job 格式")
+
+    if not st.button("💾 保存到文件", type="primary"):
+        return
+
+    deps = [d.strip() for d in new_deps.split(',') if d.strip()] if new_deps.strip() else None
+    cross = [d.strip() for d in new_cross.split(',') if d.strip()] if new_cross.strip() else None
+
+    if not deps and not cross:
+        st.warning("请至少填写一项")
+        return
+
+    mode_str = "replace" if mode == "替换" else "append"
+
+    # 显示即将执行的写操作预览
+    with st.expander("📋 写入前预览", expanded=True):
+        if deps:
+            st.code(f"dependencies={'追加' if mode_str=='append' else '替换'} → {deps}", language='text')
+        if cross:
+            st.code(f"cross_dependencies={'追加' if mode_str=='append' else '替换'} → {cross}", language='text')
+
+    success, msg = analyzer.add_dependency(task_input.strip(), dependencies=deps,
+                                          cross_dependencies=cross, mode=mode_str)
+    if success:
+        st.success(f"✅ {msg}")
+
+        # 验证：重新读取文件确认写入成功
+        verify_result = analyzer.check_task_dependency(task_input.strip())
+        if verify_result:
+            v_direct = getattr(verify_result, 'direct_deps', []) or []
+            v_cross = getattr(verify_result, 'cross_deps', []) or []
+            st.caption("验证 - 写入后当前配置:")
+            st.json({
+                "direct_deps": v_direct,
+                "cross_deps": v_cross
+            })
+
+        st.session_state["job_analyzer"] = analyzer
+    else:
+        st.error(f"❌ {msg}")
+
+
+def _run_auto_fix_all(analyzer: JobDependencyAnalyzer, lineage_analyzer):
+    """【新增5】一键补全所有漏配依赖"""
+    st.warning("⚠️ 此操作将自动向所有漏配任务的 .job 文件写入依赖配置！建议先备份。")
+
+    if not lineage_analyzer:
+        st.error("需要先完成扫描才能执行一键补全")
+        return
+
+    col_dry, col_exec = st.columns(2)
+    with col_dry:
+        dry_run = st.button("👁️ 预览模式（不写入）", type="secondary", use_container_width=True)
+    with col_exec:
+        do_fix = st.button("🚀 执行一键补全（真实写入）", type="primary", use_container_width=True)
+
+    if not dry_run and not do_fix:
+        return
+
+    is_dry = dry_run and not do_fix
+    mode_label = "👁️ 预览" if is_dry else "🚀 真实写入"
+
+    with st.spinner(f"{mode_label} 中，正在分析所有任务..."):
+        stats = analyzer.auto_fix_all_missing(lineage_analyzer, dry_run=is_dry)
+
+    # 结果汇总
+    st.subheader(f"{mode_label} 结果汇总")
+    g1, g2, g3, g4, g5 = st.columns(5)
+    g1.metric("已检查", stats["total_checked"])
+    g2.metric("✅ 将补全" if is_dry else "✅ 已补全", stats["fixed"])
+    g3.metric("跳过-无需操作", stats["skipped_already_ok"])
+    g4.metric("跳过-无SQL关联", stats["skipped_no_sql"])
+    if stats["errors"]:
+        g5.metric("❌ 错误", len(stats["errors"]))
+        for err in stats["errors"]:
+            st.error(err)
+    else:
+        g5.metric("错误", "0")
+
+    # 详细列表
+    if stats["details"]:
+        st.subheader(f"补全明细 ({len(stats['details'])} 个任务)")
+        detail_header = "| # | 任务名 | 新增依赖 |"
+        detail_sep = "|---|--------|----------|"
+        detail_lines = [detail_header, detail_sep]
+        for i, (jname, added_deps) in enumerate(stats["details"][:50], 1):
+            dep_str = ', '.join(added_deps[:5])
+            if len(added_deps) > 5:
+                dep_str += f"... (+{len(added_deps)-5})"
+            detail_lines.append(f"| {i} | `{jname}` | {dep_str} |")
+
+        st.markdown('\n'.join(detail_lines))
+        if len(stats["details"]) > 50:
+            st.info(f"仅展示前 50 条，共 {len(stats['details'])} 条")
+
+        # 导出
+        import csv, io
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["序号", "任务名", "新增依赖数量", "新增依赖列表"])
+        for i, (jname, added_deps) in enumerate(stats["details"], 1):
+            w.writerow([i, jname, len(added_deps), ';'.join(added_deps)])
+        st.download_button("📥 下载补全报告 CSV", buf.getvalue(),
+                         file_name="auto_fix_report.csv", mime="text/csv")
+
+    if not is_dry and stats["fixed"] > 0:
+        st.balloons()
+        st.success(f"🎉 一键补全完成！共处理 {stats['fixed']} 个任务的漏配依赖。")
+
+
+def main():
+    st.set_page_config(page_title="项目分析", layout="wide")
+
+    st.title("项目分析")
+    st.write("支持表/任务血缘分析、Job 依赖检测与漏配补全（基于 SQL+Job 联合分析）")
+
+    # 选择功能 Tab
+    tab1, tab2 = st.tabs(["📊 表/任务血缘分析", "🔗 Job 依赖检测"])
+
+    # ── Tab2: Job 依赖检测（新功能）──
+    with tab2:
+        run_job_dependency_analysis()
+
+    # ── Tab1: 表/任务血缘分析（原有功能）──
+    with tab1:
+        _run_lineage_analysis()
+
+
+def _run_lineage_analysis():
+    """原有血缘分析功能的完整逻辑"""
     st.sidebar.header("扫描范围设置")
 
     scan_mode = st.sidebar.radio(
