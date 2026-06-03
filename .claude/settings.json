@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(py -3 -m PyInstaller --clean --noconfirm \"image_to_excel\\\\ImageToExcel.spec\")",
+      "Bash(mkdir -p \"dist\\\\test_images\")",
+      "Bash(cp \"image_to_excel\\\\test_images\\\\image_1.jpg\" \"image_to_excel\\\\test_images\\\\image_2.jpg\" \"image_to_excel\\\\test_images\\\\image_3.jpg\" \"image_to_excel\\\\test_images\\\\image_4.jpg\" \"image_to_excel\\\\test_images\\\\image_5.jpg\" \"dist\\\\test_images/\")",
+      "Bash(timeout 30 ./dist/ImageToExcel.exe)",
+      "Bash(echo \"Exit: $?\")",
+      "Read(//d/oneDrive/Desktop/**)",
+      "Bash(py -3 -c \"import xlsxwriter; print\\(f'XlsxWriter {xlsxwriter.__version__}'\\)\")",
+      "Bash(py -3 -m pip install xlsxwriter --quiet)",
+      "Bash(py -3 -m image_to_excel \"image_to_excel/test_images\" \"image_to_excel/test_final.xlsx\" -c 5 -sx 8 -sy 8 -w 120 -ht 120)"
+    ]
+  }
+}

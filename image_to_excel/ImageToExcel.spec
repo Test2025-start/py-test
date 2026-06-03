@@ -1,4 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
+"""
+PyInstaller spec for ImageToExcel — 图片批量导入Excel工具
+打包为单文件窗口化 exe（GUI 模式）
+"""
 import os
 
 SPEC_DIR = os.path.dirname(os.path.abspath(SPEC))
@@ -9,7 +13,11 @@ a = Analysis(
     pathex=[REPO_ROOT, SPEC_DIR],
     binaries=[],
     datas=[],
-    hiddenimports=[],
+    hiddenimports=[
+        "xlsxwriter",
+        "PIL",
+        "PIL.Image",
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -29,7 +37,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     runtime_tmpdir=None,
     console=False,
