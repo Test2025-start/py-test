@@ -441,38 +441,91 @@ def _run_single_job_check(analyzer: JobDependencyAnalyzer, lineage_analyzer=None
         st.markdown("**🔍 SQL 血缘分析 — 漏配依赖检测**")
         enriched = analyzer.check_missing_deps_from_sql(lineage_analyzer, result.job_name)
 
+        # 协调节点跳过
+        if enriched and getattr(enriched, 'skipped', False):
+            st.info(f"⏭️ {getattr(enriched, 'skipped_reason', '已跳过')}")
+            suggestions = getattr(result, 'suggestions', []) or []
+            if suggestions:
+                st.warning("**其他建议:**")
+                for s in suggestions:
+                    st.write(f"- {s}")
+            return
+
         # 安全获取属性
         expected_deps = getattr(enriched, 'expected_deps', []) if enriched else []
         missing_deps = getattr(enriched, 'missing_deps', []) if enriched else []
+        missing_cross_deps = getattr(enriched, 'missing_cross_deps', []) if enriched else []
+        configured_cross_jobs = getattr(enriched, 'configured_cross_jobs', []) if enriched else []
+        external_deps = getattr(enriched, 'external_deps', []) if enriched else []
+        inferred_deps = getattr(enriched, 'inferred_deps', []) if enriched else []
+        multi_warnings = getattr(enriched, 'multi_producer_warnings', []) if enriched else []
 
-        if enriched and expected_deps:
-            c_e, c_m = st.columns(2)
-            with c_e:
-                st.metric("SQL 分析应有依赖", f"{len(expected_deps)} 个")
-            with c_m:
+        if enriched and (expected_deps or external_deps):
+            cols = st.columns(5)
+            with cols[0]:
+                st.metric("SQL 应有依赖", f"{len(expected_deps)} 个")
+            with cols[1]:
                 if missing_deps:
-                    st.metric("⚠️ 漏配依赖", f"{len(missing_deps)} 个")
+                    st.metric("⚠️ 漏配", f"{len(missing_deps)} 个")
                 else:
-                    st.metric("✅ 配置完整", "0 个漏配")
+                    st.metric("✅ 漏配", "0")
+            with cols[2]:
+                st.metric("🔄 跨流已配", f"{len(configured_cross_jobs)} 个")
+            with cols[3]:
+                st.metric("🔗 外部依赖", f"{len(external_deps)} 个")
+            with cols[4]:
+                st.metric("📐 规则推导", f"{len(inferred_deps)} 个")
 
             if expected_deps:
                 with st.expander("SQL 分析出的应有依赖列表", expanded=False):
+                    # 构建已配置集合（含 direct_deps 和 cross_deps 中引用的 job）
+                    all_configured = set(direct_deps) | set(configured_cross_jobs)
                     for d in expected_deps:
-                        configured = " ✅ 已配置" if d in direct_deps else ""
-                        st.write(f"- {d}{configured}")
+                        if d in all_configured:
+                            source = ""
+                            if d in configured_cross_jobs:
+                                source = " (cross_dependencies)"
+                            elif d in direct_deps:
+                                source = " (dependencies)"
+                            st.write(f"- {d} ✅ 已配置{source}")
+                        else:
+                            st.write(f"- {d} ❌ 漏配")
 
-            if missing_deps:
-                st.error(f"⚠️ 发现 **{len(missing_deps)} 个漏配依赖**: {', '.join(missing_deps)}")
-                if st.button("一键补全这些漏配依赖", key="single_fix", type="primary"):
-                    ok, msg = analyzer.add_dependency(result.job_name, dependencies=missing_deps, mode="append")
+            if missing_cross_deps:
+                with st.expander("🔄 漏配跨流依赖（将写入 cross_dependencies）", expanded=True):
+                    st.caption("以下依赖将按 `${project.code}.${flow.name}.job_name` 格式写入 cross_dependencies：")
+                    for d in missing_cross_deps:
+                        st.code(d)
+
+            if external_deps:
+                with st.expander("🔗 外部依赖（ODS层/外部数据源，无需配置）", expanded=False):
+                    st.caption("以下源表来自外部系统，本项目无对应 INSERT 任务，不需要在 dependencies 中配置。")
+                    for d in external_deps:
+                        st.write(f"- {d}")
+
+            if inferred_deps:
+                with st.expander("📐 命名规则推导的依赖", expanded=False):
+                    st.caption("以下依赖由命名规则 job_insert_{db}_{table} 推导，非实际 SQL 扫描得出。")
+                    for d in inferred_deps:
+                        st.write(f"- {d}")
+
+            if multi_warnings:
+                with st.expander("⚠️ 冲突警告", expanded=False):
+                    for w in multi_warnings:
+                        st.warning(w)
+
+            if missing_cross_deps:
+                st.error(f"⚠️ 发现 **{len(missing_deps)} 个漏配依赖**（{len(missing_cross_deps)} 个将写入 cross_dependencies）")
+                if st.button("一键补全这些漏配依赖（写入 cross_dependencies）", key="single_fix", type="primary"):
+                    ok, msg = analyzer.add_dependency(result.job_name, cross_dependencies=missing_cross_deps, mode="append")
                     if ok:
                         st.success(msg)
                         st.session_state["job_analyzer"] = analyzer
                     else:
                         st.error(msg)
-            else:
+            elif expected_deps:
                 st.success("✓ 所有 SQL 分析出的上游依赖均已正确配置！")
-        else:
+        elif enriched and not getattr(enriched, 'external_deps', None):
             st.info("该任务在 SQL 血缘中未发现可关联的上游表，或该任务为数据源入口任务。")
     else:
         st.info("提示：需先确保 SQL 文件已扫描完成才能进行漏配分析。")
@@ -518,15 +571,19 @@ def _run_batch_job_check(analyzer: JobDependencyAnalyzer, lineage_analyzer=None)
     # 结果汇总
     st.subheader("检测结果汇总")
     has_missing_count = sum(1 for r in results if getattr(r, 'missing_deps', None))
-    m1, m2, m3, m4 = st.columns(4)
+    has_cross_configured = sum(1 for r in results if getattr(r, 'configured_cross_jobs', None))
+    m1, m2, m3, m4, m5 = st.columns(5)
     m1.metric("总检测数", len(results))
     m2.metric("有直接依赖", sum(1 for r in results if getattr(r, 'has_direct_dep', False)))
-    m3.metric("无任何依赖", sum(1 for r in results if not getattr(r, 'has_direct_dep', False) and not getattr(r, 'has_cross_dep', False)))
-    m4.metric("⚠️ 有漏配依赖", has_missing_count)
+    m3.metric("跨流已配", has_cross_configured)
+    m4.metric("无任何依赖", sum(1 for r in results if not getattr(r, 'has_direct_dep', False) and not getattr(r, 'has_cross_dep', False)))
+    m5.metric("⚠️ 有漏配依赖", has_missing_count)
 
     # 详细输出每个任务
     for r in results:
         r_missing = getattr(r, 'missing_deps', None) or []
+        r_missing_cross = getattr(r, 'missing_cross_deps', None) or []
+        r_conf_cross = getattr(r, 'configured_cross_jobs', None) or []
         missing_info = f" (漏配 {len(r_missing)})" if r_missing else ""
         with st.expander(f"{'⚠️ ' if r_missing else '✅ '}{r.job_name}{missing_info}", 
                           expanded=len(results) <= 3 and bool(r_missing)):
@@ -538,14 +595,21 @@ def _run_batch_job_check(analyzer: JobDependencyAnalyzer, lineage_analyzer=None)
                 for d in r_direct:
                     st.write(f"  - {d}")
             with cols[1]:
-                st.write(f"**跨流依赖:** {len(r_cross)} 个")
+                st.write(f"**跨流已配:** {len(r_conf_cross)} 个")
                 for d in r_cross:
                     st.write(f"  - `{d}`")
             with cols[2]:
                 st.write(f"**漏配依赖:** {len(r_missing)} 个")
-                if r_missing:
-                    for d in r_missing:
+                if r_missing_cross:
+                    for d in r_missing_cross[:10]:
+                        st.error(f"  ❌ `{d}`")
+                    if len(r_missing_cross) > 10:
+                        st.error(f"  ... 及其他 {len(r_missing_cross) - 10} 个")
+                elif r_missing:
+                    for d in r_missing[:10]:
                         st.error(f"  ❌ {d}")
+                    if len(r_missing) > 10:
+                        st.error(f"  ... 及其他 {len(r_missing) - 10} 个")
                 else:
                     st.write("  ✓ 无漏配")
 
@@ -582,17 +646,22 @@ def _run_missing_dep_check(analyzer: JobDependencyAnalyzer, lineage_analyzer=Non
         st.subheader(f"漏配依赖任务详情 ({has_missing} 个)")
 
         # 用表格文本替代 st.dataframe（避免 pyarrow 问题）
-        header = "| # | 任务名 | 已配置依赖 | 漏配依赖 | 文件路径 |"
-        separator = "|---|--------|-----------|---------|----------|"
+        header = "| # | 任务名 | 已配置依赖 | 跨流已配 | 漏配依赖 | 文件路径 |"
+        separator = "|---|--------|-----------|---------|---------|----------|"
         table_lines = [header, separator]
         for i, r in enumerate(results[:100], 1):  # 限制显示前 100 条
             path_short = r.job_path.replace("\\", "/").split("/")[-3:]
             path_str = "/".join(path_short)
             r_direct = getattr(r, 'direct_deps', []) or []
+            r_conf_cross = getattr(r, 'configured_cross_jobs', []) or []
             r_missing = getattr(r, 'missing_deps', []) or []
+            r_missing_cross = getattr(r, 'missing_cross_deps', []) or []
             existing = ', '.join(r_direct[:3]) + ('...' if len(r_direct) > 3 else '')
-            missing = ', '.join(r_missing[:5]) + ('...' if len(r_missing) > 5 else '')
-            table_lines.append(f"| {i} | `{r.job_name}` | {existing} | **{missing}** | {path_str} |")
+            conf_cross_str = ', '.join(r_conf_cross[:3]) + ('...' if len(r_conf_cross) > 3 else '')
+            # 优先显示 cross_dependencies 格式的漏配
+            missing_display = r_missing_cross if r_missing_cross else r_missing
+            missing = ', '.join(missing_display[:5]) + ('...' if len(missing_display) > 5 else '')
+            table_lines.append(f"| {i} | `{r.job_name}` | {existing or '-'} | {conf_cross_str or '-'} | **{missing}** | {path_str} |")
 
         st.markdown('\n'.join(table_lines))
 
@@ -602,17 +671,22 @@ def _run_missing_dep_check(analyzer: JobDependencyAnalyzer, lineage_analyzer=Non
         # 导出 CSV
         import csv, io
         buf = io.StringIO()
-        writer = csv.DictWriter(buf, fieldnames=["序号", "任务名", "已配置依赖数", "漏配依赖数", "漏配详情", "文件路径"])
+        writer = csv.DictWriter(buf, fieldnames=["序号", "任务名", "已配置依赖数", "跨流已配数", "漏配依赖数", "漏配详情", "文件路径"])
         writer.writeheader()
         for i, r in enumerate(results, 1):
             r_direct = getattr(r, 'direct_deps', []) or []
+            r_conf_cross = getattr(r, 'configured_cross_jobs', []) or []
             r_missing = getattr(r, 'missing_deps', []) or []
+            r_missing_cross = getattr(r, 'missing_cross_deps', []) or []
+            # 导出 cross_dependencies 格式的漏配
+            missing_export = r_missing_cross if r_missing_cross else r_missing
             writer.writerow({
                 "序号": i,
                 "任务名": r.job_name,
                 "已配置依赖数": len(r_direct),
+                "跨流已配数": len(r_conf_cross),
                 "漏配依赖数": len(r_missing),
-                "漏配详情": ';'.join(r_missing),
+                "漏配详情": ';'.join(missing_export),
                 "文件路径": r.job_path,
             })
         st.download_button("📥 下载漏配报告 CSV", buf.getvalue(),
@@ -730,7 +804,7 @@ def _run_auto_fix_all(analyzer: JobDependencyAnalyzer, lineage_analyzer):
     g1.metric("已检查", stats["total_checked"])
     g2.metric("✅ 将补全" if is_dry else "✅ 已补全", stats["fixed"])
     g3.metric("跳过-无需操作", stats["skipped_already_ok"])
-    g4.metric("跳过-无SQL关联", stats["skipped_no_sql"])
+    g4.metric("跳过-无法确定格式", stats.get("skipped_no_format", stats.get("skipped_no_sql", 0)))
     if stats["errors"]:
         g5.metric("❌ 错误", len(stats["errors"]))
         for err in stats["errors"]:
@@ -741,13 +815,20 @@ def _run_auto_fix_all(analyzer: JobDependencyAnalyzer, lineage_analyzer):
     # 详细列表
     if stats["details"]:
         st.subheader(f"补全明细 ({len(stats['details'])} 个任务)")
-        detail_header = "| # | 任务名 | 新增依赖 |"
+        detail_header = "| # | 任务名 | 新增 cross_dependencies |"
         detail_sep = "|---|--------|----------|"
         detail_lines = [detail_header, detail_sep]
         for i, (jname, added_deps) in enumerate(stats["details"][:50], 1):
-            dep_str = ', '.join(added_deps[:5])
-            if len(added_deps) > 5:
-                dep_str += f"... (+{len(added_deps)-5})"
+            # 截断长格式字符串以便显示
+            dep_display = []
+            for d in added_deps[:3]:
+                if len(d) > 60:
+                    dep_display.append(f"{d[:57]}...")
+                else:
+                    dep_display.append(d)
+            dep_str = ', '.join(dep_display)
+            if len(added_deps) > 3:
+                dep_str += f"... (+{len(added_deps)-3})"
             detail_lines.append(f"| {i} | `{jname}` | {dep_str} |")
 
         st.markdown('\n'.join(detail_lines))

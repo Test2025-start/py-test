@@ -26,6 +26,8 @@ class JobDependency:
     cross_dependencies: List[str] = field(default_factory=list)  # 跨流依赖列表
     has_dependencies: bool = False
     has_cross_dependencies: bool = False
+    job_type: str = ""      # command / noop / flow 等
+    is_coordinator: bool = False  # 是否为协调节点（不参与自动检测）
 
 
 @dataclass
@@ -38,10 +40,23 @@ class DependencyCheckResult:
     direct_deps: List[str]
     cross_deps: List[str]
     suggestions: List[str] = field(default_factory=list)
-    # 新增：漏配的依赖（SQL分析出应该有但 .job 中没有的）
-    missing_deps: List[str] = field(default_factory=list)
     # SQL 分析出的应有依赖（基于上游表 → 产出表任务）
     expected_deps: List[str] = field(default_factory=list)
+    # 漏配的依赖（SQL分析出应该有但 .job 中没有的）— 纯 job 名
+    missing_deps: List[str] = field(default_factory=list)
+    # 漏配的跨流依赖格式化字符串（可直接写入 cross_dependencies）
+    missing_cross_deps: List[str] = field(default_factory=list)
+    # 已存在于现有 cross_dependencies 中的（已配）
+    configured_cross_jobs: List[str] = field(default_factory=list)
+    # 外部依赖（ODS层等，不需要配置）
+    external_deps: List[str] = field(default_factory=list)
+    # 命名规则推导出的依赖（table_tasks 中找不到时，按 job_insert_{db}_{table} 推导）
+    inferred_deps: List[str] = field(default_factory=list)
+    # 同一表被多个任务产出的警告
+    multi_producer_warnings: List[str] = field(default_factory=list)
+    # 跳过检测的原因（协调节点等）
+    skipped: bool = False
+    skipped_reason: str = ""
 
 
 class JobDependencyAnalyzer:
@@ -51,6 +66,66 @@ class JobDependencyAnalyzer:
         self.project_path = os.path.abspath(project_path)
         self.job_files: Dict[str, JobDependency] = {}  # job_name -> JobDependency
         self.all_job_names: Set[str] = set()
+
+    @staticmethod
+    def _parse_multi_line_value(content: str, key: str) -> List[str]:
+        r"""
+        解析 .job 文件中的 key=value，支持多行 \ 或 \\ 续写。
+
+        例:
+            cross_dependencies=${a}.${b}.job_x\
+                           ,${c}.${d}.job_y\
+                           ,job_z
+
+        返回: ['${a}.${b}.job_x', '${c}.${d}.job_y', 'job_z']
+        """
+        target_prefix = key + '='
+        all_lines = content.splitlines(True)  # keep line endings
+
+        # 找到 key= 起始行
+        start_idx = None
+        for idx, raw_line in enumerate(all_lines):
+            if raw_line.strip().startswith(target_prefix):
+                start_idx = idx
+                break
+
+        if start_idx is None:
+            return []
+
+        # 收集所有续写行（当前行 + 以 \ 结尾的后续行）
+        collected_raw = []
+        for j in range(start_idx, len(all_lines)):
+            collected_raw.append(all_lines[j])
+            line_stripped = all_lines[j].rstrip()
+            # 检查是否为续行：末尾有 \ 或 \\
+            has_continuation = False
+            tmp = line_stripped
+            while tmp.endswith('\\'):
+                tmp = tmp[:-1]
+                has_continuation = True
+            if not has_continuation:
+                break
+
+        # 将收集的原始行合并，去掉 key= 前缀
+        merged = ''.join(collected_raw)
+        eq_pos = merged.find('=')
+        if eq_pos < 0:
+            return []
+        value_part = merged[eq_pos + 1:]
+
+        # 清理：去掉所有 \ 和 \\ 续行标记、换行符、多余空白
+        clean = value_part
+        clean = clean.replace('\\', '')      # 去掉所有反斜杠（包括 \\ 变成空）
+        clean = clean.replace('\r', '')
+        clean = clean.replace('\n', ' ')
+        clean = ' '.join(clean.split())     # 合并多余空白
+
+        if not clean.strip():
+            return []
+
+        # 按 , 分割并清理每个元素
+        items = [item.strip() for item in clean.split(',') if item.strip()]
+        return items
 
     def _parse_job_file(self, file_path: str) -> Optional[JobDependency]:
         """解析单个 .job 文件"""
@@ -69,21 +144,27 @@ class JobDependencyAnalyzer:
         file_name = os.path.basename(file_path)
         job_name = file_name[:-4] if file_name.endswith('.job') else file_name
 
-        # 解析 dependencies
-        dependencies = []
-        dep_match = re.search(r'^dependencies=(.+)$', content, re.MULTILINE)
-        if dep_match:
-            dep_str = dep_match.group(1).strip()
-            if dep_str:
-                dependencies = [d.strip() for d in dep_str.split(',') if d.strip()]
+        # 解析 type（command / noop / flow 等）
+        job_type = ""
+        type_match = re.search(r'^type=(.+)$', content, re.MULTILINE)
+        if type_match:
+            job_type = type_match.group(1).strip()
 
-        # 解析 cross_dependencies
-        cross_dependencies = []
-        cross_dep_match = re.search(r'^cross_dependencies=(.+)$', content, re.MULTILINE)
-        if cross_dep_match:
-            cross_dep_str = cross_dep_match.group(1).strip()
-            if cross_dep_str:
-                cross_dependencies = [d.strip() for d in cross_dep_str.split(',') if d.strip()]
+        # 解析 dependencies（支持多行 \ 续写）
+        dependencies = self._parse_multi_line_value(content, 'dependencies')
+
+        # 解析 cross_dependencies（支持多行 \ 续写）
+        cross_dependencies = self._parse_multi_line_value(content, 'cross_dependencies')
+
+        # 判断是否为协调节点（纯编排不参与 SQL 检测）
+        is_coordinator = (
+            'all_sync' in job_name.lower()
+            or 'coordinator' in job_name.lower()
+            or 'orchestrator' in job_name.lower()
+            or job_name.lower().startswith('start_')
+            or job_name.lower().startswith('end_')
+            or job_name.lower() == 'all_sync'
+        )
 
         return JobDependency(
             job_name=job_name,
@@ -91,7 +172,9 @@ class JobDependencyAnalyzer:
             dependencies=dependencies,
             cross_dependencies=cross_dependencies,
             has_dependencies=len(dependencies) > 0,
-            has_cross_dependencies=len(cross_dependencies) > 0
+            has_cross_dependencies=len(cross_dependencies) > 0,
+            job_type=job_type,
+            is_coordinator=is_coordinator,
         )
 
     def scan_project(self, job_dir: Optional[str] = None) -> int:
@@ -156,6 +239,245 @@ class JobDependencyAnalyzer:
             suggestions=suggestions
         )
 
+    # ── 表 → Job 反向索引（规则 Section 2）──
+    # 缓存：避免每次检测都重建索引
+    _table_job_index_cache: Dict[str, List[str]] = {}
+    _index_built: bool = False
+
+    def _table_to_job_name(self, table_name: str) -> str:
+        """
+        规则 Section 2：db.table → job_insert_{db}_{table}
+        其中 db.table 中的 . 替换为 _，前缀 job_insert_
+
+        例：dim_oc.dim_oc_pms_performance_employee_day
+          → job_insert_dim_oc_dim_oc_pms_performance_employee_day
+        """
+        # db.table 中的点号替换为下划线
+        normalized = table_name.replace('.', '_')
+        return f"job_insert_{normalized}"
+
+    def _is_ods_table(self, table_name: str) -> bool:
+        """规则 Section 4：ODS 层源表由外部同步任务导入"""
+        parts = table_name.split('.', 1)
+        if len(parts) >= 2 and parts[0].lower().startswith('ods'):
+            return True
+        if len(parts) >= 1 and parts[0].lower().startswith('ods_'):
+            return True
+        return False
+
+    def _build_table_job_index(self, lineage_analyzer) -> Dict[str, List[str]]:
+        """
+        构建完整的「表 → 产出该表的 Job」反向索引。
+
+        策略（优先级从高到低）：
+        1. 从 table_tasks 扫描结果中提取（精确，来自实际 SQL 扫描）
+        2. 对 table_tasks 中找不到的，按命名规则 job_insert_{db}_{table} 推导
+        3. 检测同一表是否被多个 SQL 产出（冲突警告）
+        """
+        if self._index_built:
+            return self._table_job_index_cache
+
+        table_tasks = getattr(lineage_analyzer, 'table_tasks', {})
+        index: Dict[str, List[str]] = {}
+
+        # 策略1：从实际 SQL 扫描结果中提取
+        for table, producers in table_tasks.items():
+            job_names = []
+            for producer in producers:
+                # 将完整路径转为短 job 名
+                job_n = producer.replace(".sql", "").replace("\\", "/").split("/")[-1]
+                if job_n:
+                    job_names.append(job_n)
+            if job_names:
+                # 去重
+                seen = set()
+                unique_jobs = []
+                for j in job_names:
+                    if j not in seen:
+                        seen.add(j)
+                        unique_jobs.append(j)
+                index[table] = unique_jobs
+
+        # 策略2：对未被扫描到的表，按命名规则推导
+        # 扫描所有上游表，找出那些没有对应 INSERT SQL 的表
+        # 对 ODS 表不推导（规则：外部依赖）
+        # 对非 ODS 表：推导 job_insert_{db}_{table}
+
+        self._table_job_index_cache = index
+        self._index_built = True
+        return index
+
+    def _resolve_table_producers(self, table_name: str, lineage_analyzer) -> Tuple[List[str], bool, List[str]]:
+        """
+        解析某个源表的上游产出任务。
+
+        Returns:
+            (producer_jobs, is_external, warnings)
+            - producer_jobs: 产出该表的 job 名列表
+            - is_external: 是否为外部依赖（ODS层，无需配置）
+            - warnings: 警告信息（如表被多个任务产出）
+        """
+        index = self._build_table_job_index(lineage_analyzer)
+
+        producers = index.get(table_name, [])
+        warnings = []
+
+        # 规则 Section 4：同一表被多个 SQL 产出 → 警告
+        if len(producers) > 1:
+            warnings.append(
+                f"表 '{table_name}' 被 {len(producers)} 个任务产出，可能存在冲突: {', '.join(producers[:5])}"
+            )
+
+        # 如果 table_tasks 中找不到，尝试命名规则推导
+        if not producers:
+            # 规则 Section 4：ODS 层 → 外部依赖，不要求配置
+            if self._is_ods_table(table_name):
+                return [], True, warnings
+
+            # 非 ODS 表：按命名规则推导
+            inferred_job = self._table_to_job_name(table_name)
+            # 检查推导出的 job 是否存在于项目中
+            if inferred_job in self.all_job_names:
+                producers = [inferred_job]
+            else:
+                # 推导出的 job 也不存在 → 可能是外部依赖
+                return [], True, warnings
+
+        return producers, False, warnings
+
+
+    # ── 跨流依赖格式构建（规则 Section 5：依赖配置规则）──
+    _cross_dep_format_cache: Dict[str, str] = {}  # upstream_job_name → cross_dep_format
+    _cross_dep_reverse_built: bool = False
+
+    def _extract_job_flow_name(self, job_path: str) -> str:
+        """从 .job 文件路径提取 flow 名称"""
+        # 路径结构: D:\Git\{project}\...\flow\job_xxx.job
+        # flow 名通常是 flow 目录的上级子目录名
+        normalized = job_path.replace("\\", "/")
+        parts = normalized.split("/")
+        # 找到 flow 目录位置，取它之前的目录名
+        for i, p in enumerate(parts):
+            if p == 'flow' and i > 0:
+                return parts[i - 1]
+        return ""
+
+    def _extract_project_subdir(self, job_path: str) -> str:
+        """从 .job 文件路径提取项目子目录（如 oc-dw, oc-analysis）"""
+        # 路径: D:\Git\{repo}\{subdir}\target\...
+        normalized = job_path.replace("\\", "/")
+        parts = normalized.split("/")
+        try:
+            git_idx = parts.index('Git') if 'Git' in parts else parts.index('git')
+            if git_idx + 2 < len(parts):
+                return parts[git_idx + 2]  # repo_name/subdir 之后
+        except ValueError:
+            pass
+        return ""
+
+    def _build_cross_dep_reverse_index(self) -> None:
+        """从所有现有 cross_dependencies 中学习映射: upstream_job → (project_code, flow_name)"""
+        if self._cross_dep_reverse_built:
+            return
+
+        # 收集所有 existing cross_deps 中的 target_job → project_code → flow_name
+        # key: upstream_job_name, value: list of (project_code, flow_name)
+        raw: Dict[str, List[Tuple[str, str]]] = {}
+
+        for job_name, job in self.job_files.items():
+            for cd in job.cross_dependencies:
+                if not cd.startswith('${'):
+                    continue
+                m = re.match(r'^\$\{([^}]+)\}\.\$\{([^}]+)\}\.(.+)$', cd)
+                if not m:
+                    continue
+                proj_code = m.group(1)     # e.g. "dw.oc.project.code"
+                flow_name = m.group(2)     # e.g. "dw.oc.project.flow.name"
+                target_job = m.group(3)    # e.g. "job_insert_xxx"
+
+                if target_job not in raw:
+                    raw[target_job] = []
+                raw[target_job].append((proj_code, flow_name))
+
+        # 对每个 upstream job，选最常见的 (proj_code, flow_name)
+        for target_job, pairs in raw.items():
+            # 取最常见的组合
+            from collections import Counter
+            most_common = Counter(pairs).most_common(1)[0][0]
+            proj_code, flow_name = most_common
+            self._cross_dep_format_cache[target_job] = f"${{{proj_code}}}.${{{flow_name}}}.{target_job}"
+
+        self._cross_dep_reverse_built = True
+
+    def _get_cross_dep_format(self, upstream_job_name: str) -> Optional[str]:
+        """
+        获取上游 job 的 cross_dependency 格式化字符串。
+
+        Returns:
+            "${project.code}.${flow.name}.job_name" 或 None（无法确定时）
+        """
+        self._build_cross_dep_reverse_index()
+
+        # 从现有 cross_deps 中查找
+        if upstream_job_name in self._cross_dep_format_cache:
+            return self._cross_dep_format_cache[upstream_job_name]
+
+        # 如果找不到，尝试用目录结构推断
+        if upstream_job_name in self.job_files:
+            job = self.job_files[upstream_job_name]
+            flow = self._extract_job_flow_name(job.job_path)
+            subdir = self._extract_project_subdir(job.job_path)
+
+            # 基于子目录模式推断 project code（从现有 cross_deps 中学习到的映射）
+            DIR_CODE_MAP = {}
+            for cached_job, fmt in self._cross_dep_format_cache.items():
+                if cached_job in self.job_files:
+                    cached_subdir = self._extract_project_subdir(
+                        self.job_files[cached_job].job_path)
+                    if cached_subdir:
+                        # 从格式中提取 project_code 部分
+                        m = re.match(r'^\$\{([^}]+)\}\.', fmt)
+                        if m:
+                            DIR_CODE_MAP[cached_subdir] = m.group(1)
+
+            if subdir in DIR_CODE_MAP:
+                proj_code = DIR_CODE_MAP[subdir]
+
+                # 尝试推断 flow 名称参数
+                # 通常格式: $pms.opt.project.code 所以 flow 是 $pms.opt.project.flow.name
+                # 简化：用 project.code 的父级作为 flow 前缀
+                flow_prefix = '.'.join(proj_code.split('.')[:-1]) if '.' in proj_code else proj_code
+                flow_param = f"{flow_prefix}.project.flow.name"
+
+                cross_fmt = f"${{{proj_code}}}.${{{flow_param}}}.{upstream_job_name}"
+                self._cross_dep_format_cache[upstream_job_name] = cross_fmt
+                return cross_fmt
+
+        return None
+
+    def _extract_jobs_from_cross_deps(self, cross_deps: List[str]) -> Set[str]:
+        """从 cross_dependencies 列表中提取引用的 job 名"""
+        jobs = set()
+        for cd in cross_deps:
+            # 格式1（标准）: ${xxx}.${yyy}.job_name  (三段式)
+            m = re.match(r'^\$\{[^}]+\}\.\$\{[^}]+\}\.(.+)$', cd)
+            if m:
+                jobs.add(m.group(1))
+                continue
+
+            # 格式2（简化）: ${xxx}.job_name  (两段式，无 flow name)
+            m2 = re.match(r'^\$\{[^}]+\}\.(.+)$', cd)
+            if m2:
+                jobs.add(m2.group(1))
+                continue
+
+            # 非变量格式（如 jn:xxx）
+            jobs.add(cd)
+        return jobs
+
+
+    # ── SQL 血缘漏配检测（规则 Section 3）──
+
     def _find_sql_task_sources(self, lineage_analyzer, task_name: str) -> Set[str]:
         """
         在 LineageAnalyzer.task_sources 中模糊查找指定任务的 SQL 上游表。
@@ -201,63 +523,119 @@ class JobDependencyAnalyzer:
 
     def check_missing_deps_from_sql(self, lineage_analyzer, task_name: str) -> Optional[DependencyCheckResult]:
         """
-        【核心功能】结合 SQL 血缘分析，检测任务的漏配依赖
-
-        逻辑：
-        1. 从 LineageAnalyzer 获取该任务的 source_tables（SQL 中的上游表）
-        2. 通过 table_tasks 找到产出这些表的上游任务名
-        3. 与 .job 文件中的 dependencies 对比
-        4. 输出漏配的依赖列表
+        【核心功能】结合 SQL 血缘分析 + 命名规则，检测任务的漏配依赖。
+        规则 Section 3+5：
+        - 同时检查 dependencies 和 cross_dependencies 列表
+        - 漏配依赖以 cross_dependency 格式输出
         """
-        # 先获取基础的 .job 检测结果
         base_result = self.check_task_dependency(task_name)
         if not base_result:
             return None
 
-        # 用模糊匹配查找 SQL 任务的上游表（修复：支持完整路径 key）
+        job = self.job_files.get(task_name)
+        if job and job.is_coordinator:
+            base_result.skipped = True
+            base_result.skipped_reason = "协调节点，不对应具体 SQL，不参与自动检测"
+            base_result.suggestions.append(base_result.skipped_reason)
+            return base_result
+
         sources = self._find_sql_task_sources(lineage_analyzer, task_name)
-
-        expected_upstream_tasks: Set[str] = set()
-        table_tasks = getattr(lineage_analyzer, 'table_tasks', {})
-
-        # 对于每个源表，找出产出该表的任务（即上游任务）
-        for src_table in sources:
-            producers = table_tasks.get(src_table, [])
-            for producer in producers:
-                # 将 .sql 任务路径转换为短 .job 任务名
-                job_task_name = producer.replace(".sql", "").replace("\\", "/").split("/")[-1]
-                if job_task_name and job_task_name != task_name:
-                    expected_upstream_tasks.add(job_task_name)
-
-        # 计算漏配：期望有但没有在 .job 中配置的
-        configured_deps = set(base_result.direct_deps)
-        missing = sorted(expected_upstream_tasks - configured_deps)
-
-        base_result.expected_deps = sorted(expected_upstream_tasks)
-        base_result.missing_deps = missing
-
-        if missing:
+        if not sources:
             base_result.suggestions.append(
-                f"根据 SQL 上游表分析，发现 **{len(missing)} 个漏配依赖**"
+                "该任务在 SQL 血缘中未发现可关联的上游表，或该任务为数据源入口任务。"
             )
-        elif expected_upstream_tasks and not missing:
+            return base_result
+
+        # 已配置的：dependencies 中的 job 名 + cross_deps 中引用的 job 名
+        configured_direct = set(base_result.direct_deps)
+        configured_cross_jobs = self._extract_jobs_from_cross_deps(base_result.cross_deps)
+        all_configured = configured_direct | configured_cross_jobs
+
+        expected_upstream: Set[str] = set()       # 应有的上游 job 名
+        external_list: List[str] = []
+        inferred_list: List[str] = []
+        multi_warnings: List[str] = []
+
+        for src_table in sorted(sources):
+            producers, is_external, warnings = self._resolve_table_producers(src_table, lineage_analyzer)
+            multi_warnings.extend(warnings)
+
+            if is_external:
+                external_list.append(src_table)
+                continue
+
+            for producer in producers:
+                if producer and producer != task_name:
+                    expected_upstream.add(producer)
+                    index = self._build_table_job_index(lineage_analyzer)
+                    actual_producers = index.get(src_table, [])
+                    if producer not in actual_producers:
+                        inferred_list.append((src_table, producer))
+
+        # 计算漏配（纯 job 名）
+        missing_jobs = sorted(expected_upstream - all_configured)
+
+        # 为漏配生成 cross_dependency 格式字符串
+        missing_cross = []
+        for mj in missing_jobs:
+            cross_fmt = self._get_cross_dep_format(mj)
+            if cross_fmt:
+                missing_cross.append(cross_fmt)
+            else:
+                # 无法确定格式时，回退为纯 job 名（写入 dependencies）
+                missing_cross.append(mj)
+
+        # 填充结果
+        base_result.expected_deps = sorted(expected_upstream)
+        base_result.missing_deps = missing_jobs
+        base_result.missing_cross_deps = missing_cross
+        base_result.configured_cross_jobs = sorted(configured_cross_jobs & expected_upstream)
+        base_result.external_deps = external_list
+        base_result.inferred_deps = [f"{src} → {job}" for src, job in inferred_list]
+        base_result.multi_producer_warnings = multi_warnings
+
+        # 生成建议
+        if missing_jobs:
+            base_result.suggestions.append(
+                f"根据 SQL 上游表分析，发现 **{len(missing_jobs)} 个漏配依赖**"
+            )
+        elif expected_upstream:
             base_result.suggestions.append("SQL 分析的所有上游依赖已正确配置 ✓")
+
+        if configured_cross_jobs:
+            base_result.suggestions.append(
+                f"**{len(configured_cross_jobs)} 个依赖已在 cross_dependencies 中配置**"
+            )
+
+        if external_list:
+            base_result.suggestions.append(
+                f"**{len(external_list)} 个外部依赖**（ODS层/外部数据源，无需配置）"
+            )
+
+        if inferred_list:
+            base_result.suggestions.append(
+                f"**{len(inferred_list)} 个依赖由命名规则推导**（非实际SQL扫描）"
+            )
+
+        for w in multi_warnings:
+            base_result.suggestions.append(w)
 
         return base_result
 
     def batch_check_missing_deps_from_sql(self, lineage_analyzer, limit: int = 500) -> List[DependencyCheckResult]:
         """
-        批量检测所有任务的漏配依赖
+        批量检测所有任务的漏配依赖（包含协调节点和外部依赖的统计）
 
         Args:
             lineage_analyzer: 已扫描完成的 LineageAnalyzer 实例
             limit: 最大检测数量（避免超时）
 
         Returns:
-            有漏配依赖的结果列表
+            检测结果列表（包括有漏配的 + 有外部依赖的，按漏配数降序）
         """
-        results_with_missing = []
+        results = []
         checked = 0
+        skipped_coordinator = 0
 
         for job_name in list(self.job_files.keys()):
             if checked >= limit:
@@ -265,31 +643,31 @@ class JobDependencyAnalyzer:
             checked += 1
 
             result = self.check_missing_deps_from_sql(lineage_analyzer, job_name)
-            if result and result.missing_deps:
-                results_with_missing.append(result)
+            if not result:
+                continue
 
-        # 按漏配数量降序排列
-        results_with_missing.sort(key=lambda r: len(r.missing_deps), reverse=True)
-        return results_with_missing
+            if result.skipped:
+                skipped_coordinator += 1
+                continue
+
+            results.append(result)
+
+        # 按漏配数量降序排列（无漏配的排最后）
+        results.sort(key=lambda r: len(r.missing_deps), reverse=True)
+        return results
 
     def auto_fix_all_missing(self, lineage_analyzer, dry_run: bool = False) -> Dict:
         """
-        一键自动补全所有漏配依赖
-
-        Args:
-            lineage_analyzer: 已扫描完成的 LineageAnalyzer 实例
-            dry_run: True 只预览不写入，False 实际写入文件
-
-        Returns:
-            统计结果字典
+        一键自动补全所有漏配依赖。
+        规则 Section 5：漏配项写入 cross_dependencies，格式为 ${project.code}.${flow.name}.job_name
         """
         stats = {
             "total_checked": 0,
             "fixed": 0,
-            "skipped_no_sql": 0,
+            "skipped_no_format": 0,
             "skipped_already_ok": 0,
             "errors": [],
-            "details": []  # [(job_name, added_deps), ...]
+            "details": []  # [(job_name, added_cross_deps), ...]
         }
 
         all_missing_results = self.batch_check_missing_deps_from_sql(lineage_analyzer)
@@ -297,27 +675,33 @@ class JobDependencyAnalyzer:
         for result in all_missing_results:
             stats["total_checked"] += 1
 
-            if not result.missing_deps:
+            if not result.missing_cross_deps and not result.missing_deps:
                 stats["skipped_already_ok"] += 1
                 continue
 
+            # 优先用 cross_dependencies 格式
+            items_to_add = result.missing_cross_deps if result.missing_cross_deps else result.missing_deps
+
             if dry_run:
                 stats["fixed"] += 1
-                stats["details"].append((result.job_name, result.missing_deps.copy()))
+                stats["details"].append((result.job_name, items_to_add.copy()))
                 continue
 
-            # 实际写入
-            success, msg = self.add_dependency(
-                result.job_name,
-                dependencies=result.missing_deps,
-                mode="append"
-            )
+            # 实际写入 — 漏配依赖写入 cross_dependencies
+            if items_to_add:
+                success, msg = self.add_dependency(
+                    result.job_name,
+                    cross_dependencies=items_to_add,
+                    mode="append"
+                )
 
-            if success:
-                stats["fixed"] += 1
-                stats["details"].append((result.job_name, result.missing_deps.copy()))
+                if success:
+                    stats["fixed"] += 1
+                    stats["details"].append((result.job_name, items_to_add.copy()))
+                else:
+                    stats["errors"].append(f"{result.job_name}: {msg}")
             else:
-                stats["errors"].append(f"{result.job_name}: {msg}")
+                stats["skipped_no_format"] += 1
 
         return stats
 
@@ -353,47 +737,21 @@ class JobDependencyAnalyzer:
             if content is None:
                 return False, f"无法读取文件（编码问题）: {job_path}"
 
-            lines = content.splitlines(True)  # keep line endings
-            new_lines = []
-            dep_added = False
-            cross_dep_added = False
-
-            for line in lines:
-                stripped = line.strip()
-
-                if dependencies and stripped.startswith('dependencies='):
-                    if mode == "replace":
-                        new_lines.append(f"dependencies={','.join(dependencies)}\n")
-                    else:
-                        existing = [d.strip() for d in stripped[12:].split(',') if d.strip()]
-                        for d in dependencies:
-                            if d and d not in existing:
-                                existing.append(d)
-                        new_lines.append(f"dependencies={','.join(existing)}\n")
-                    dep_added = True
-
-                elif cross_dependencies and stripped.startswith('cross_dependencies='):
-                    if mode == "replace":
-                        new_lines.append(f"cross_dependencies={','.join(cross_dependencies)}\n")
-                    else:
-                        existing = [d.strip() for d in stripped[19:].split(',') if d.strip()]
-                        for d in cross_dependencies:
-                            if d and d not in existing:
-                                existing.append(d)
-                        new_lines.append(f"cross_dependencies={','.join(existing)}\n")
-                    cross_dep_added = True
-                else:
-                    new_lines.append(line)
+            # 用基于内容的方式重写，正确处理多行 \ 续写
+            new_content = self._rewrite_key_value(content, 'dependencies', dependencies, mode)
+            new_content = self._rewrite_key_value(new_content, 'cross_dependencies', cross_dependencies, mode)
+            dep_added = dependencies is not None and ('dependencies=' in new_content or dependencies)
+            cross_dep_added = cross_dependencies is not None and ('cross_dependencies=' in new_content or cross_dependencies)
 
             # 如果原文件没有对应行，追加到末尾
-            if dependencies and not dep_added:
-                new_lines.append(f"dependencies={','.join(dependencies)}\n")
-            if cross_dependencies and not cross_dep_added:
-                new_lines.append(f"cross_dependencies={','.join(cross_dependencies)}\n")
+            if dependencies and 'dependencies=' not in new_content:
+                new_content = new_content.rstrip('\n') + '\n' + f"dependencies={','.join(dependencies)}\n"
+            if cross_dependencies and 'cross_dependencies=' not in new_content:
+                new_content = new_content.rstrip('\n') + '\n' + f"cross_dependencies={','.join(cross_dependencies)}\n"
 
             # 写回文件
             with open(job_path, 'w', encoding='utf-8') as f:
-                f.writelines(new_lines)
+                f.write(new_content)
 
             # 验证写入成功
             with open(job_path, 'r', encoding='utf-8') as f:
@@ -402,6 +760,16 @@ class JobDependencyAnalyzer:
             written_ok = True
             if dependencies:
                 for d in dependencies:
+                    if d and d not in verify_content:
+                        written_ok = False
+                        break
+            if written_ok and cross_dependencies:
+                for d in cross_dependencies:
+                    if d and d not in verify_content:
+                        written_ok = False
+                        break
+            if written_ok and cross_dependencies:
+                for d in cross_dependencies:
                     if d and d not in verify_content:
                         written_ok = False
                         break
@@ -436,6 +804,61 @@ class JobDependencyAnalyzer:
             return False, f"系统错误: {str(e)}"
         except Exception as e:
             return False, f"更新失败 ({type(e).__name__}): {str(e)}"
+
+    @staticmethod
+    def _rewrite_key_value(content: str, key: str, new_items: Optional[List[str]], mode: str) -> str:
+        """
+        在 .job 文件内容中修改指定 key 的值，正确处理多行 \\ 续写。
+
+        策略：用正则定位 key= 起始位置，然后计算多行值结束位置，
+        整块替换为单行新值。
+        """
+        if new_items is None:
+            return content
+
+        # 正则找到 key= 的起始行
+        pattern = re.compile(r'^(' + re.escape(key) + r'=)', re.MULTILINE)
+        match = pattern.search(content)
+        if not match:
+            return content
+
+        start_pos = match.start()  # key= 所在行的起始位置
+        value_start = match.end()  # 值内容的起始位置
+
+        # 从 value_start 开始逐行扫描，找到多行值的结束位置
+        lines_from_value = content[value_start:].splitlines(True)
+        total_len = 0
+        for line in lines_from_value:
+            total_len += len(line)
+            line_stripped = line.rstrip()
+            # 如果这行不以 \ 结尾，说明是值的最后一行
+            if not line_stripped.endswith('\\'):
+                break
+
+        end_pos = value_start + total_len  # 多行值的结束位置（含末尾 \n）
+
+        # 解析现有完整值
+        existing_raw = content[value_start:end_pos]
+        existing_items = []
+        # 清理续行符后按逗号分割
+        cleaned = existing_raw.replace('\\', '').replace('\n', ' ').replace('\r', '')
+        for item in cleaned.split(','):
+            item = item.strip()
+            if item:
+                existing_items.append(item)
+
+        # 根据 mode 决定最终值
+        if mode == "replace":
+            final_items = new_items
+        else:
+            final_items = list(existing_items)
+            for item in new_items:
+                if item and item not in final_items:
+                    final_items.append(item)
+
+        # 整块替换为单行
+        new_line = f"{key}={','.join(final_items)}\n"
+        return content[:start_pos] + new_line + content[end_pos:]
 
     def find_missing_dependencies(self) -> List[DependencyCheckResult]:
         """查找完全没有依赖配置的任务"""

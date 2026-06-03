@@ -43,10 +43,11 @@ db.table → job_insert_{db}_{table}
 对每对 (SQL, Job)：
 1. 从 SQL 提取所有 **源表**（SOURCE tables）
 2. 对每个源表，查「表→Job」索引，找到产出它的 Job 名
-3. 对比该 Job 名是否出现在 `.job` 文件的 `dependencies=` 列表中
+3. 对比该 Job 名是否出现在 `.job` 文件的 `dependencies=` 或者 `cross_dependencies=` 列表中
 4. 分为两类输出：
    - **已配置**：Job 名已在 dependencies 中
-   - **未配置**：Job 名不在 dependencies 中（需要补齐）
+   - **已配置**：Job 名已在 cross_dependencies 中
+   - **未配置**：Job 名不在 dependencies 或者 cross_dependencies 中（需要补齐）
 
 ### 4. 特殊情况
 
@@ -73,3 +74,24 @@ dependencies=job_a,job_b,job_c
 - 每行一个 key=value
 - dependencies 的值是逗号分隔的 job 名列表
 - 无依赖时写作 `dependencies=`（值为空）或不写该行
+
+### 依赖配置规则
+1、 将检测出来的未配置的任务按照依赖规则写入到结果表的.job文件中
+    - 例：job_insert_dws_pms_emp_rpt_behavioral_preferences_set.sql 该任务下
+    有来源表：ads_pms.ads_pms_emp_opt_perf_amount_detail_merge_cm
+            ads_pms.ads_pms_emp_opt_perf_daily_merge_cm
+            ads_pms.ads_pms_emp_rpt_opt_emp_op_ana_emp_cm
+            dim_oc.dim_oc_oms_waybill_detail
+            dim_oc.dim_oc_pms_organ_lower_level_tag_month
+            dim_oc.dim_oc_pms_performance_employee_day
+            tmp_pms.tmp_pms_rpt_opt_perf_amount_detail_merge_cm_waybill
+            vdm_basic_data.v_o_goods
+    结果表为：dws_pms.dws_pms_emp_rpt_behavioral_preferences_set 且对应的任务名为：job_insert_dws_pms_emp_rpt_behavioral_preferences_set 
+    则配置的依赖格式为：在且对应的任务名为：job_insert_dws_pms_emp_rpt_behavioral_preferences_set.job文件中配置：
+    cross_dependencies=${dw.opt.merge.project.code}.${dw.opt.merge.project.flow.name}.job_insert_ads_pms_emp_opt_perf_amount_detail_merge_cm\
+                   ,jn:sync-vdm-basic_data-goods\
+                   ,${dw.oc.project.code}.${dw.oc.project.flow.name}.job_insert_dim_oc_oms_waybill_detail\
+                   ,${dw.oc.project.code}.${dw.oc.project.flow.name}.job_insert_dim_oc_pms_organ_lower_level_tag_month\
+                   ,${dw.opt.merge.project.code}.${dw.opt.merge.project.flow.name}.job_insert_ads_pms_emp_opt_perf_daily_merge_cm\
+                   ,${dw.oc.project.code}.${dw.oc.project.flow.name}.job_insert_dim_oc_pms_performance_employee_day\
+                   ,${rpt.analysis.project.code}.job_insert_ads_pms_emp_rpt_opt_emp_op_ana_emp_cm\
