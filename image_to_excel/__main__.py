@@ -18,6 +18,8 @@ CLI 参数:
     -sy, --spacing-y N     图片垂直间距/像素 (默认: 5)
     -w, --width N          图片显示宽度/像素 (默认: 原图宽度)
     -ht, --height N        图片显示高度/像素 (默认: 原图高度)
+    --compatible           兼容模式(默认): 兼容 WPS/旧版Excel/PDF导出
+    --embedded             嵌入模式: Excel 365 Place in Cell (WPS不兼容)
 
 示例:
     python -m image_to_excel ./photos ./output.xlsx
@@ -76,6 +78,17 @@ def run_cli():
         type=int, default=None,
         help="图片显示高度/像素 (默认: 原图高度)",
     )
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument(
+        "--compatible",
+        action="store_true", dest="compatible_mode", default=True,
+        help="兼容模式(默认): 兼容 WPS / 旧版 Excel / PDF 导出",
+    )
+    mode_group.add_argument(
+        "--embedded",
+        action="store_false", dest="compatible_mode",
+        help="嵌入模式: Excel 365 Place in Cell (WPS 不兼容)",
+    )
 
     args = parser.parse_args()
 
@@ -88,7 +101,9 @@ def run_cli():
 
     print(f"图片目录: {args.image_dir}")
     print(f"输出文件: {args.output_excel}")
+    mode_name = "兼容模式" if args.compatible_mode else "嵌入模式 (Place in Cell)"
     print(f"列数: {args.columns} | 水平间距: {args.spacing_x}px | 垂直间距: {args.spacing_y}px")
+    print(f"模式: {mode_name}")
     if args.width:
         print(f"显示宽度: {args.width}px | 显示高度: {args.height if args.height else '原图'}")
     print()
@@ -101,6 +116,7 @@ def run_cli():
         columns=args.columns,
         spacing_x=args.spacing_x,
         spacing_y=args.spacing_y,
+        compatible_mode=args.compatible_mode,
     )
 
     sys.exit(0 if success else 1)

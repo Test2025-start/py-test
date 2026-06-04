@@ -7,178 +7,163 @@ except ImportError:
     from core import import_images_to_excel
 
 
+PAD_X = 12
+PAD_Y = 6
+BTN_W = 6          # 浏览/保存按钮宽度
+ENTRY_W = 50       # 路径输入框宽度
+FIELD_ENTRY_W = 16 # 参数输入框宽度
+
+LABEL_FONT = ("Microsoft YaHei", 9)
+TIP_FONT = ("Microsoft YaHei", 8)
+
+
 class ImageToExcelApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("图片批量导入Excel工具 — 嵌入单元格模式")
-        self.root.geometry("540x480")
+        self.root.title("图片批量导入Excel工具")
+        self.root.geometry("620x470")
         self.root.resizable(False, False)
-
         self.image_dir = ""
         self.output_excel = ""
-
         self.create_widgets()
 
+    # ═══════════════ 布局辅助 ═══════════════
+    def _label(self, r, c, text):
+        tk.Label(self.root, text=text, font=LABEL_FONT,
+                 anchor=tk.W).grid(row=r, column=c,
+                                   padx=PAD_X, pady=PAD_Y, sticky=tk.W)
+
+    def _field(self, r, c, default="", tip=""):
+        e = tk.Entry(self.root, width=FIELD_ENTRY_W)
+        e.grid(row=r, column=c, padx=(0, PAD_Y), pady=PAD_Y,
+               sticky=tk.W)
+        if default:
+            e.insert(0, default)
+        if tip:
+            tk.Label(self.root, text=tip, fg="#999", font=TIP_FONT).grid(
+                row=r, column=c + 1, sticky=tk.W, padx=(2, 0))
+        return e
+
+    # ═══════════════ 界面构建 ═══════════════
     def create_widgets(self):
-        row_idx = 0
-        pad_x = 12
-        pad_y = 7
+        r = 0
 
-        # ── 图片目录 ─────────────────────────────────────────
-        tk.Label(self.root, text="图片目录:").grid(
-            row=row_idx, column=0, padx=pad_x, pady=pad_y, sticky=tk.W
-        )
-        self.dir_entry = tk.Entry(self.root, width=44)
-        self.dir_entry.grid(row=row_idx, column=1, padx=pad_x, pady=pad_y)
-        tk.Button(self.root, text="浏览", command=self.browse_dir).grid(
-            row=row_idx, column=2, padx=pad_x, pady=pad_y
-        )
-        row_idx += 1
+        # ── 图片目录 ────────────────────────
+        self._label(r, 0, "图片目录:")
+        self.dir_entry = tk.Entry(self.root, width=ENTRY_W)
+        self.dir_entry.grid(row=r, column=1, columnspan=2,
+                            padx=(0, PAD_X), pady=PAD_Y, sticky=tk.EW)
+        tk.Button(self.root, text="浏览", command=self.browse_dir,
+                  width=BTN_W).grid(row=r, column=3,
+                                    padx=PAD_X, pady=PAD_Y)
+        r += 1
 
-        # ── 输出 Excel ───────────────────────────────────────
-        tk.Label(self.root, text="输出Excel:").grid(
-            row=row_idx, column=0, padx=pad_x, pady=pad_y, sticky=tk.W
-        )
-        self.excel_entry = tk.Entry(self.root, width=44)
-        self.excel_entry.grid(row=row_idx, column=1, padx=pad_x, pady=pad_y)
-        tk.Button(self.root, text="保存", command=self.save_excel).grid(
-            row=row_idx, column=2, padx=pad_x, pady=pad_y
-        )
-        row_idx += 1
+        # ── 输出 Excel ──────────────────────
+        self._label(r, 0, "输出Excel:")
+        self.excel_entry = tk.Entry(self.root, width=ENTRY_W)
+        self.excel_entry.grid(row=r, column=1, columnspan=2,
+                              padx=(0, PAD_X), pady=PAD_Y, sticky=tk.EW)
+        tk.Button(self.root, text="保存", command=self.save_excel,
+                  width=BTN_W).grid(row=r, column=3,
+                                    padx=PAD_X, pady=PAD_Y)
+        r += 1
 
-        # ── 分隔线 ───────────────────────────────────────────
-        ttk_sep = tk.Label(self.root, text="─" * 56, fg="#ccc")
-        ttk_sep.grid(row=row_idx, column=0, columnspan=3, padx=pad_x, pady=(6, 0))
-        row_idx += 1
+        # ── 分隔线 ──────────────────────────
+        sep = "─" * 68
+        tk.Label(self.root, text=sep, fg="#ddd",
+                 font=("Microsoft YaHei", 7)).grid(
+            row=r, column=0, columnspan=4, padx=PAD_X, pady=(6, 0),
+            sticky=tk.W)
+        r += 1
 
-        # ── 图片显示像素 ─────────────────────────────────────
-        # 标题行
-        tk.Label(self.root, text="图片显示像素",
-                 fg="#1a73e8", font=("Microsoft YaHei", 9, "bold")).grid(
-            row=row_idx, column=0, columnspan=2, padx=pad_x, pady=(pad_y, 0), sticky=tk.W
-        )
-        row_idx += 1
+        # ── 尺寸参数 ────────────────────────
+        self._label(r, 0, "显示宽度(px):")
+        self.width_entry = self._field(r, 1, tip="留空=原图宽度")
+        r += 1
 
-        # 宽度
-        tk.Label(self.root, text="  宽度(px):", fg="#333").grid(
-            row=row_idx, column=0, padx=pad_x, pady=pad_y, sticky=tk.W
-        )
-        self.width_entry = tk.Entry(self.root, width=10)
-        self.width_entry.grid(row=row_idx, column=1, padx=pad_x, pady=pad_y, sticky=tk.W)
-        tk.Label(self.root,
-                 text="（留空 = 使用原图宽度）",
-                 fg="#888", font=("Microsoft YaHei", 8)).grid(
-            row=row_idx, column=1, padx=(80, 0), pady=pad_y, sticky=tk.W
-        )
-        row_idx += 1
+        self._label(r, 0, "显示高度(px):")
+        self.height_entry = self._field(r, 1, tip="留空=原图高度")
+        r += 1
 
-        # 高度
-        tk.Label(self.root, text="  高度(px):", fg="#333").grid(
-            row=row_idx, column=0, padx=pad_x, pady=pad_y, sticky=tk.W
-        )
-        self.height_entry = tk.Entry(self.root, width=10)
-        self.height_entry.grid(row=row_idx, column=1, padx=pad_x, pady=pad_y, sticky=tk.W)
-        tk.Label(self.root,
-                 text="（留空 = 使用原图高度）",
-                 fg="#888", font=("Microsoft YaHei", 8)).grid(
-            row=row_idx, column=1, padx=(80, 0), pady=pad_y, sticky=tk.W
-        )
-        row_idx += 1
+        # ── 排版参数 ────────────────────────
+        self._label(r, 0, "每行列数:")
+        self.columns_entry = self._field(r, 1, default="6", tip="默认6列")
+        r += 1
 
-        # ── 分隔线 ───────────────────────────────────────────
-        tk.Label(self.root, text="─" * 56, fg="#ccc").grid(
-            row=row_idx, column=0, columnspan=3, padx=pad_x, pady=(6, 0)
-        )
-        row_idx += 1
+        self._label(r, 0, "水平间距(px):")
+        self.spacing_x_entry = self._field(r, 1, default="5", tip="0=无间隔")
+        r += 1
 
-        # ── 排版设置 ─────────────────────────────────────────
-        tk.Label(self.root, text="排版设置",
-                 fg="#1a73e8", font=("Microsoft YaHei", 9, "bold")).grid(
-            row=row_idx, column=0, columnspan=2, padx=pad_x, pady=(pad_y, 0), sticky=tk.W
-        )
-        row_idx += 1
+        self._label(r, 0, "垂直间距(px):")
+        self.spacing_y_entry = self._field(r, 1, default="5", tip="0=无间隔")
+        r += 1
 
-        # 每行列数
-        tk.Label(self.root, text="  每行列数:", fg="#333").grid(
-            row=row_idx, column=0, padx=pad_x, pady=pad_y, sticky=tk.W
+        # ── PDF/打印设置 ────────────────────
+        self.fit_page_var = tk.BooleanVar(value=True)
+        cb1 = tk.Checkbutton(
+            self.root,
+            text="将所有列调整为一页宽度 (PDF导出时自动缩放)",
+            variable=self.fit_page_var,
+            font=LABEL_FONT, anchor=tk.W,
         )
-        self.columns_entry = tk.Entry(self.root, width=10)
-        self.columns_entry.grid(row=row_idx, column=1, padx=pad_x, pady=pad_y, sticky=tk.W)
-        self.columns_entry.insert(0, "6")
-        tk.Label(self.root,
-                 text="（默认 6 列）",
-                 fg="#888", font=("Microsoft YaHei", 8)).grid(
-            row=row_idx, column=1, padx=(80, 0), pady=pad_y, sticky=tk.W
-        )
-        row_idx += 1
+        cb1.grid(row=r, column=0, columnspan=4, padx=PAD_X,
+                 pady=(10, 0), sticky=tk.W)
+        r += 1
 
-        # 水平间距
-        tk.Label(self.root, text="  水平间距(px):", fg="#333").grid(
-            row=row_idx, column=0, padx=pad_x, pady=pad_y, sticky=tk.W
+        self.orientation_var = tk.BooleanVar(value=True)
+        cb2 = tk.Checkbutton(
+            self.root,
+            text="自动横向 / 纵向 (列数多时自动切换横向纸张)",
+            variable=self.orientation_var,
+            font=LABEL_FONT, anchor=tk.W,
         )
-        self.spacing_x_entry = tk.Entry(self.root, width=10)
-        self.spacing_x_entry.grid(row=row_idx, column=1, padx=pad_x, pady=pad_y, sticky=tk.W)
-        self.spacing_x_entry.insert(0, "5")
-        tk.Label(self.root,
-                 text="（图片左右间隙）",
-                 fg="#888", font=("Microsoft YaHei", 8)).grid(
-            row=row_idx, column=1, padx=(80, 0), pady=pad_y, sticky=tk.W
-        )
-        row_idx += 1
+        cb2.grid(row=r, column=0, columnspan=4, padx=PAD_X,
+                 pady=(2, 0), sticky=tk.W)
+        r += 1
 
-        # 垂直间距
-        tk.Label(self.root, text="  垂直间距(px):", fg="#333").grid(
-            row=row_idx, column=0, padx=pad_x, pady=pad_y, sticky=tk.W
-        )
-        self.spacing_y_entry = tk.Entry(self.root, width=10)
-        self.spacing_y_entry.grid(row=row_idx, column=1, padx=pad_x, pady=pad_y, sticky=tk.W)
-        self.spacing_y_entry.insert(0, "5")
-        tk.Label(self.root,
-                 text="（图片上下间隙）",
-                 fg="#888", font=("Microsoft YaHei", 8)).grid(
-            row=row_idx, column=1, padx=(80, 0), pady=pad_y, sticky=tk.W
-        )
-        row_idx += 1
+        # ── 执行按钮 ────────────────────────
+        btn_frame = tk.Frame(self.root)
+        btn_frame.grid(row=r, column=0, columnspan=4, pady=(14, 2))
 
-        # ── 开始按钮 ─────────────────────────────────────────
-        self.start_button = tk.Button(
-            self.root, text="开始导入",
+        self.start_btn = tk.Button(
+            btn_frame,
+            text="▶  开 始 导 入  ◀",
             command=self.start_import,
-            bg="#4CAF50", fg="white",
-            font=("Microsoft YaHei", 11, "bold"),
-            width=15, height=1,
+            bg="#2196F3", fg="white",
+            font=("Microsoft YaHei", 12, "bold"),
+            width=26, height=1, bd=1,
+            activebackground="#1976D2",
         )
-        self.start_button.grid(row=row_idx, column=0, columnspan=3, padx=pad_x, pady=(18, 5))
-        row_idx += 1
+        self.start_btn.pack()
+        r += 1
 
-        # ── 状态标签 ─────────────────────────────────────────
+        # ── 状态栏 ──────────────────────────
         self.status_label = tk.Label(
-            self.root, text="就绪 — 选择图片目录和输出路径后点击「开始导入」",
-            fg="#555", wraplength=500,
+            self.root,
+            text="就绪 — 选择目录和输出路径后点击上方按钮",
+            fg="#666", wraplength=580, font=TIP_FONT,
         )
-        self.status_label.grid(row=row_idx, column=0, columnspan=3, padx=pad_x, pady=(0, 10))
+        self.status_label.grid(row=r, column=0, columnspan=4,
+                                padx=PAD_X, pady=(0, 10))
 
-    # ── 回调：选择目录 ───────────────────────────────────────
+    # ═══════════════ 回调 ═══════════════
     def browse_dir(self):
-        directory = filedialog.askdirectory(title="选择图片所在目录")
-        if directory:
-            self.image_dir = directory
+        d = filedialog.askdirectory(title="选择图片所在目录")
+        if d:
+            self.image_dir = d
             self.dir_entry.delete(0, tk.END)
-            self.dir_entry.insert(0, self.image_dir)
+            self.dir_entry.insert(0, d)
 
-    # ── 回调：选择保存路径 ───────────────────────────────────
     def save_excel(self):
-        path = filedialog.asksaveasfilename(
-            title="保存 Excel 文件",
-            defaultextension=".xlsx",
+        p = filedialog.asksaveasfilename(
+            title="保存 Excel 文件", defaultextension=".xlsx",
             filetypes=[("Excel 文件", "*.xlsx"), ("所有文件", "*.*")],
         )
-        if path:
-            self.output_excel = path
+        if p:
+            self.output_excel = p
             self.excel_entry.delete(0, tk.END)
-            self.excel_entry.insert(0, self.output_excel)
+            self.excel_entry.insert(0, p)
 
-    # ── 回调：开始导入 ───────────────────────────────────────
     def start_import(self):
         if not self.image_dir:
             messagebox.showerror("错误", "请先选择图片目录")
@@ -187,91 +172,83 @@ class ImageToExcelApp:
             messagebox.showerror("错误", "请先选择输出 Excel 文件路径")
             return
 
-        # 解析数值参数（空值 → None → 使用原图尺寸）
-        def parse_int_or_none(entry_val):
-            val = entry_val.strip()
-            if val == "":
+        def p(v):
+            v = v.strip()
+            if v == "":
                 return None
             try:
-                i = int(val)
-                return i if i > 0 else None
+                i = int(v)
+                return i if i >= 0 else None
             except ValueError:
-                raise ValueError(f"「{val}」不是有效的整数，请输入数字或留空")
+                raise ValueError(f"「{v}」不是有效整数")
 
         try:
-            image_width = parse_int_or_none(self.width_entry.get())
-            image_height = parse_int_or_none(self.height_entry.get())
-            columns = parse_int_or_none(self.columns_entry.get())
-            spacing_x = parse_int_or_none(self.spacing_x_entry.get())
-            spacing_y = parse_int_or_none(self.spacing_y_entry.get())
-
-            if columns is None:
-                columns = 6
-            if spacing_x is None:
-                spacing_x = 5
-            if spacing_y is None:
-                spacing_y = 5
-
+            iw = p(self.width_entry.get())
+            ih = p(self.height_entry.get())
+            cols = p(self.columns_entry.get()) or 6
+            sx = p(self.spacing_x_entry.get())
+            sy = p(self.spacing_y_entry.get())
+            if sx is None: sx = 5
+            if sy is None: sy = 5
+            fit_page = self.fit_page_var.get()
+            auto_ori = self.orientation_var.get()
         except ValueError as e:
             messagebox.showerror("参数错误", str(e))
             return
 
-        # 禁用按钮，开始导入
-        self.start_button.config(state=tk.DISABLED, text="导入中…")
-        self.status_label.config(text="正在导入图片，请稍候…", fg="blue")
+        self.start_btn.config(state=tk.DISABLED, text="导入中…")
+        self.status_label.config(text="正在导入…", fg="blue")
         self.root.update()
 
-        # 进度回调
-        def on_progress(current, total, filename):
-            self.status_label.config(
-                text=f"正在处理: {filename}  ({current}/{total})",
-                fg="blue",
-            )
+        def prog(cur, tot, fn):
+            self.status_label.config(text=f"{cur}/{tot}: {fn}", fg="blue")
+            self.root.update()
             self.root.update()
 
         try:
-            success = import_images_to_excel(
+            ok = import_images_to_excel(
                 image_dir=self.image_dir,
                 output_excel=self.output_excel,
-                image_width=image_width,
-                image_height=image_height,
-                columns=columns,
-                spacing_x=spacing_x,
-                spacing_y=spacing_y,
-                progress_callback=on_progress,
+                image_width=iw, image_height=ih,
+                columns=cols,
+                spacing_x=sx, spacing_y=sy,
+                fit_columns_to_page=fit_page,
+                auto_orientation=auto_ori,
+                progress_callback=prog,
             )
-
-            if success:
-                pixel_info = (
-                    f"{image_width}x{image_height}px"
-                    if image_width and image_height
-                    else "原图尺寸"
-                )
+            if ok:
+                px = f"{iw}x{ih}px" if iw and ih else "原图尺寸"
+                page_info = ""
+                if fit_page:
+                    page_info += " | 适应页宽"
+                if auto_ori:
+                    total_w = cols * ((iw or 0) + sx)
+                    ori = "横向" if total_w > 700 else "纵向"
+                    page_info += f" | 自动{ori}"
                 self.status_label.config(
-                    text=f"导入完成！像素: {pixel_info} | "
-                         f"列数: {columns} | 间距: {spacing_x}/{spacing_y}px\n"
-                         f"保存位置: {self.output_excel}",
-                    fg="green",
-                )
-                messagebox.showinfo("成功",
-                    f"图片已成功导入!\n\n"
-                    f"显示像素: {pixel_info}\n"
-                    f"列数: {columns} | 水平间距: {spacing_x}px | 垂直间距: {spacing_y}px\n"
-                    f"保存位置: {self.output_excel}"
-                )
+                    text=f"完成! {px} | {cols}列 | "
+                         f"间距{sx}/{sy}{page_info} | {self.output_excel}",
+                    fg="green")
+                messagebox.showinfo(
+                    "成功",
+                    f"导入完成!\n\n像素: {px}\n"
+                    f"列数: {cols} | 间距: {sx}/{sy}px\n"
+                    f"适应页宽: {'是' if fit_page else '否'}\n"
+                    f"自动方向: {'是' if auto_ori else '否'}\n"
+                    f"保存: {self.output_excel}")
             else:
-                self.status_label.config(text="导入失败 — 未找到图片文件", fg="red")
-                messagebox.showerror("失败", "未在指定目录中找到图片文件")
+                self.status_label.config(text="失败 — 未找到图片", fg="red")
+                messagebox.showerror("失败", "未找到图片文件")
         except Exception as e:
-            self.status_label.config(text=f"导入失败: {e}", fg="red")
-            messagebox.showerror("错误", f"导入过程中出错:\n{e}")
+            self.status_label.config(text=f"失败: {e}", fg="red")
+            messagebox.showerror("错误", f"{e}")
         finally:
-            self.start_button.config(state=tk.NORMAL, text="开始导入")
+            self.start_btn.config(state=tk.NORMAL, text="▶  开 始 导 入  ◀")
 
 
 def main():
     root = tk.Tk()
-    app = ImageToExcelApp(root)
+    ImageToExcelApp(root)
     root.mainloop()
 
 
