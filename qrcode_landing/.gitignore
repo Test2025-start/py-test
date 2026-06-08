@@ -1,6 +1,9 @@
 # 输出目录
 output/
 
+# 部署配置（含敏感 Token，切勿提交）
+configurator/.deploy_config.json
+
 # Python
 __pycache__/
 *.pyc

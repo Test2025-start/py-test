@@ -6,7 +6,8 @@ from pathlib import Path
 block_cipher = None
 
 # 模板目录路径
-template_dir = Path(__file__).parent.parent / "template"
+_spec_dir = Path(SPECPATH)
+template_dir = _spec_dir.parent / "template"
 template_datas = []
 if template_dir.exists():
     for f in template_dir.rglob("*"):
@@ -16,7 +17,7 @@ if template_dir.exists():
 
 a = Analysis(
     ['gui.py'],
-    pathex=[str(Path(__file__).parent.parent), str(Path(__file__).parent)],
+    pathex=[str(_spec_dir.parent), str(_spec_dir)],
     binaries=[],
     datas=template_datas,
     hiddenimports=['qrcode', 'qrcode.image.pil', 'PIL', 'PIL.Image'],

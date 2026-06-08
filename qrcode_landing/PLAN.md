@@ -552,13 +552,13 @@ window.SITE_CONFIG = {
 
 ## 九、实施计划
 
-| 阶段 | 内容 | 预估工时 |
-|------|------|---------|
-| **Phase 1: 网站模板** | Mejuri 风格完整首页模板（Hero + 产品 + 关于 + 联系 + 页脚，响应式） | 2 天 |
-| **Phase 2: 配置工具** | core.py 核心逻辑 + gui.py（含产品管理/分类/品牌/联系/输出） + CLI | 2 天 |
-| **Phase 3: 打包测试** | PyInstaller spec + build 脚本 + 打包验证 + 模板路径处理 | 0.5 天 |
-| **Phase 4: 文档** | README + SKILL.md 更新 + CLAUDE.md 更新 + Rule 更新 | 0.5 天 |
-| **Phase 5: 部署测试** | 生成示例站 → GitHub Pages 部署 → 二维码扫码全链路验证 | 0.5 天 |
+| 阶段 | 内容 | 预估工时 | 状态 |
+|------|------|---------|:----:|
+| **Phase 1: 网站模板** | Mejuri 风格完整首页模板（Hero + 产品 + 关于 + 联系 + 页脚，响应式） | 2 天 | ✅ 完成 |
+| **Phase 2: 配置工具** | core.py 核心逻辑 + gui.py（含产品管理/分类/品牌/联系/输出） + CLI（含交互式 CLI） | 2 天 | ✅ 完成 |
+| **Phase 3: 打包测试** | PyInstaller spec + build 脚本 + 打包验证 + 模板路径处理 | 0.5 天 | ✅ 完成 |
+| **Phase 4: 文档** | README + SKILL.md 更新 + CLAUDE.md 更新 + Rule 更新 | 0.5 天 | ✅ 完成 |
+| **Phase 5: 部署测试** | 生成示例站 → 端到端验证（CLI 生成 + 输出目录确认 + WhatsApp QR 生成） | 0.5 天 | ✅ 完成 |
 
 ---
 

@@ -1,5 +1,7 @@
 """核心业务逻辑：配置校验、资源处理、网站生成"""
 
+from __future__ import annotations
+
 import json
 import os
 import re
@@ -156,17 +158,26 @@ def process_assets(config: dict, output_dir: Path) -> list[str]:
             except Exception as e:
                 warnings.append(f"WhatsApp 二维码生成失败: {e}")
 
+    # 网站入口二维码 — 如果配置了 siteQR.url，自动生成
+    site_qr = contact.get("siteQR", {})
+    if site_qr.get("enabled") and site_qr.get("url"):
+        site_qr_dest = qrcodes_dir / "site-qr.png"
+        # 如果用户提供了自定义图片则复制，否则自动生成
+        if site_qr.get("qrImage") and Path(site_qr["qrImage"]).exists():
+            safe_copy(site_qr["qrImage"], site_qr_dest, "网站入口二维码")
+        else:
+            try:
+                generate_site_qr(site_qr["url"], site_qr_dest)
+            except Exception as e:
+                warnings.append(f"网站入口二维码生成失败: {e}")
+
     return warnings
 
 
-def generate_whatsapp_qr(phone: str, message: str, output_path: Path) -> None:
-    """生成 WhatsApp 二维码"""
+def _make_qr(data: str, output_path: Path) -> None:
+    """通用二维码生成"""
     if qrcode is None:
         raise RuntimeError("请安装 qrcode 库: pip install qrcode[pil]")
-
-    url = f"https://wa.me/{phone}"
-    if message:
-        url += f"?text={message}"
 
     qr = qrcode.QRCode(
         version=1,
@@ -174,11 +185,24 @@ def generate_whatsapp_qr(phone: str, message: str, output_path: Path) -> None:
         box_size=10,
         border=4,
     )
-    qr.add_data(url)
+    qr.add_data(data)
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(str(output_path))
+
+
+def generate_whatsapp_qr(phone: str, message: str, output_path: Path) -> None:
+    """生成 WhatsApp 二维码"""
+    url = f"https://wa.me/{phone}"
+    if message:
+        url += f"?text={message}"
+    _make_qr(url, output_path)
+
+
+def generate_site_qr(url: str, output_path: Path) -> None:
+    """生成网站入口二维码"""
+    _make_qr(url, output_path)
 
 
 def generate_config_js(config: dict, output_dir: Path) -> None:
@@ -225,6 +249,8 @@ def _adjust_config_paths(config: dict) -> dict:
         contact["wechat"]["qrImage"] = "assets/qrcodes/wechat-qr.png"
     if contact.get("whatsapp", {}).get("enabled"):
         contact["whatsapp"]["qrImage"] = "assets/qrcodes/whatsapp-qr.png"
+    if contact.get("siteQR", {}).get("enabled") and contact.get("siteQR", {}).get("url"):
+        contact["siteQR"]["qrImage"] = "assets/qrcodes/site-qr.png"
 
     # SEO paths
     seo = c.get("seo", {})
@@ -312,9 +338,13 @@ def load_config_json(path: str) -> dict:
 def get_default_config() -> dict:
     """获取默认示例配置"""
     return {
+        "i18n": {
+            "defaultLanguage": "en",
+            "languages": ["en", "zh"]
+        },
         "brand": {
-            "name": "Your Brand",
-            "slogan": "Everyday Elegance",
+            "name": {"en": "Your Brand", "zh": "您的品牌"},
+            "slogan": {"en": "Everyday Elegance", "zh": "优雅每一天"},
             "logo": "",
             "primaryColor": "#C9A96E",
             "secondaryColor": "#2D2D2D",
@@ -322,67 +352,81 @@ def get_default_config() -> dict:
             "accentBg": "#FAF8F5"
         },
         "navigation": [
-            {"id": "home", "label": "首页", "href": "#home"},
-            {"id": "products", "label": "产品", "href": "#products"},
-            {"id": "about", "label": "关于", "href": "#about"},
-            {"id": "contact", "label": "联系", "href": "#contact"}
+            {"id": "home", "label": {"en": "Home", "zh": "首页"}, "href": "#home"},
+            {"id": "products", "label": {"en": "Products", "zh": "产品"}, "href": "#products"},
+            {"id": "about", "label": {"en": "About", "zh": "关于"}, "href": "#about"},
+            {"id": "contact", "label": {"en": "Contact", "zh": "联系"}, "href": "#contact"}
         ],
         "hero": {
             "image": "",
-            "title": "Your Brand",
-            "subtitle": "Everyday Elegance",
-            "ctaText": "探索产品",
+            "title": {"en": "Your Brand", "zh": "您的品牌"},
+            "subtitle": {"en": "Everyday Elegance", "zh": "优雅每一天"},
+            "ctaText": {"en": "Explore Collection", "zh": "探索产品"},
             "ctaLink": "#products"
         },
-        "productCategories": ["全部", "新品上市", "热销推荐", "经典系列"],
+        "productsMeta": {
+            "title": {"en": "Our Products", "zh": "我们的产品"}
+        },
+        "productCategories": [{"en": "All", "zh": "全部"}, {"en": "New Arrivals", "zh": "新品上市"}, {"en": "Best Sellers", "zh": "热销推荐"}, {"en": "Classic", "zh": "经典系列"}],
         "products": [
             {
-                "name": "淡水珍珠项链",
-                "category": "热销推荐",
+                "name": {"en": "Freshwater Pearl Necklace", "zh": "淡水珍珠项链"},
+                "category": {"en": "Best Sellers", "zh": "热销推荐"},
                 "price": "$29.00",
                 "image": "",
-                "description": "优雅淡水珍珠，适合日常佩戴"
+                "description": {"en": "Elegant freshwater pearls, perfect for daily wear.", "zh": "优雅淡水珍珠，适合日常佩戴"}
             }
         ],
         "about": {
             "image": "",
-            "title": "关于我们",
-            "paragraphs": ["我们的品牌始于对美的追求。", "每一件产品都经过精心挑选，只为呈现最好的品质。"]
+            "title": {"en": "About Us", "zh": "关于我们"},
+            "paragraphs": [
+                {"en": "Our brand was born from a passion for beauty.", "zh": "我们的品牌始于对美的追求。"},
+                {"en": "Every piece is carefully selected to present the finest quality.", "zh": "每一件产品都经过精心挑选，只为呈现最好的品质。"}
+            ]
         },
         "contact": {
+            "title": {"en": "Contact Us", "zh": "联系我们"},
             "wechat": {
                 "enabled": True,
                 "qrImage": "",
-                "label": "微信咨询",
-                "hint": "扫描二维码添加微信好友",
-                "modalTitle": "添加微信",
-                "modalHint": "请使用微信扫描下方二维码"
+                "label": {"en": "WeChat", "zh": "微信咨询"},
+                "hint": {"en": "Scan to add on WeChat", "zh": "扫描二维码添加微信好友"},
+                "modalTitle": {"en": "Add on WeChat", "zh": "添加微信"},
+                "modalHint": {"en": "Scan the QR code with WeChat", "zh": "请使用微信扫描下方二维码"}
             },
             "whatsapp": {
                 "enabled": True,
                 "phone": "8613800138000",
-                "message": "你好，我对你们的产品很感兴趣",
+                "message": {"en": "Hello, I'm interested in your products.", "zh": "你好，我对你们的产品很感兴趣"},
                 "qrImage": "",
-                "label": "WhatsApp 联系",
-                "hint": "点击通过 WhatsApp 联系我们",
-                "modalTitle": "WhatsApp 联系",
-                "modalHint": "扫描二维码或点击下方按钮直接聊天"
+                "label": {"en": "WhatsApp", "zh": "WhatsApp 联系"},
+                "hint": {"en": "Chat with us on WhatsApp", "zh": "点击通过 WhatsApp 联系我们"},
+                "modalTitle": {"en": "WhatsApp", "zh": "WhatsApp 联系"},
+                "modalHint": {"en": "Scan QR or click below to chat", "zh": "扫描二维码或点击下方按钮直接聊天"}
             },
             "website": {
                 "enabled": False,
                 "url": "",
-                "label": "访问官方网站",
+                "label": {"en": "Visit Our Website", "zh": "访问官方网站"},
                 "openNewTab": True
             },
             "email": {
                 "enabled": False,
                 "address": "",
-                "label": "发送邮件"
+                "label": {"en": "Send Email", "zh": "发送邮件"}
+            },
+            "siteQR": {
+                "enabled": False,
+                "url": "",
+                "label": {"en": "Scan to Visit", "zh": "扫码访问网站"},
+                "hint": {"en": "Scan QR code to open this site", "zh": "扫描二维码打开本网站"},
+                "showOnPage": True
             }
         },
         "seo": {
-            "title": "Your Brand | Elegant Jewelry",
-            "description": "Discover handcrafted jewelry for everyday elegance.",
+            "title": {"en": "Your Brand | Elegant Jewelry", "zh": "您的品牌 | 优雅珠宝"},
+            "description": {"en": "Discover handcrafted jewelry for everyday elegance.", "zh": "发现手工珠宝，点缀优雅日常。"},
             "keywords": "jewelry, accessories, fashion",
             "ogImage": "",
             "favicon": ""
