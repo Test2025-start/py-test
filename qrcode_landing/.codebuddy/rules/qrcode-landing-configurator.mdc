@@ -1,0 +1,265 @@
+---
+description: 二维码营销网站配置工具项目规范 - Mejuri风格网站模板、架构分层、打包规则、产品数据管理、响应式布局规则
+alwaysApply: false
+---
+
+# 二维码营销网站配置工具 — 项目规则
+
+## 项目模式：配置工具 + 网站模板 双组件
+
+| 组件 | 位置 | 用途 |
+|------|------|------|
+| **配置工具** (`configurator/`) | `configurator/` | PyInstaller 打包为独立 .exe，GUI/CLI 双模式，负责配置采集与完整营销网站生成 |
+| **网站模板** (`template/`) | `template/index.html` | 单文件纯静态 HTML 模板，Mejuri 风格，包含完整 CSS/JS，通过外部 config.js 读取配置 |
+| **输出** (`output/`) | `output/` | 工具生成的最终产物，可直接部署到 GitHub Pages 等静态托管平台 |
+
+---
+
+## 一、网站模板规则（Mejuri 风格）
+
+### 1. 设计语言规则
+
+| 维度 | 规范 |
+|------|------|
+| **设计参考** | Mejuri — 全球评分第一的轻奢饰品电商站（评分 28/30） |
+| **核心哲学** | "让产品自己说话" — 极度克制，产品为唯一视觉焦点 |
+| **底色** | `#FFFFFF`（白）、`#FAF8F5`（奶油色）交替区隔区块 |
+| **品牌色** | `#C9A96E`（香槟金），用于按钮、边框、分类标签强调 |
+| **深色** | `#2D2D2D`（深灰/近黑），用于标题、导航、页脚背景 |
+| **文字层级** | 标题 `#2D2D2D` 衬线体 / 正文 `#333333` 无衬线 / 辅助 `#999999` |
+| **间距系统** | 区块间距 `80px`、元素间距 `24px`、内边距 `16-24px`，移动端等比缩小 |
+| **卡片** | 白底 + `box-shadow: 0 2px 20px rgba(0,0,0,0.06)` + `border-radius: 8px` |
+
+### 2. 色调 CSS Variables
+
+```css
+:root {
+  --color-bg:       #FFFFFF;
+  --color-accent-bg:#FAF8F5;
+  --color-primary:  #C9A96E;      /* 香槟金 */
+  --color-dark:     #2D2D2D;
+  --color-text:     #333333;
+  --color-muted:    #999999;
+  --font-serif:     Georgia, "Times New Roman", serif;
+  --font-sans:      -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+```
+
+### 3. 区块顺序（不可变）
+
+```
+1. Navigation（固定导航栏 + 浮动 WhatsApp 按钮）
+2. Hero（全屏 Lifestyle 大图 + 标题 + CTA）
+3. Products（产品展示 + 分类过滤标签）
+4. About（品牌故事，左图右文 / 移动端上下堆叠）
+5. Contact（微信/WhatsApp/官网/邮箱卡片 + Modal）
+6. Footer（深色背景 + 链接汇总）
+```
+
+### 4. 导航栏规则
+- 初始透明，滚动 > 100px 后显示白色背景 + 阴影
+- 桌面端水平排列：Logo | 首页 | 产品 | 关于 | 联系
+- 移动端汉堡菜单，点击展开全屏导航覆盖层
+- 当前可视 section 对应导航项高亮（通过 IntersectionObserver）
+- 「WhatsApp」浮动按钮始终固定在右下角（`position: fixed`，z-index 高于导航）
+
+### 5. Hero 区域规则
+- 背景图 `background-size: cover; background-position: center`
+- 黑色半透明蒙层 `rgba(0,0,0,0.3)` 确保白色文字可读
+- 文字居中，品牌名用衬线体 + `letter-spacing: 0.1em`
+- CTA 按钮用品牌金色 `background: var(--color-primary)`
+- 桌面高度 `100vh`，移动端 `70vh` 或 `min-height: 500px`
+
+### 6. 产品展示规则
+
+#### 6.1 布局
+- 桌面：3 列网格，平板：2 列，手机：1 列（宽屏手机 2 列）
+- 图片比例 `1:1`（正方形），`object-fit: cover`
+- 卡片结构：图片 → 分类标签 → 产品名 → 价格
+
+#### 6.2 分类过滤
+- 过滤标签从 `config.js` 的 `productCategories` 数组生成
+- 点击标签通过 JS 过滤产品列表，带 CSS transition 过渡效果
+- 「全部」标签默认选中，显示所有产品
+- 过滤逻辑：`product.category === tagLabel` 或 tagLabel === "全部"
+- 无匹配产品时显示空状态占位文字
+
+#### 6.3 动效规则
+- hover 时图片 `transform: scale(1.03)` + `transition: 0.4s ease`
+- 分类标签 hover 时颜色从灰色变为品牌金色
+- 过滤切换时产品卡片带 `opacity` 淡入淡出
+
+### 7. 关于区域规则
+- 桌面：`display: grid; grid-template-columns: 1fr 1fr;` 图片左、文字右
+- 移动：图片上、文字下
+- 图片 `border-radius: 8px; object-fit: cover`
+- 文字 `line-height: 1.8`，段落之间 `margin-bottom: 16px`
+- 背景色为奶油色 `var(--color-accent-bg)`
+
+### 8. 联系区域规则
+
+#### 8.1 微信
+- 卡片点击触发 Modal 弹窗
+- Modal 内显示 200x200 二维码大图 + 提示文字 + 关闭按钮
+- Modal 背景半透明黑色遮罩 `rgba(0,0,0,0.6)`
+- Modal 从中心缩放弹出动画 `@keyframes modalIn`
+
+#### 8.2 WhatsApp
+- 卡片点击直接跳转 `https://wa.me/{phone}?text={encoded_message}`
+- 跳转方式：`window.open(url, '_blank')`
+- 也可在 Modal 中同时展示 WhatsApp 二维码备选
+
+#### 8.3 个人网站
+- 全宽按钮，点击跳转自定义 URL
+- `target="_blank" rel="noopener noreferrer"`
+
+#### 8.4 邮箱（可选）
+- `href="mailto:{address}?subject=咨询"`
+
+### 9. 页脚规则
+- 深色背景 `var(--color-dark)` + 白色文字
+- 品牌 Logo + 标语居中
+- 联系方式链接横排（移动端竖排），hover 变为金色
+- 版权信息 + 年份自动更新（`new Date().getFullYear()`）
+
+### 10. 响应式断点规则
+
+| 断点 | 宽度 | 触发规则 |
+|------|------|---------|
+| xs | < 640px | 导航→汉堡菜单，Hero 70vh，产品 1-2 列，关于上下堆叠，联系卡片单列 |
+| sm | 640-768px | 产品 2 列 |
+| md | 768-1024px | 导航展开，产品 3 列，关于左右布局 |
+| lg | 1024-1280px | 内容区最大宽度 1100px 居中 |
+| xl | > 1280px | 内容区最大宽度 1200px 居中 |
+
+---
+
+## 二、配置工具架构分层规则
+
+### 1. 三层架构
+
+```
+configurator/__main__.py   ← 路由层
+    ├── 无参数 → 启动 GUI 模式（导入 gui.main()）
+    └── 有参数 → 启动 CLI 模式（解析 argparse，调用 core 函数）
+
+configurator/core.py        ← 业务层（GUI 和 CLI 共享）
+configurator/gui.py         ← 界面层（依赖 core，不依赖 __main__）
+```
+
+### 2. 模块职责边界
+
+- **`__main__.py`**：只负责模式路由和 argparse 参数定义
+- **`core.py`**：所有业务逻辑，包括配置校验、文件复制、QR 码生成、config.js 生成、网站输出。函数式设计，不持有状态。
+  - `validate_config(config)` — 校验所有必填项
+  - `process_assets(config, output_dir)` — 复制/处理所有资源文件
+  - `generate_config_js(config, output_dir)` — 生成 config.js
+  - `generate_site(config, output_dir)` — 复制模板 → 输出目录，写入 CNAME
+  - `generate_whatsapp_qr(phone, message, output_path)` — 生成 WhatsApp QR
+- **`gui.py`**：Tkinter 窗口，标签页式管理，调用 core 函数
+
+---
+
+## 三、打包规则（严格对标 image_to_excel）
+
+### 1. PyInstaller Spec 配置
+
+```
+入口脚本: configurator/gui.py
+console: False（窗口化模式）
+hiddenimports: qrcode, qrcode.image.pil, PIL, PIL.Image
+upx: False
+datas: [(template_dir, 'template')]  ← 将模板文件打包进去
+输出名称: QRCodeConfigurator
+```
+
+### 2. 模板路径解析规则
+
+```python
+# 开发模式
+template_dir = Path(__file__).parent.parent / "template"
+
+# 打包模式（PyInstaller --onedir）
+if getattr(sys, 'frozen', False):
+    template_dir = Path(sys._MEIPASS) / "template"
+```
+
+### 3. build_onefile.bat 规则
+
+```batch
+py -3 -m pip install pyinstaller qrcode Pillow --quiet
+py -3 -m PyInstaller --clean --noconfirm configurator/QRCodeLanding.spec
+```
+
+---
+
+## 四、数据与资源配置规则
+
+### 1. 产品数据规则
+
+- 产品列表以数组形式存储，每个产品为对象
+- 必填字段：`name`, `image`, `category`
+- 可选字段：`price`, `description`
+- 产品图片原样复制到 `output/assets/images/product_{id}.ext`
+- 分类名称用于生成过滤标签，支持自定义分类
+
+### 2. 图片处理规则
+- Hero 图、产品图、Logo、关于图均**原样复制**，不修改尺寸、不压缩
+- 使用 PIL 校验文件是否为有效图片
+- 文件命名：保留原始扩展名，使用语义化前缀（hero, logo, product_1, about 等）
+
+### 3. 二维码生成规则
+- **微信 QR**：用户提供 → 复制到 `output/assets/qrcodes/wechat-qr.png`
+- **WhatsApp QR**：自动生成（`qrcode` 库）→ `output/assets/qrcodes/whatsapp-qr.png`；编码内容 `https://wa.me/{phone}?text={message}`
+
+### 4. config.js 生成规则
+```javascript
+window.SITE_CONFIG = { /* 完整 JSON 对象 */ };
+```
+- 所有资源路径使用相对于 `index.html` 的相对路径
+- 格式：`assets/{type}/{filename}`
+
+### 5. CNAME 文件规则
+- 如果用户配置了自定义域名，生成 `output/CNAME` 文件
+- 内容为域名（不含 https://），如 `www.mybrand.com`
+
+---
+
+## 五、空状态与错误处理规则
+
+### 1. 空状态
+- 无产品 → 显示"暂无产品"占位文字 + 品牌图
+- Hero 图缺失 → 使用纯色渐变背景（品牌色）
+- Logo 缺失 → 使用文字替代
+- 关于图缺失 → 文字全宽展示
+- 微信/WhatsApp 未启用 → 对应联系卡片隐藏
+- 所有联系方式都未启用 → 隐藏整个联系区域
+
+### 2. 图片校验
+- 通过 PIL `Image.open()` 尝试打开文件
+- 无效图片在 GUI 中显示 ⚠️ 警告图标
+- CLI 模式下直接报错退出
+
+### 3. 输出目录安全检查
+- 路径不能为系统关键目录（C:\, /etc 等）
+- 使用绝对路径操作
+- 覆盖已有目录前在 GUI 中给出提示
+
+---
+
+## 六、文件命名规范
+
+| 文件类型 | 命名规则 | 示例 |
+|----------|----------|------|
+| 配置工具核心 | `core.py`, `gui.py`, `__main__.py` | `configurator/` |
+| Spec 文件 | `{ProjectName}.spec` | `QRCodeLanding.spec` |
+| 打包脚本 | `build_onefile.bat` | `configurator/build_onefile.bat` |
+| 网站首页 | `index.html` | `output/index.html` |
+| 配置文件 | `config.js` | `output/config.js` |
+| 域名文件 | `CNAME` | `output/CNAME` |
+| Hero 图 | `hero.ext` | `assets/images/hero.jpg` |
+| 产品图 | `product_{id}.ext` | `assets/images/product_1.jpg` |
+| Logo | `logo.ext` | `assets/images/logo.png` |
+| 关于图 | `about.ext` | `assets/images/about.jpg` |
+| 微信QR | `wechat-qr.png` | `assets/qrcodes/wechat-qr.png` |
+| WhatsApp QR | `whatsapp-qr.png` | `assets/qrcodes/whatsapp-qr.png` |
