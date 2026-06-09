@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}QRCode 营销网站管理后台{% endblock %}</title>
+    <style>
+        :root {
+            --primary: #C9A96E;
+            --primary-dark: #B08D4A;
+            --bg: #F8F6F3;
+            --white: #FFFFFF;
+            --text: #2D2D2D;
+            --text-light: #888;
+            --border: #E5E0D8;
+            --danger: #E74C3C;
+            --success: #27AE60;
+            --radius: 8px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* 侧边栏 */
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 220px; background: #1E1E1E; color: #CCC; display: flex; flex-direction: column;
+            position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+        }
+        .sidebar-logo { padding: 24px 20px 16px; font-size: 18px; font-weight: 700; color: var(--primary); letter-spacing: 1px; border-bottom: 1px solid #333; }
+        .sidebar-info { padding: 12px 20px; font-size: 12px; color: #888; border-bottom: 1px solid #333; }
+        .sidebar-info span { display: block; }
+        .sidebar-info .role { color: var(--primary); font-size: 11px; text-transform: uppercase; margin-top: 2px; }
+        .sidebar-nav { flex: 1; padding: 8px 0; overflow-y: auto; }
+        .sidebar-nav a {
+            display: block; padding: 10px 20px; color: #AAA; text-decoration: none; font-size: 14px;
+            border-left: 3px solid transparent; transition: all .15s;
+        }
+        .sidebar-nav a:hover, .sidebar-nav a.active { color: #FFF; background: #2A2A2A; border-left-color: var(--primary); }
+        .sidebar-nav .section { padding: 12px 20px 4px; font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 2px; }
+        .sidebar-footer { padding: 16px 20px; border-top: 1px solid #333; }
+        .sidebar-footer a { color: #888; font-size: 13px; text-decoration: none; }
+        .sidebar-footer a:hover { color: #FFF; }
+
+        /* 主内容 */
+        .main { margin-left: 220px; flex: 1; padding: 32px 40px; max-width: 960px; }
+
+        /* 通用组件 */
+        .page-title { font-size: 22px; font-weight: 600; margin-bottom: 20px; }
+        .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+        .card-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; color: #555; }
+        .form-group .lang-labels { display: flex; gap: 16px; margin-bottom: 4px; }
+        .form-group .lang-labels span { font-size: 11px; color: var(--primary); font-weight: 600; text-transform: uppercase; }
+        .form-row { display: flex; gap: 12px; }
+        .form-row .form-group { flex: 1; }
+        .form-input {
+            width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px;
+            font-size: 14px; transition: border .15s; background: var(--white);
+        }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(201,169,110,.15); }
+        textarea.form-input { resize: vertical; min-height: 80px; }
+        .color-input-row { display: flex; gap: 8px; align-items: center; }
+        .color-input-row input[type="color"] { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; padding: 2px; }
+        .checkbox-row { display: flex; align-items: center; gap: 8px; }
+        .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+
+        .btn {
+            display: inline-block; padding: 8px 20px; border: none; border-radius: 6px; font-size: 14px;
+            cursor: pointer; transition: all .15s; text-decoration: none; font-weight: 500;
+        }
+        .btn-primary { background: var(--primary); color: #FFF; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-danger { background: var(--danger); color: #FFF; }
+        .btn-danger:hover { opacity: .9; }
+        .btn-success { background: var(--success); color: #FFF; }
+        .btn-success:hover { opacity: .9; }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
+        .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        .alert { padding: 10px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 16px; }
+        .alert-error { background: #FDECEA; color: var(--danger); border: 1px solid #FADBD8; }
+        .alert-success { background: #E8F8F5; color: var(--success); border: 1px solid #D5F5E3; }
+
+        /* 表格 */
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; padding: 8px 12px; border-bottom: 2px solid var(--border); font-weight: 600; color: #555; font-size: 12px; text-transform: uppercase; }
+        td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:hover td { background: #FAFAFA; }
+        .tag {
+            display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;
+        }
+        .tag-admin { background: #FDEBD0; color: #B9770E; }
+        .tag-editor { background: #D5F5E3; color: #1E8449; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+        .empty-state .icon { font-size: 40px; margin-bottom: 8px; }
+
+        /* 加载/状态 */
+        #gen-status { margin-top: 12px; font-size: 13px; }
+        #gen-status .warning { color: #E67E22; }
+        #gen-status .error { color: var(--danger); }
+        #gen-status .success { color: var(--success); }
+
+        /* Dashboard stats */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; }
+        .stat-card .num { font-size: 32px; font-weight: 700; color: var(--primary); }
+        .stat-card .label { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 180px; }
+            .main { margin-left: 180px; padding: 20px; }
+            .stats { grid-template-columns: 1fr; }
+            .form-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <nav class="sidebar">
+        <div class="sidebar-logo">⚡ Site Admin</div>
+        <div class="sidebar-info">
+            <span>{{ user }} 已登录</span>
+            <span class="role">{{ role }}</span>
+        </div>
+        <div class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">📊 仪表盘</a>
+            <div class="section">内容配置</div>
+            <a href="{{ url_for('config_brand') }}" class="{{ 'active' if request.endpoint == 'config_brand' }}">🏷️ 品牌设置</a>
+            <a href="{{ url_for('config_products') }}" class="{{ 'active' if request.endpoint == 'config_products' }}">🛍️ 产品管理</a>
+            <a href="{{ url_for('config_pages') }}" class="{{ 'active' if request.endpoint == 'config_pages' }}">📄 页面内容</a>
+            <a href="{{ url_for('config_contact') }}" class="{{ 'active' if request.endpoint == 'config_contact' }}">📞 联系方式</a>
+            <div class="section">发布</div>
+            <a href="{{ url_for('config_output') }}" class="{{ 'active' if request.endpoint == 'config_output' }}">🚀 生成 & 部署</a>
+            {% if role == 'admin' %}
+            <div class="section">管理</div>
+            <a href="{{ url_for('admin_users') }}" class="{{ 'active' if request.endpoint == 'admin_users' }}">👥 用户管理</a>
+            {% endif %}
+        </div>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('logout') }}">退出登录 →</a>
+        </div>
+    </nav>
+    <main class="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

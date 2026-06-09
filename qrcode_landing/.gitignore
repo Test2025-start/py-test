@@ -1,6 +1,9 @@
 # 输出目录
 output/
 
+# 运行时数据
+admin/_data/
+
 # 部署配置（含敏感 Token，切勿提交）
 configurator/.deploy_config.json
 

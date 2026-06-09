@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}产品管理 — 管理后台{% endblock %}
+{% block content %}
+<h1 class="page-title">🛍️ 产品管理</h1>
+
+<!-- 分类 & 标题 -->
+<form method="POST">
+<input type="hidden" name="action" value="save_products">
+<div class="card">
+    <div class="card-title">产品区块设置</div>
+    <div class="form-group">
+        <div class="lang-labels"><span>EN</span><span>ZH</span></div>
+        <label>产品区块标题</label>
+        <div class="form-row">
+            <input type="text" name="products_title_en" class="form-input" value="{{ i18n_input(products_meta.title, 'en') }}" placeholder="English">
+            <input type="text" name="products_title_zh" class="form-input" value="{{ i18n_input(products_meta.title, 'zh') }}" placeholder="中文">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>产品分类（逗号分隔）</label>
+        <input type="text" name="categories" class="form-input" value="{{ categories|map(attribute='zh')|join(', ') }}" placeholder="全部, 新品, 热销, 经典">
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">💾 保存设置</button>
+</div>
+</form>
+
+<!-- 产品列表 -->
+<div class="card">
+    <div class="card-title">产品列表 ({{ products|length }})</div>
+    {% if products %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th><th>名称</th><th>分类</th><th>价格</th><th>图片</th><th style="width:60px">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ p.name|i18n_val }}</td>
+                <td>{{ p.category|i18n_val }}</td>
+                <td>{{ p.price or '-' }}</td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ p.image|i18n_val or '-' }}</td>
+                <td>
+                    <form method="POST" style="display:inline" onsubmit="return confirm('确认删除该产品？')">
+                        <input type="hidden" name="action" value="delete_product">
+                        <input type="hidden" name="index" value="{{ loop.index0 }}">
+                        <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><div class="icon">📦</div>暂无产品，请在下方添加</div>
+    {% endif %}
+</div>
+
+<!-- 添加产品 -->
+<div class="card">
+    <div class="card-title">＋ 添加产品</div>
+    <form method="POST">
+    <input type="hidden" name="action" value="add_product">
+    <div class="form-row">
+        <div class="form-group">
+            <div class="lang-labels"><span>EN</span><span>ZH</span></div>
+            <label>产品名称</label>
+            <div class="form-row">
+                <input type="text" name="new_product_name_en" class="form-input" placeholder="English" required>
+                <input type="text" name="new_product_name_zh" class="form-input" placeholder="中文">
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="lang-labels"><span>EN</span><span>ZH</span></div>
+            <label>产品分类</label>
+            <div class="form-row">
+                <input type="text" name="new_product_category_en" class="form-input" placeholder="English">
+                <input type="text" name="new_product_category_zh" class="form-input" placeholder="中文" required>
+            </div>
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>价格</label>
+            <input type="text" name="new_product_price" class="form-input" placeholder="$29.00">
+        </div>
+        <div class="form-group">
+            <label>图片路径（可选）</label>
+            <input type="text" name="new_product_image" class="form-input" placeholder="C:\images\product.jpg">
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="lang-labels"><span>EN</span><span>ZH</span></div>
+        <label>描述</label>
+        <div class="form-row">
+            <input type="text" name="new_product_description_en" class="form-input" placeholder="English">
+            <input type="text" name="new_product_description_zh" class="form-input" placeholder="中文">
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">＋ 添加产品</button>
+    </form>
+</div>
+{% endblock %}

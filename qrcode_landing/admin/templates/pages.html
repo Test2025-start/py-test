@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}页面内容 — 管理后台{% endblock %}
+{% block content %}
+<h1 class="page-title">📄 页面内容</h1>
+
+<!-- SEO -->
+<form method="POST">
+<input type="hidden" name="action" value="save_seo">
+<div class="card">
+    <div class="card-title">🔍 SEO 设置</div>
+    <div class="form-group">
+        <div class="lang-labels"><span>EN</span><span>ZH</span></div>
+        <label>SEO 标题</label>
+        <div class="form-row">
+            <input type="text" name="seo_title_en" class="form-input" value="{{ i18n_input(seo.title, 'en') }}" placeholder="English">
+            <input type="text" name="seo_title_zh" class="form-input" value="{{ i18n_input(seo.title, 'zh') }}" placeholder="中文">
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="lang-labels"><span>EN</span><span>ZH</span></div>
+        <label>SEO 描述</label>
+        <div class="form-row">
+            <input type="text" name="seo_description_en" class="form-input" value="{{ i18n_input(seo.description, 'en') }}" placeholder="English">
+            <input type="text" name="seo_description_zh" class="form-input" value="{{ i18n_input(seo.description, 'zh') }}" placeholder="中文">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>SEO 关键词（英文逗号分隔）</label>
+        <input type="text" name="seo_keywords" class="form-input" value="{{ seo.keywords or '' }}">
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">💾 保存 SEO</button>
+</div>
+</form>
+
+<!-- i18n -->
+<form method="POST">
+<input type="hidden" name="action" value="save_i18n">
+<div class="card">
+    <div class="card-title">🌐 多语言设置</div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>默认语言</label>
+            <select name="i18n_default" class="form-input">
+                <option value="en" {{ 'selected' if i18n.defaultLanguage=='en' }}>English (en)</option>
+                <option value="zh" {{ 'selected' if i18n.defaultLanguage=='zh' }}>中文 (zh)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>启用的语言（逗号分隔）</label>
+            <input type="text" name="i18n_langs" class="form-input" value="{{ i18n.languages|join(', ') if i18n.languages else 'en, zh' }}">
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">💾 保存语言设置</button>
+</div>
+</form>
+
+<!-- Hero -->
+<form method="POST">
+<input type="hidden" name="action" value="save_hero">
+<div class="card">
+    <div class="card-title">🎯 Hero 区域（首页大图）</div>
+    <div class="form-group">
+        <label>Hero 大图路径</label>
+        <input type="text" name="hero_image" class="form-input" value="{{ hero.image or '' }}" placeholder="C:\images\hero.jpg">
+    </div>
+    <div class="form-group">
+        <div class="lang-labels"><span>EN</span><span>ZH</span></div>
+        <label>标题</label>
+        <div class="form-row">
+            <input type="text" name="hero_title_en" class="form-input" value="{{ i18n_input(hero.title, 'en') }}" placeholder="English">
+            <input type="text" name="hero_title_zh" class="form-input" value="{{ i18n_input(hero.title, 'zh') }}" placeholder="中文">
+        </div>
+    </div>
+    <div class="form-group">
+        <div class="lang-labels"><span>EN</span><span>ZH</span></div>
+        <label>副标题</label>
+        <div class="form-row">
+            <input type="text" name="hero_subtitle_en" class="form-input" value="{{ i18n_input(hero.subtitle, 'en') }}" placeholder="English">
+            <input type="text" name="hero_subtitle_zh" class="form-input" value="{{ i18n_input(hero.subtitle, 'zh') }}" placeholder="中文">
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <div class="lang-labels"><span>EN</span><span>ZH</span></div>
+            <label>CTA 按钮文字</label>
+            <div class="form-row">
+                <input type="text" name="hero_ctaText_en" class="form-input" value="{{ i18n_input(hero.ctaText, 'en') }}" placeholder="English">
+                <input type="text" name="hero_ctaText_zh" class="form-input" value="{{ i18n_input(hero.ctaText, 'zh') }}" placeholder="中文">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>CTA 按钮链接</label>
+            <input type="text" name="hero_ctaLink" class="form-input" value="{{ hero.ctaLink or '#products' }}">
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">💾 保存 Hero</button>
+</div>
+</form>
+
+<!-- About -->
+<form method="POST">
+<input type="hidden" name="action" value="save_about">
+<div class="card">
+    <div class="card-title">📖 品牌故事 / 关于我们</div>
+    <div class="form-group">
+        <div class="lang-labels"><span>EN</span><span>ZH</span></div>
+        <label>标题</label>
+        <div class="form-row">
+            <input type="text" name="about_title_en" class="form-input" value="{{ i18n_input(about.title, 'en') }}" placeholder="English">
+            <input type="text" name="about_title_zh" class="form-input" value="{{ i18n_input(about.title, 'zh') }}" placeholder="中文">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>关于图片路径</label>
+        <input type="text" name="about_image" class="form-input" value="{{ about.image or '' }}" placeholder="C:\images\about.jpg">
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>内容 — English（每行一段）</label>
+            <textarea name="about_paragraphs_en" class="form-input" rows="4">{% for p in about.paragraphs or [] %}{{ p.get('en', '') }}{{ '\n' if not loop.last }}{% endfor %}</textarea>
+        </div>
+        <div class="form-group">
+            <label>内容 — 中文（每行一段）</label>
+            <textarea name="about_paragraphs_zh" class="form-input" rows="4">{% for p in about.paragraphs or [] %}{{ p.get('zh', '') }}{{ '\n' if not loop.last }}{% endfor %}</textarea>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">💾 保存品牌故事</button>
+</div>
+</form>
+{% endblock %}

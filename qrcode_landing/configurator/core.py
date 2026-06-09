@@ -305,10 +305,17 @@ def generate_site(config: dict, output_dir: str | Path) -> tuple[bool, list[str]
     # 5. 复制模板
     try:
         template_dir = get_template_dir()
+        # 复制主站点模板
         template_html = template_dir / "index.html"
         if not template_html.exists():
             return False, [f"模板文件不存在: {template_html}"], warnings
         shutil.copy2(template_html, output_dir / "index.html")
+        # 复制管理后台模板
+        admin_src = template_dir / "admin" / "index.html"
+        if admin_src.exists():
+            admin_dst = output_dir / "admin"
+            admin_dst.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(admin_src, admin_dst / "index.html")
     except Exception as e:
         return False, [f"模板复制失败: {e}"], warnings
 
