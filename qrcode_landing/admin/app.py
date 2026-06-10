@@ -304,6 +304,53 @@ def api_logout():
     return jsonify({"ok": True})
 
 
+# ============ SPA 配置数据 API ============
+
+@app.route("/api/config")
+@login_required
+def api_get_config():
+    """获取完整配置（供 SPA 使用）"""
+    config = _load_config()
+    return jsonify({
+        "ok": True,
+        "config": config,
+        "env": CURRENT_ENV["env"]
+    })
+
+
+# ============ 在线预览 ============
+
+@app.route("/preview")
+@login_required
+def preview():
+    """在线预览已生成站点"""
+    preview_url = request.args.get("url", "")
+    return render_template("preview.html",
+                           preview_url=preview_url,
+                           user=session.get("user"), role=session.get("role"),
+                           current_env=CURRENT_ENV["env"])
+
+
+# ============ 静态文件服务 ============
+
+@app.route("/app")
+@login_required
+def spa_app():
+    """SPA 管理后台入口（替代 Jinja2 模板）"""
+    return send_from_directory(
+        Path(__file__).parent / "static", "index.html"
+    )
+
+
+@app.route("/app/<path:filename>")
+@login_required
+def spa_static(filename):
+    """SPA 静态资源"""
+    return send_from_directory(
+        Path(__file__).parent / "static", filename
+    )
+
+
 # ============ 路由：仪表盘 ============
 
 @app.route("/")

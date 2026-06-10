@@ -1,23 +1,19 @@
-# 输出目录
+# 数据文件（含敏感信息）
+admin/_data/current_config*.json
+admin/_data/deploy/
+admin/_data/config_history/
+admin/_data/audit.log
+admin/_data/users.json
+admin/_data/sessions.json
+admin/_data/.encryption_key
+
+# 输出产物
 output/
-
-# 运行时数据
-admin/_data/
-
-# 部署配置（含敏感 Token，切勿提交）
-configurator/.deploy_config.json
 
 # Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 *.egg-info/
-dist/
-build/
-*.spec.bak
-
-# PyInstaller
-*.manifest
 
 # IDE
 .vscode/

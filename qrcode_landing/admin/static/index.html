@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRCode 营销网站 — 管理后台</title>
+  <style>
+    :root { --primary: #C9A96E; --primary-dark: #B08D4A; --bg: #F8F6F3; --white: #FFF;
+      --text: #2D2D2D; --text-light: #888; --border: #E5E0D8; --danger: #E74C3C;
+      --success: #27AE60; --warn: #E67E22; --radius: 8px; --side-w: 220px; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    
+    /* Login */
+    .login-page { display:flex; align-items:center; justify-content:center; min-height:100vh; background:var(--bg); }
+    .login-box { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:40px; width:380px; box-shadow:0 4px 24px rgba(0,0,0,.06); }
+    .login-box h1 { font-size:22px; text-align:center; margin-bottom:4px; }
+    .login-box .sub { font-size:13px; color:#999; text-align:center; margin-bottom:28px; }
+    .form-g { margin-bottom:14px; }
+    .form-g label { display:block; font-size:13px; font-weight:500; margin-bottom:4px; color:#555; }
+    .form-i { width:100%; padding:10px 14px; border:1px solid var(--border); border-radius:6px; font-size:14px; }
+    .form-i:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 2px rgba(201,169,110,.15); }
+    textarea.form-i { resize:vertical; min-height:80px; }
+    .btn { display:inline-block; padding:8px 20px; border:none; border-radius:6px; font-size:14px; cursor:pointer; font-weight:500; }
+    .btn-primary { background:var(--primary); color:#FFF; }
+    .btn-primary:hover { background:var(--primary-dark); }
+    .btn-danger { background:var(--danger); color:#FFF; }
+    .btn-danger:hover { opacity:.9; }
+    .btn-success { background:var(--success); color:#FFF; }
+    .btn-success:hover { opacity:.9; }
+    .btn-outline { background:var(--white); border:1px solid var(--border); color:var(--text); }
+    .btn-outline:hover { border-color:var(--primary); }
+    .btn-sm { padding:4px 10px; font-size:12px; }
+    .btn-block { width:100%; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    
+    /* Layout */
+    .layout { display:flex; min-height:100vh; }
+    .sidebar { width:var(--side-w); background:#1E1E1E; color:#CCC; position:fixed; top:0; left:0; bottom:0; z-index:100; display:flex; flex-direction:column; }
+    .sidebar-logo { padding:20px 20px 14px; font-size:18px; font-weight:700; color:var(--primary); letter-spacing:1px; border-bottom:1px solid #333; }
+    .sidebar-info { padding:10px 20px; font-size:12px; color:#888; border-bottom:1px solid #333; }
+    .sidebar-info .role-badge { color:var(--primary); font-size:11px; text-transform:uppercase; }
+    .sidebar-info .env-badge { display:inline-block; padding:1px 6px; border-radius:4px; font-size:10px; margin-top:2px; }
+    .env-dev { background:#27AE60; color:#FFF; }
+    .env-prod { background:#E74C3C; color:#FFF; }
+    .sidebar-nav { flex:1; padding:8px 0; overflow-y:auto; }
+    .sidebar-nav .nav-item { display:block; padding:10px 20px; color:#AAA; text-decoration:none; font-size:14px; border-left:3px solid transparent; cursor:pointer; transition:all .15s; background:none; width:100%; text-align:left; border-top:none; border-right:none; border-bottom:none; }
+    .sidebar-nav .nav-item:hover,.sidebar-nav .nav-item.active { color:#FFF; background:#2A2A2A; border-left-color:var(--primary); }
+    .sidebar-nav .section { padding:12px 20px 4px; font-size:11px; color:#666; text-transform:uppercase; letter-spacing:2px; cursor:default; }
+    .sidebar-footer { padding:16px 20px; border-top:1px solid #333; }
+    .sidebar-footer button,.sidebar-footer a { color:#888; font-size:13px; background:none; border:none; cursor:pointer; text-decoration:none; }
+    .sidebar-footer button:hover,.sidebar-footer a:hover { color:#FFF; }
+    
+    .main { margin-left:var(--side-w); flex:1; padding:28px 36px; max-width:960px; }
+    .page-title { font-size:22px; font-weight:600; margin-bottom:20px; }
+    .card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-bottom:18px; }
+    .card-title { font-size:16px; font-weight:600; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+    
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+    .stat-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:18px; text-align:center; }
+    .stat-card .num { font-size:28px; font-weight:700; color:var(--primary); }
+    .stat-card .label { font-size:12px; color:var(--text-light); margin-top:4px; }
+    
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th { text-align:left; padding:8px 12px; border-bottom:2px solid var(--border); font-weight:600; color:#555; font-size:12px; text-transform:uppercase; }
+    td { padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:middle; }
+    tr:hover td { background:#FAFAFA; }
+    
+    .alert { padding:10px 16px; border-radius:6px; font-size:13px; margin-bottom:14px; }
+    .alert-err { background:#FDECEA; color:var(--danger); border:1px solid #FADBD8; }
+    .alert-ok { background:#E8F8F5; color:var(--success); border:1px solid #D5F5E3; }
+    .alert-warn { background:#FEF9E7; color:var(--warn); border:1px solid #F9E79F; }
+    
+    .form-row { display:flex; gap:12px; }
+    .form-row .form-g { flex:1; }
+    .lang-labels { display:flex; gap:12px; margin-bottom:2px; }
+    .lang-labels span { font-size:11px; color:var(--primary); font-weight:600; text-transform:uppercase; }
+    .color-row { display:flex; gap:8px; align-items:center; }
+    .color-row input[type="color"] { width:36px; height:36px; border:1px solid var(--border); border-radius:6px; cursor:pointer; padding:2px; }
+    .chk-row { display:flex; align-items:center; gap:8px; }
+    .chk-row input[type="checkbox"] { width:16px; height:16px; accent-color:var(--primary); }
+    
+    .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+    .tag-admin { background:#FDEBD0; color:#B9770E; }
+    .tag-editor { background:#D5F5E3; color:#1E8449; }
+    .tag-dev { background:#D5F5E3; color:#1E8449; }
+    .tag-prod { background:#FDECEA; color:#C0392B; }
+    
+    .empty { text-align:center; padding:40px 20px; color:var(--text-light); }
+    .spinner { display:inline-block; width:20px; height:20px; border:2px solid #ddd; border-top-color:var(--primary); border-radius:50%; animation:spin .6s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:200; display:flex; align-items:center; justify-content:center; }
+    .modal { background:var(--white); border-radius:12px; padding:30px; width:480px; max-width:90vw; box-shadow:0 8px 40px rgba(0,0,0,.15); }
+    .modal h3 { margin-bottom:16px; }
+    .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:20px; }
+    
+    @media(max-width:768px) { .sidebar { width:180px; } .main { margin-left:180px; padding:16px; } .stats { grid-template-columns:1fr; } .form-row { flex-direction:column; } }
+    
+    .product-card { display:flex; gap:14px; padding:14px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; align-items:start; }
+    .product-card img { width:80px; height:80px; object-fit:cover; border-radius:6px; background:#f0f0f0; }
+    .product-card .info { flex:1; }
+    .product-card .info h4 { margin-bottom:4px; font-size:15px; }
+    .product-card .info p { font-size:12px; color:var(--text-light); margin-bottom:2px; }
+    .product-card .actions { display:flex; gap:6px; }
+    
+    .version-row { padding:8px 12px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+    .version-row:last-child { border-bottom:none; }
+  </style>
+</head>
+<body>
+<div id="app"><div class="spinner" style="margin:40vh auto"></div></div>
+
+<script>
+// ============ SPA Router ============
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const API = (url, opts={}) => fetch(url, {headers:{'Content-Type':'application/json'},...opts}).then(r => r.json());
+
+let state = { user:null, role:null, env:'dev', config:null, view:'dashboard', messages:[] };
+
+function msg(text, type='ok') { state.messages = [{text,type}]; render(); setTimeout(()=>{state.messages=[];render();},4000); }
+function msgErr(text) { msg(text,'err'); }
+
+async function init() {
+  const s = await API('/api/session');
+  if (s.authenticated) { state.user = s.user.username; state.role = s.user.role; state.env = s.env; }
+  navigate(state.user ? 'dashboard' : 'login');
+}
+
+// ============ API Helpers ============
+async function loadConfig() {
+  const r = await API('/api/config');
+  if (r.ok) state.config = r.config;
+  else msgErr('加载配置失败');
+}
+
+async function saveBrand(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const r = await fetch('/config/brand', {method:'POST', body:fd});
+  if (r.redirected) location.reload();
+  msg('品牌设置已保存');
+  await loadConfig();
+  navigate('brand');
+}
+
+async function saveProducts(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const r = await fetch('/config/products', {method:'POST', body:fd});
+  if (r.redirected) location.reload();
+  msg('产品设置已保存');
+  await loadConfig();
+  navigate('products');
+}
+
+async function addProduct(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  fd.set('action','add_product');
+  const r = await fetch('/config/products', {method:'POST', body:fd});
+  if (r.redirected) location.reload();
+  msg('产品已添加');
+  await loadConfig();
+  navigate('products');
+}
+
+async function deleteProduct(idx) {
+  if (!confirm('确定删除该产品？')) return;
+  const fd = new FormData();
+  fd.set('action','delete_product');
+  fd.set('index', idx);
+  const r = await fetch('/config/products', {method:'POST', body:fd});
+  if (r.redirected) location.reload();
+  msg('产品已删除');
+  await loadConfig();
+  navigate('products');
+}
+
+async function savePages(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const r = await fetch('/config/pages', {method:'POST', body:fd});
+  if (r.redirected) location.reload();
+  msg('页面设置已保存');
+  await loadConfig();
+  navigate('pages');
+}
+
+async function saveContact(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const r = await fetch('/config/contact', {method:'POST', body:fd});
+  if (r.redirected) location.reload();
+  msg('联系方式已保存');
+  await loadConfig();
+  navigate('contact');
+}
+
+async function saveDeploy(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const r = await fetch('/config/output', {method:'POST', body:fd});
+  if (r.redirected) location.reload();
+  msg('部署设置已保存');
+  navigate('output');
+}
+
+async function generateSite(deploy) {
+  const statusEl = $('#gen-status');
+  if (statusEl) statusEl.innerHTML = '⏳ 正在生成...';
+  const r = await API('/api/generate', {method:'POST', body:JSON.stringify({deploy})});
+  if (!statusEl) return;
+  if (r.ok) {
+    let m = '✅ 网站生成成功！<br>输出: ' + r.output_dir;
+    if (r.warnings?.length) m += '<br>⚠ 警告: ' + r.warnings.join(', ');
+    if (r.deployed) m += '<br>🌐 已部署: ' + (r.deploy_url||'');
+    if (r.deploy_url) m += `<br><a href="/preview?url=${encodeURIComponent(r.deploy_url)}" target="_blank">👁️ 在线预览</a>`;
+    statusEl.innerHTML = m;
+  } else {
+    statusEl.innerHTML = '❌ 失败: ' + (r.errors||[]).join('<br>');
+  }
+}
+
+async function deployProd() {
+  const reason = prompt('请输入发布理由 (PROD 部署二次确认):');
+  if (!reason) return;
+  if (!confirm('⚠️ 确认发布到生产环境？此操作将影响所有用户。')) return;
+  const r = await API('/api/deploy-prod', {method:'POST', body:JSON.stringify({confirm:true,reason})});
+  if (r.ok) msg(r.message, 'ok');
+  else msgErr(r.errors?.join(', ') || r.error);
+}
+
+async function switchEnv() {
+  const newEnv = state.env === 'dev' ? 'prod' : 'dev';
+  const r = await API('/api/env/switch', {method:'POST', body:JSON.stringify({env:newEnv})});
+  if (r.ok) { state.env = r.env; msg(r.message); navigate(state.view); }
+  else msgErr(r.error);
+}
+
+async function loadHistory() {
+  const r = await API('/api/config/history');
+  return r.versions || [];
+}
+
+async function rollback(version) {
+  if (!confirm(`确认回滚到版本 v${version}？`)) return;
+  const r = await API('/api/config/rollback', {method:'POST', body:JSON.stringify({version})});
+  if (r.ok) { msg(r.message); await loadConfig(); navigate('history'); }
+  else msgErr(r.error);
+}
+
+async function saveUser(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const r = await fetch('/admin/users', {method:'POST', body:fd});
+  if (r.redirected) location.reload();
+  msg('用户已保存');
+  navigate('users');
+}
+
+// ============ Login ============
+async function doLogin(e) {
+  e.preventDefault();
+  const username = $('#login-user').value.trim();
+  const password = $('#login-pass').value;
+  const r = await API('/api/login', {method:'POST', body:JSON.stringify({username,password})});
+  if (r.ok) { state.user = r.user.username; state.role = r.user.role; state.env = r.env; navigate('dashboard'); }
+  else msgErr(r.error||'登录失败');
+}
+
+async function doLogout() {
+  await API('/api/logout', {method:'POST'});
+  state.user = null; state.role = null; state.config = null;
+  navigate('login');
+}
+
+// ============ Navigation ============
+function navigate(view) {
+  state.view = view;
+  if (view !== 'login' && !state.config) loadConfig().then(render);
+  else render();
+}
+
+// ============ Render ============
+function h(tag, attrs={}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'style') Object.assign(el.style, v);
+    else if (k === 'html') el.innerHTML = v;
+    else el.setAttribute(k, v);
+  }
+  for (const c of children) {
+    if (typeof c === 'string') el.appendChild(document.createTextNode(c));
+    else if (c instanceof Node) el.appendChild(c);
+  }
+  return el;
+}
+
+function renderLogin() {
+  return h('div',{class:'login-page'},
+    h('div',{class:'login-box'},
+      h('h1',{},'QRCode 管理后台'),
+      h('p',{class:'sub'},'营销网站配置 & 一键部署'),
+      ...state.messages.map(m => h('div',{class:`alert alert-${m.type}`},m.text)),
+      h('form',{onsubmit:doLogin},
+        h('div',{class:'form-g'},
+          h('label',{},'用户名'),
+          h('input',{class:'form-i',type:'text',placeholder:'请输入用户名',required:true,autofocus:true,id:'login-user'})
+        ),
+        h('div',{class:'form-g'},
+          h('label',{},'密码'),
+          h('input',{class:'form-i',type:'password',placeholder:'请输入密码',required:true,id:'login-pass'})
+        ),
+        h('button',{class:'btn btn-primary btn-block',type:'submit',style:{marginTop:'8px',padding:'10px'}},'登 录')
+      ),
+      h('p',{style:{fontSize:'12px',color:'#BBB',textAlign:'center',marginTop:'16px'}},'默认账号: admin / admin123')
+    )
+  );
+}
+
+function renderSidebar() {
+  const navs = [
+    {section:'概览'}, {id:'dashboard',icon:'📊',label:'仪表盘'},
+    {section:'内容配置'}, {id:'brand',icon:'🏷️',label:'品牌设置'},
+    {id:'products',icon:'🛍️',label:'产品管理'},
+    {id:'pages',icon:'📄',label:'页面内容'},
+    {id:'contact',icon:'📞',label:'联系方式'},
+    {section:'发布'}, {id:'output',icon:'🚀',label:'生成 & 部署'},
+    {id:'history',icon:'📋',label:'版本历史'},
+  ];
+  if (state.role === 'admin') navs.push({section:'管理'},{id:'users',icon:'👥',label:'用户管理'});
+  
+  return h('nav',{class:'sidebar'},
+    h('div',{class:'sidebar-logo'},'⚡ Site Admin'),
+    h('div',{class:'sidebar-info'},
+      h('span',{},state.user+' 已登录'),
+      h('span',{class:`role-badge env-badge ${state.env==='dev'?'env-dev':'env-prod'}`},state.env.toUpperCase())
+    ),
+    h('div',{class:'sidebar-nav'},
+      ...navs.map(n => n.section
+        ? h('div',{class:'section'},n.section)
+        : h('button',{class:`nav-item ${state.view===n.id?'active':''}`,onclick:()=>navigate(n.id)},n.icon+' '+n.label)
+      )
+    ),
+    h('div',{class:'sidebar-footer'},
+      h('button',{onclick:switchEnv,style:{marginRight:'12px'}},(state.env==='dev'?'🔴 切到 PROD':'🟢 切到 DEV')),
+      h('button',{onclick:doLogout},'退出登录 →')
+    )
+  );
+}
+
+function renderDashboard() {
+  const c = state.config || {};
+  const brand = c.brand || {};
+  const products = c.products || [];
+  const contact = c.contact || {};
+  const wat = contact.whatsapp || {};
+  const wc = contact.wechat || {};
+  
+  return h('div',{class:'main'},
+    h('h1',{class:'page-title'},'📊 仪表盘'),
+    h('div',{class:'stats'},
+      h('div',{class:'stat-card'},h('div',{class:'num'},''+products.length),h('div',{class:'label'},'产品数量')),
+      h('div',{class:'stat-card'},h('div',{class:'num',style:{fontSize:'20px',color:brand.primaryColor||'#C9A96E'}},i18n(brand.name)),h('div',{class:'label'},'品牌名称')),
+      h('div',{class:'stat-card'},h('div',{class:'num'},wat.enabled?'✅':'❌'),h('div',{class:'label'},'WhatsApp'))
+    ),
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'快速概览'),
+      h('table',{},
+        h('tr',{},h('td',{style:{width:'120px',color:'#888'}},'品牌名称'),h('td',{},i18n(brand.name))),
+        h('tr',{},h('td',{style:{width:'120px',color:'#888'}},'品牌标语'),h('td',{},i18n(brand.slogan))),
+        h('tr',{},h('td',{style:{width:'120px',color:'#888'}},'产品总数'),h('td',{},products.length+' 个')),
+        h('tr',{},h('td',{style:{width:'120px',color:'#888'}},'微信'),h('td',{},wc.enabled?'✅ 已启用':'❌ 未启用')),
+        h('tr',{},h('td',{style:{width:'120px',color:'#888'}},'WhatsApp'),h('td',{},wat.enabled?'✅ 已启用':'❌ 未启用'))
+      )
+    ),
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'🚀 快速生成'),
+      h('p',{style:{fontSize:'13px',color:'#888',marginBottom:'12px'}},'配置完成后，点击下方按钮生成并部署。'),
+      h('button',{class:'btn btn-primary',onclick:()=>generateSite(false)},'📁 仅生成网站'),
+      h('button',{class:'btn btn-success',onclick:()=>generateSite(true),style:{marginLeft:'8px'}},'🚀 生成并部署'),
+      h('div',{id:'gen-status',style:{marginTop:'12px',fontSize:'13px'}})
+    ),
+    ...state.messages.map(m => h('div',{class:`alert alert-${m.type}`},m.text))
+  );
+}
+
+function renderBrand() {
+  const brand = (state.config||{}).brand || {};
+  const f = (key,lang) => {
+    const v = brand[key];
+    return (v && typeof v === 'object') ? (v[lang]||'') : (lang==='zh'&&typeof v==='string'?v:'');
+  };
+  return h('div',{class:'main'},
+    h('h1',{class:'page-title'},'🏷️ 品牌设置'),
+    renderMessages(),
+    h('div',{class:'card'},
+      h('form',{method:'POST',action:'/config/brand',onsubmit:saveBrand},
+        h('div',{class:'form-g'},
+          h('div',{class:'lang-labels'},h('span',{},'EN'),h('span',{},'中文')),
+          h('div',{class:'form-row'},
+            h('input',{class:'form-i',name:'brand_name_en',value:f('name','en'),placeholder:'English'}),
+            h('input',{class:'form-i',name:'brand_name_zh',value:f('name','zh'),placeholder:'中文'})
+          )
+        ),
+        h('div',{class:'form-g'},
+          h('div',{class:'lang-labels'},h('span',{},'EN'),h('span',{},'中文')),
+          h('div',{class:'form-row'},
+            h('input',{class:'form-i',name:'brand_slogan_en',value:f('slogan','en'),placeholder:'English slogan'}),
+            h('input',{class:'form-i',name:'brand_slogan_zh',value:f('slogan','zh'),placeholder:'中文标语'})
+          )
+        ),
+        h('div',{class:'form-row'},
+          h('div',{class:'form-g'},h('label',{},'主色'),h('div',{class:'color-row'},h('input',{type:'color',name:'primaryColor',value:brand.primaryColor||'#C9A96E'}),h('input',{class:'form-i',name:'primaryColor_text',value:brand.primaryColor||'#C9A96E',style:{width:'100px'},oninput:function(){this.previousElementSibling.value=this.value}}))),
+          h('div',{class:'form-g'},h('label',{},'辅色'),h('div',{class:'color-row'},h('input',{type:'color',name:'secondaryColor',value:brand.secondaryColor||'#2D2D2D'}),h('input',{class:'form-i',name:'secondaryColor_text',value:brand.secondaryColor||'#2D2D2D',style:{width:'100px'}}))),
+          h('div',{class:'form-g'},h('label',{},'背景色'),h('div',{class:'color-row'},h('input',{type:'color',name:'bgColor',value:brand.bgColor||'#FFFFFF'}))),
+          h('div',{class:'form-g'},h('label',{},'强调背景'),h('div',{class:'color-row'},h('input',{type:'color',name:'accentBg',value:brand.accentBg||'#FAF8F5'})))
+        ),
+        h('button',{class:'btn btn-primary',type:'submit'},'💾 保存品牌设置')
+      )
+    )
+  );
+}
+
+function renderProducts() {
+  const c = state.config || {};
+  const products = c.products || [];
+  const cats = (c.productCategories||[]).map(x=>i18n(x)).join(', ');
+  
+  return h('div',{class:'main'},
+    h('h1',{class:'page-title'},'🛍️ 产品管理'),
+    renderMessages(),
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'产品分类'),
+      h('form',{method:'POST',action:'/config/products',onsubmit:saveProducts},
+        h('input',{type:'hidden',name:'action',value:'save_products'}),
+        h('div',{class:'form-g'},h('label',{},'分类（逗号分隔，每个分类中英文相同）'),h('input',{class:'form-i',name:'categories',value:cats})),
+        h('button',{class:'btn btn-primary',type:'submit'},'💾 保存分类')
+      )
+    ),
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'产品列表 ('+products.length+'个)'),
+      ...(products.length === 0 ? [h('div',{class:'empty'},'暂无产品')] :
+        products.map((p,i) => h('div',{class:'product-card'},
+          p.image ? h('img',{src:p.image,alt:i18n(p.name)}) : h('div',{style:{width:'80px',height:'80px',background:'#f0f0f0',borderRadius:'6px',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'24px'}},'📷'),
+          h('div',{class:'info'},
+            h('h4',{},i18n(p.name)),
+            h('p',{},i18n(p.category)+' · '+(p.price||'N/A')),
+            h('p',{},i18n(p.description))
+          ),
+          h('div',{class:'actions'},h('button',{class:'btn btn-danger btn-sm',onclick:()=>deleteProduct(i)},'删除'))
+        ))
+      )
+    ),
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'+ 添加产品'),
+      h('form',{method:'POST',action:'/config/products',onsubmit:addProduct},
+        h('div',{class:'form-g'},
+          h('div',{class:'lang-labels'},h('span',{},'EN'),h('span',{},'中文')),
+          h('div',{class:'form-row'},
+            h('input',{class:'form-i',name:'new_product_name_en',placeholder:'Product name (EN)',required:true}),
+            h('input',{class:'form-i',name:'new_product_name_zh',placeholder:'产品名称（中文）',required:true})
+          )
+        ),
+        h('div',{class:'form-row'},
+          h('div',{class:'form-g'},
+            h('div',{class:'lang-labels'},h('span',{},'EN'),h('span',{},'中文')),
+            h('div',{class:'form-row'},
+              h('input',{class:'form-i',name:'new_product_category_en',placeholder:'Category (EN)'}),
+              h('input',{class:'form-i',name:'new_product_category_zh',placeholder:'分类（中文）'})
+            )
+          ),
+          h('div',{class:'form-g'},h('label',{},'价格'),h('input',{class:'form-i',name:'new_product_price',placeholder:'$29.00'}))
+        ),
+        h('div',{class:'form-g'},h('label',{},'图片 URL'),h('input',{class:'form-i',name:'new_product_image',placeholder:'https://...'})),
+        h('div',{class:'form-g'},
+          h('div',{class:'lang-labels'},h('span',{},'EN'),h('span',{},'中文')),
+          h('div',{class:'form-row'},
+            h('textarea',{class:'form-i',name:'new_product_description_en',placeholder:'Description (EN)',rows:2}),
+            h('textarea',{class:'form-i',name:'new_product_description_zh',placeholder:'描述（中文）',rows:2})
+          )
+        ),
+        h('button',{class:'btn btn-success',type:'submit'},'+ 添加产品')
+      )
+    )
+  );
+}
+
+function renderPages() {
+  const c = state.config || {};
+  const hero = c.hero || {}, about = c.about || {}, seo = c.seo || {};
+  const nav = c.navigation || [], i18nc = c.i18n || {};
+  
+  return h('div',{class:'main'},
+    h('h1',{class:'page-title'},'📄 页面内容'),
+    renderMessages(),
+    // Hero
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'Hero 区域'),
+      h('form',{method:'POST',action:'/config/pages',onsubmit:savePages},
+        h('input',{type:'hidden',name:'action',value:'save_hero'}),
+        h('div',{class:'form-g'},
+          h('div',{class:'lang-labels'},h('span',{},'EN'),h('span',{},'中文')),
+          h('div',{class:'form-row'},
+            h('input',{class:'form-i',name:'hero_title_en',value:i18nField(hero.title,'en'),placeholder:'Title (EN)'}),
+            h('input',{class:'form-i',name:'hero_title_zh',value:i18nField(hero.title,'zh'),placeholder:'标题（中文）'})
+          )
+        ),
+        h('div',{class:'form-g'},
+          h('div',{class:'lang-labels'},h('span',{},'EN'),h('span',{},'中文')),
+          h('div',{class:'form-row'},
+            h('input',{class:'form-i',name:'hero_subtitle_en',value:i18nField(hero.subtitle,'en'),placeholder:'Subtitle (EN)'}),
+            h('input',{class:'form-i',name:'hero_subtitle_zh',value:i18nField(hero.subtitle,'zh'),placeholder:'副标题（中文）'})
+          )
+        ),
+        h('div',{class:'form-row'},
+          h('div',{class:'form-g'},h('label',{},'CTA 按钮文字'),h('div',{class:'form-row'},h('input',{class:'form-i',name:'hero_ctaText_en',value:i18nField(hero.ctaText,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:'hero_ctaText_zh',value:i18nField(hero.ctaText,'zh'),placeholder:'中文'}))),
+          h('div',{class:'form-g'},h('label',{},'CTA 链接'),h('input',{class:'form-i',name:'hero_ctaLink',value:hero.ctaLink||'#products'}))
+        ),
+        h('div',{class:'form-g'},h('label',{},'Hero 图片 URL'),h('input',{class:'form-i',name:'hero_image',value:hero.image||''})),
+        h('button',{class:'btn btn-primary',type:'submit'},'💾 保存 Hero')
+      )
+    ),
+    // About
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'关于我们'),
+      h('form',{method:'POST',action:'/config/pages',onsubmit:savePages},
+        h('input',{type:'hidden',name:'action',value:'save_about'}),
+        h('div',{class:'form-g'},h('label',{},'标题'),h('div',{class:'form-row'},h('input',{class:'form-i',name:'about_title_en',value:i18nField(about.title,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:'about_title_zh',value:i18nField(about.title,'zh'),placeholder:'中文'}))),
+        h('div',{class:'form-g'},h('label',{},'正文（每行一段，中英文对应）'),h('div',{class:'form-row'},h('textarea',{class:'form-i',name:'about_paragraphs_en',rows:4,placeholder:'EN paragraphs...'},(about.paragraphs||[]).map(p=>p.en||'').join('\n')),h('textarea',{class:'form-i',name:'about_paragraphs_zh',rows:4,placeholder:'中文段落...'},(about.paragraphs||[]).map(p=>p.zh||'').join('\n')))),
+        h('div',{class:'form-g'},h('label',{},'关于图片 URL'),h('input',{class:'form-i',name:'about_image',value:about.image||''})),
+        h('button',{class:'btn btn-primary',type:'submit'},'💾 保存关于')
+      )
+    ),
+    // SEO
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'SEO & Meta'),
+      h('form',{method:'POST',action:'/config/pages',onsubmit:savePages},
+        h('input',{type:'hidden',name:'action',value:'save_seo'}),
+        h('div',{class:'form-g'},h('label',{},'页面标题'),h('div',{class:'form-row'},h('input',{class:'form-i',name:'seo_title_en',value:i18nField(seo.title,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:'seo_title_zh',value:i18nField(seo.title,'zh'),placeholder:'中文'}))),
+        h('div',{class:'form-g'},h('label',{},'页面描述'),h('div',{class:'form-row'},h('input',{class:'form-i',name:'seo_description_en',value:i18nField(seo.description,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:'seo_description_zh',value:i18nField(seo.description,'zh'),placeholder:'中文'}))),
+        h('div',{class:'form-g'},h('label',{},'关键词'),h('input',{class:'form-i',name:'seo_keywords',value:seo.keywords||''})),
+        h('div',{class:'form-g'},h('label',{},'OG 图片 URL'),h('input',{class:'form-i',name:'seo_ogImage',value:seo.ogImage||''})),
+        h('div',{class:'form-g'},h('label',{},'Favicon URL'),h('input',{class:'form-i',name:'seo_favicon',value:seo.favicon||''})),
+        h('button',{class:'btn btn-primary',type:'submit'},'💾 保存 SEO')
+      )
+    ),
+    // i18n
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'语言设置'),
+      h('form',{method:'POST',action:'/config/pages',onsubmit:savePages},
+        h('input',{type:'hidden',name:'action',value:'save_i18n'}),
+        h('div',{class:'form-row'},
+          h('div',{class:'form-g'},h('label',{},'默认语言'),h('input',{class:'form-i',name:'i18n_default',value:i18nc.defaultLanguage||'en'})),
+          h('div',{class:'form-g'},h('label',{},'支持语言（逗号分隔）'),h('input',{class:'form-i',name:'i18n_langs',value:(i18nc.languages||['en','zh']).join(',')}))
+        ),
+        h('button',{class:'btn btn-primary',type:'submit'},'💾 保存语言设置')
+      )
+    )
+  );
+}
+
+function renderContact() {
+  const contact = (state.config||{}).contact || {};
+  const sections = ['wechat','whatsapp','website','email','siteQR'];
+  const labels = {wechat:'微信设置',whatsapp:'WhatsApp 设置',website:'网站设置',email:'邮箱设置',siteQR:'站点二维码'};
+  
+  return h('div',{class:'main'},
+    h('h1',{class:'page-title'},'📞 联系方式'),
+    renderMessages(),
+    h('form',{method:'POST',action:'/config/contact',onsubmit:saveContact},
+      ...sections.map(key => {
+        const d = contact[key] || {};
+        return h('div',{class:'card'},
+          h('div',{class:'card-title'},
+            h('label',{class:'chk-row',style:{cursor:'pointer'}},h('input',{type:'checkbox',name:key+'_enabled',checked:d.enabled||false}),' ',labels[key])
+          ),
+          ...(key==='wechat'||key==='siteQR'? [
+            h('div',{class:'form-g'},h('label',{},'标记/提示'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_label_en',value:i18nField(d.label,'en'),placeholder:'EN label'}),h('input',{class:'form-i',name:key+'_label_zh',value:i18nField(d.label,'zh'),placeholder:'中文标签'}))),
+            h('div',{class:'form-g'},h('label',{},'提示文字'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_hint_en',value:i18nField(d.hint,'en'),placeholder:'EN hint'}),h('input',{class:'form-i',name:key+'_hint_zh',value:i18nField(d.hint,'zh'),placeholder:'中文提示'}))),
+            h('div',{class:'form-g'},h('label',{},'弹窗标题'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_modalTitle_en',value:i18nField(d.modalTitle,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_modalTitle_zh',value:i18nField(d.modalTitle,'zh'),placeholder:'中文'}))),
+            h('div',{class:'form-g'},h('label',{},'弹窗提示'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_modalHint_en',value:i18nField(d.modalHint,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_modalHint_zh',value:i18nField(d.modalHint,'zh'),placeholder:'中文'}))),
+            h('div',{class:'form-g'},h('label',{},'二维码图片 URL'),h('input',{class:'form-i',name:key+'_qrImage',value:d.qrImage||''}))
+          ] : key==='whatsapp' ? [
+            h('div',{class:'form-g'},h('label',{},'手机号（含国家码，如 8613800138000）'),h('input',{class:'form-i',name:key+'_phone',value:d.phone||''})),
+            h('div',{class:'form-g'},h('label',{},'默认消息'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_message_en',value:i18nField(d.message,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_message_zh',value:i18nField(d.message,'zh'),placeholder:'中文'}))),
+            h('div',{class:'form-g'},h('label',{},'标记'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_label_en',value:i18nField(d.label,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_label_zh',value:i18nField(d.label,'zh'),placeholder:'中文'}))),
+            h('div',{class:'form-g'},h('label',{},'提示'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_hint_en',value:i18nField(d.hint,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_hint_zh',value:i18nField(d.hint,'zh'),placeholder:'中文'}))),
+            h('div',{class:'form-g'},h('label',{},'弹窗标题'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_modalTitle_en',value:i18nField(d.modalTitle,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_modalTitle_zh',value:i18nField(d.modalTitle,'zh'),placeholder:'中文'}))),
+            h('div',{class:'form-g'},h('label',{},'弹窗提示'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_modalHint_en',value:i18nField(d.modalHint,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_modalHint_zh',value:i18nField(d.modalHint,'zh'),placeholder:'中文'}))),
+            h('div',{class:'form-g'},h('label',{},'二维码图片 URL（可选，不填则自动生成）'),h('input',{class:'form-i',name:key+'_qrImage',value:d.qrImage||''}))
+          ] : key==='website' ? [
+            h('div',{class:'form-g'},h('label',{},'网站 URL'),h('input',{class:'form-i',name:key+'_url',value:d.url||'',placeholder:'https://...'})),
+            h('div',{class:'form-g'},h('label',{},'标记'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_label_en',value:i18nField(d.label,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_label_zh',value:i18nField(d.label,'zh'),placeholder:'中文'}))),
+            h('div',{class:'form-g'},h('label',{class:'chk-row'},h('input',{type:'checkbox',name:key+'_openNewTab',checked:d.openNewTab!==false}),' 在新标签页打开'))
+          ] : key==='email' ? [
+            h('div',{class:'form-g'},h('label',{},'邮箱地址'),h('input',{class:'form-i',name:key+'_address',value:d.address||'',placeholder:'email@example.com'})),
+            h('div',{class:'form-g'},h('label',{},'标记'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_label_en',value:i18nField(d.label,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_label_zh',value:i18nField(d.label,'zh'),placeholder:'中文'})))
+          ] : key==='siteQR' ? [
+            h('div',{class:'form-g'},h('label',{},'站点 URL（用于生成二维码）'),h('input',{class:'form-i',name:key+'_url',value:d.url||'',placeholder:'https://...'})),
+            h('div',{class:'form-g'},h('label',{class:'chk-row'},h('input',{type:'checkbox',name:key+'_showOnPage',checked:d.showOnPage!==false}),' 在页面上显示站点二维码'))
+          ] : [])
+        );
+      }),
+      h('button',{class:'btn btn-primary',type:'submit',style:{marginTop:'12px'}},'💾 保存所有联系方式')
+    )
+  );
+}
+
+function renderOutput() {
+  return h('div',{class:'main'},
+    h('h1',{class:'page-title'},'🚀 生成 & 部署'),
+    renderMessages(),
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'⚡ 一键生成'),
+      h('button',{class:'btn btn-primary',onclick:()=>generateSite(false)},'📁 仅生成网站'),
+      h('button',{class:'btn btn-success',onclick:()=>generateSite(true),style:{marginLeft:'8px'}},'🚀 生成并部署到 DEV'),
+      h('div',{id:'gen-status',style:{marginTop:'12px',fontSize:'13px'}})
+    ),
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'🔴 PROD 发布'),
+      h('p',{style:{fontSize:'13px',color:'#888',marginBottom:'12px'}},'需要二次确认，发布前请确认已在 DEV 环境验证通过。'),
+      h('button',{class:'btn btn-danger',onclick:deployProd},'🔴 发布到生产环境')
+    )
+  );
+}
+
+function renderHistory() {
+  return h('div',{class:'main'},
+    h('h1',{class:'page-title'},'📋 版本历史'),
+    renderMessages(),
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'配置变更记录 ('+state.env.toUpperCase()+' 环境)'),
+      h('div',{id:'history-list'},h('div',{class:'empty'},h('span',{class:'spinner'}),' 加载中...'))
+    )
+  );
+}
+
+async function initHistory() {
+  const versions = await loadHistory();
+  const list = $('#history-list');
+  if (!list) return;
+  if (versions.length === 0) { list.innerHTML = '<div class="empty">暂无版本历史</div>'; return; }
+  list.innerHTML = '';
+  versions.forEach(v => {
+    const row = h('div',{class:'version-row'},
+      h('div',{},h('strong',{},'v'+v.version),h('span',{style:{color:'#888',marginLeft:'12px',fontSize:'12px'}},v.updated_at+' by '+v.updated_by)),
+      h('button',{class:'btn btn-outline btn-sm',onclick:()=>rollback(v.version)},'回滚到此版本')
+    );
+    list.appendChild(row);
+  });
+}
+
+function renderUsers() {
+  return h('div',{class:'main'},
+    h('h1',{class:'page-title'},'👥 用户管理'),
+    renderMessages(),
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'用户列表（刷新页面查看最新）'),
+      h('p',{style:{fontSize:'13px',color:'#888'}},'通过表单下方可直接操作。如需查看最新用户列表，请打开 Jinja2 管理后台 /admin/users。')
+    )
+  );
+}
+
+function renderMessages() {
+  return state.messages.map(m => h('div',{class:`alert alert-${m.type}`},m.text));
+}
+
+// ============ Helpers ============
+function i18n(val) {
+  if (!val) return '';
+  if (typeof val === 'object') return val.zh || val.en || '';
+  return val;
+}
+
+function i18nField(val, lang) {
+  if (!val) return '';
+  if (typeof val === 'object') return val[lang] || '';
+  return lang === 'zh' ? val : '';
+}
+
+// ============ Main Render ============
+function render() {
+  const app = $('#app');
+  if (!app) return;
+  app.innerHTML = '';
+  
+  if (state.view === 'login') {
+    app.appendChild(renderLogin());
+    return;
+  }
+  
+  const layout = h('div',{class:'layout'});
+  layout.appendChild(renderSidebar());
+  
+  if (state.view === 'dashboard') layout.appendChild(renderDashboard());
+  else if (state.view === 'brand') layout.appendChild(renderBrand());
+  else if (state.view === 'products') layout.appendChild(renderProducts());
+  else if (state.view === 'pages') layout.appendChild(renderPages());
+  else if (state.view === 'contact') layout.appendChild(renderContact());
+  else if (state.view === 'output') layout.appendChild(renderOutput());
+  else if (state.view === 'history') layout.appendChild(renderHistory());
+  else if (state.view === 'users') layout.appendChild(renderUsers());
+  else layout.appendChild(renderDashboard());
+  
+  app.appendChild(layout);
+  
+  if (state.view === 'history') initHistory();
+}
+
+// Start
+init();
+</script>
+</body>
+</html>

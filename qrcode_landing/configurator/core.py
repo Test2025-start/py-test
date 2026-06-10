@@ -328,6 +328,20 @@ def generate_site(config: dict, output_dir: str | Path) -> tuple[bool, list[str]
         if not template_html.exists():
             return False, [f"模板文件不存在: {template_html}"], warnings
         shutil.copy2(template_html, output_dir / "index.html")
+        # 复制 CSS 目录
+        css_src = template_dir / "css"
+        if css_src.exists():
+            css_dst = output_dir / "css"
+            if css_dst.exists():
+                shutil.rmtree(css_dst)
+            shutil.copytree(css_src, css_dst)
+        # 复制 JS 目录
+        js_src = template_dir / "js"
+        if js_src.exists():
+            js_dst = output_dir / "js"
+            if js_dst.exists():
+                shutil.rmtree(js_dst)
+            shutil.copytree(js_src, js_dst)
         # 复制管理后台模板
         admin_src = template_dir / "admin" / "index.html"
         if admin_src.exists():
