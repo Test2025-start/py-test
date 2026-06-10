@@ -5,12 +5,13 @@ alwaysApply: false
 
 # 二维码营销网站配置工具 — 项目规则
 
-## 项目模式：配置工具 + 网站模板 双组件
+## 项目模式：配置工具 + Web 管理后台 + 网站模板 三组件
 
 | 组件 | 位置 | 用途 |
 |------|------|------|
-| **配置工具** (`configurator/`) | `configurator/` | PyInstaller 打包为独立 .exe，GUI/CLI 双模式，负责配置采集与完整营销网站生成 |
-| **网站模板** (`template/`) | `template/index.html` | 单文件纯静态 HTML 模板，Mejuri 风格，包含完整 CSS/JS，通过外部 config.js 读取配置 |
+| **桌面配置工具** (`configurator/`) | `configurator/` | PyInstaller 打包为独立 .exe，GUI/CLI 双模式，负责配置采集与完整营销网站生成 |
+| **Web 管理后台** (`admin/` + `template/admin/`) | Flask 后端 + SPA 前端 | 手机&电脑通用，可视化配置所有内容，支持 ImgBB 图床、增量部署、一键 GitHub Pages 发布 |
+| **网站模板** (`template/`) | `template/index.html` | 单文件纯静态 SPA，Mejuri 风格，支持中/英文切换，通过 config.live.js 读取配置 |
 | **输出** (`output/`) | `output/` | 工具生成的最终产物，可直接部署到 GitHub Pages 等静态托管平台 |
 
 ---
@@ -136,27 +137,40 @@ alwaysApply: false
 
 ## 二、配置工具架构分层规则
 
-### 1. 三层架构
+### 1. 四层架构
 
 ```
-configurator/__main__.py   ← 路由层
+configurator/__main__.py   ← 桌面工具路由层
     ├── 无参数 → 启动 GUI 模式（导入 gui.main()）
     └── 有参数 → 启动 CLI 模式（解析 argparse，调用 core 函数）
 
-configurator/core.py        ← 业务层（GUI 和 CLI 共享）
+configurator/core.py        ← 业务层（GUI、CLI、Web 后台共享）
 configurator/gui.py         ← 界面层（依赖 core，不依赖 __main__）
+
+admin/app.py                ← Web 管理层（Flask API + 用户认证）
+admin/auth.py               ← 认证层（SHA-256 密码哈希 + 角色权限）
+template/admin/index.html   ← Web 管理前端（纯静态 SPA）
 ```
 
 ### 2. 模块职责边界
 
 - **`__main__.py`**：只负责模式路由和 argparse 参数定义
-- **`core.py`**：所有业务逻辑，包括配置校验、文件复制、QR 码生成、config.js 生成、网站输出。函数式设计，不持有状态。
+- **`core.py`**：所有业务逻辑，包括配置校验、文件复制、QR 码生成、config.live.js 生成、网站输出。函数式设计，不持有状态。
   - `validate_config(config)` — 校验所有必填项
   - `process_assets(config, output_dir)` — 复制/处理所有资源文件
-  - `generate_config_js(config, output_dir)` — 生成 config.js
+  - `generate_config_js(config, output_dir)` — 生成 config.live.js
   - `generate_site(config, output_dir)` — 复制模板 → 输出目录，写入 CNAME
   - `generate_whatsapp_qr(phone, message, output_path)` — 生成 WhatsApp QR
-- **`gui.py`**：Tkinter 窗口，标签页式管理，调用 core 函数
+  - `generate_site_qr(url, output_path)` — 生成站点入口二维码
+- **`gui.py`**：Tkinter 窗口，标签页式管理，调用 core 函数。支持 GitHub Pages 一键部署。
+- **`admin/app.py`**：Flask 应用，提供 API 接口（生成/部署/配置读取）+ 模板渲染
+- **`admin/auth.py`**：用户认证，支持 admin/editor 角色
+- **`template/admin/index.html`**：Web 管理前端 SPA，支持：
+  - ImgBB 图床上传（`/1/upload` 端点）
+  - 可视化编辑器 + 实时图片预览
+  - 增量部署（拉取远程 config.live.js → deepMerge → 推送）
+  - 产品 ↑↓ 排序
+  - 部署日志记录
 
 ---
 
@@ -198,28 +212,45 @@ py -3 -m PyInstaller --clean --noconfirm configurator/QRCodeLanding.spec
 ### 1. 产品数据规则
 
 - 产品列表以数组形式存储，每个产品为对象
-- 必填字段：`name`, `image`, `category`
-- 可选字段：`price`, `description`
-- 产品图片原样复制到 `output/assets/images/product_{id}.ext`
-- 分类名称用于生成过滤标签，支持自定义分类
+- 必填字段：`name`（多语言对象）, `image`, `category`（多语言对象）
+- 可选字段：`price`, `description`（多语言对象）
+- 产品图片原样复制到 `output/assets/images/product_{id}.ext`，或使用 ImgBB 云端 URL
+- 分类名称用于生成过滤标签，支持自定义分类（多语言）
 
 ### 2. 图片处理规则
 - Hero 图、产品图、Logo、关于图均**原样复制**，不修改尺寸、不压缩
 - 使用 PIL 校验文件是否为有效图片
+- 支持 ImgBB 图床云端存储（单张最大 32MB）
 - 文件命名：保留原始扩展名，使用语义化前缀（hero, logo, product_1, about 等）
 
 ### 3. 二维码生成规则
 - **微信 QR**：用户提供 → 复制到 `output/assets/qrcodes/wechat-qr.png`
 - **WhatsApp QR**：自动生成（`qrcode` 库）→ `output/assets/qrcodes/whatsapp-qr.png`；编码内容 `https://wa.me/{phone}?text={message}`
+- **站点入口 QR**：自动生成 → `output/assets/qrcodes/site-qr.png`；编码内容为站点 URL
 
-### 4. config.js 生成规则
+### 4. 多语言（i18n）规则
+- 所有面向用户的文案字段使用 `{"en": "...", "zh": "..."}` 多语言对象结构
+- `i18n.defaultLanguage` 指定默认语言
+- 导航栏包含语言切换器，切换时页面内容即时更新
+- 模板通过 `i18nGet(value, currentLang)` 工具函数获取当前语言文案
+
+### 5. config.live.js 生成规则
 ```javascript
+/* vYYYYMMDDhhmmss */
 window.SITE_CONFIG = { /* 完整 JSON 对象 */ };
 ```
-- 所有资源路径使用相对于 `index.html` 的相对路径
-- 格式：`assets/{type}/{filename}`
+- 所有资源路径使用相对于 `index.html` 的相对路径（本地图片）或完整 URL（ImgBB 图床）
+- 文件名使用 `config.live.js`（避免与旧版 `config.js` 冲突）
+- 部署时删除旧的 `config.js` 文件
 
-### 5. CNAME 文件规则
+### 6. 增量部署规则
+- 部署前先拉取远程 `config.live.js`
+- 使用 `deepMerge(remoteConfig, localConfig)` 深度合并
+- 远程配置为基底，本地修改优先覆盖
+- 未修改的字段完整保留远程版本
+- 避免手机端修改联系方式时误覆盖产品图片等其他配置
+
+### 7. CNAME 文件规则
 - 如果用户配置了自定义域名，生成 `output/CNAME` 文件
 - 内容为域名（不含 https://），如 `www.mybrand.com`
 

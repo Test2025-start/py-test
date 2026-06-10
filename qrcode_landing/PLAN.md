@@ -93,7 +93,7 @@
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│               配置工具（可独立打包为 .exe）               │
+│               桌面配置工具（可独立打包为 .exe）            │
 │                                                       │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐            │
 │  │ 品牌信息   │  │ 产品管理  │  │ 联系方式  │            │
@@ -105,6 +105,21 @@
 │  │ Hero/关于 │  │ 主题配置  │  │ 目录/SEO │     生成    │
 │  └──────────┘  └──────────┘  └──────────┘            │
 │                                                       │
+│                        + GitHub 一键部署               │
+└────────────────────────────────────────────────────────┘
+                         │
+┌────────────────────────────────────────────────────────┐
+│               Web 管理后台（手机&电脑通用）              │
+│                                                       │
+│  ┌──────────────────────────────────────────────┐     │
+│  │  SPA 纯静态前端（admin/index.html）            │     │
+│  │  • 用户认证（admin/editor）                   │     │
+│  │  • ImgBB 图床上传                              │     │
+│  │  • 可视化编辑器 + 实时预览                      │     │
+│  │  • 增量部署（合并而非覆盖）                     │     │
+│  │  • 一键 GitHub Pages 发布                      │     │
+│  └──────────────────────────────────────────────┘     │
+│                                                       │
 └────────────────────────────────────────────────────────┘
                          │
                          ▼
@@ -113,11 +128,11 @@
 │                                                       │
 │  output/                                              │
 │  ├── index.html          ← 个人营销网站首页             │
-│  ├── config.js           ← 用户配置（自动生成）          │
+│  ├── config.live.js      ← 用户配置（多语言驱动）       │
+│  ├── admin/              ← 管理后台（SPA）              │
 │  ├── assets/                                          │
 │  │   ├── images/         ← 产品图 + Hero图 + Logo      │
-│  │   ├── videos/         ← 产品视频（可选）             │
-│  │   └── qrcodes/        ← 微信QR + WhatsApp QR        │
+│  │   └── qrcodes/        ← 微信QR + WhatsApp QR + 站点QR│
 │  └── CNAME               ← 自定义域名（可选）           │
 │                                                       │
 └────────────────────────────────────────────────────────┘
@@ -125,7 +140,7 @@
                          ▼
               ┌─────────────────────┐
               │  GitHub Pages 部署   │
-              │  （或任何静态托管）    │
+              │  （增量合并推送）      │
               └──────────┬──────────┘
                          │
                          ▼
@@ -142,7 +157,7 @@
 ```
 qrcode_landing/
 │
-├── configurator/                          # 配置工具（核心，可独立打包为 .exe）
+├── configurator/                          # 桌面配置工具（核心，可独立打包为 .exe）
 │   ├── __main__.py                        # 入口（CLI + GUI 双模式）
 │   ├── core.py                            # 核心业务逻辑
 │   ├── gui.py                             # Tkinter GUI 界面
@@ -151,15 +166,28 @@ qrcode_landing/
 │   ├── build_onefile.bat                  # Windows 一键打包批处理
 │   └── requirements.txt                   # Python 依赖
 │
-├── template/                              # 网站模板
-│   ├── index.html                         # 个人营销网站首页模板
-│   └── assets/                            # 模板自带静态资源
-│       ├── css/                           # （已内联到 HTML）
-│       └── js/                            # （已内联到 HTML）
+├── admin/                                 # Web 管理后台（Flask）
+│   ├── __init__.py
+│   ├── __main__.py                        # 入口
+│   ├── app.py                             # Flask API + 模板渲染
+│   ├── auth.py                            # 用户认证（SHA-256）
+│   ├── requirements.txt
+│   ├── _data/users.json                   # 用户数据
+│   └── templates/                         # Jinja2 管理页面模板
+│       ├── base.html, login.html, dashboard.html
+│       ├── brand.html, products.html, pages.html
+│       ├── contact.html, output.html, users.html
+│
+├── template/                              # 前端模板
+│   ├── index.html                         # 营销网站首页（SPA，中/英文）
+│   └── admin/
+│       └── index.html                     # 管理后台前端（纯静态 SPA）
 │
 ├── output/                                # 默认输出目录（gitignore）
 │   └── (生成产物)
 │
+├── push_all.bat                           # 一键推送源码+品牌站
+├── start_admin.bat                        # 启动管理后台
 ├── CLAUDE.md                              # AI 开发规则
 ├── SKILL.md                               # 技能描述
 ├── PLAN.md                                # 本文件：方案文档
@@ -444,14 +472,20 @@ python -m configurator --help
 
 ---
 
-## 八、config.js 数据结构
+## 八、config.js 数据结构（多语言 i18n）
 
 ```javascript
 window.SITE_CONFIG = {
-  // 品牌
+  // 多语言设置
+  i18n: {
+    defaultLanguage: "en",
+    languages: ["en", "zh"]
+  },
+
+  // 品牌（所有文案字段支持中/英文）
   brand: {
-    name: "Your Brand",
-    slogan: "Everyday Elegance",
+    name: { en: "Your Brand", zh: "您的品牌" },
+    slogan: { en: "Everyday Elegance", zh: "优雅每一天" },
     logo: "assets/images/logo.png",
     primaryColor: "#C9A96E",
     secondaryColor: "#2D2D2D",
@@ -459,35 +493,44 @@ window.SITE_CONFIG = {
     accentBg: "#FAF8F5"
   },
 
-  // 导航
+  // 导航（每条项目支持中/英文标签）
   navigation: [
-    { id: "home", label: "首页", href: "#home" },
-    { id: "products", label: "产品", href: "#products" },
-    { id: "about", label: "关于", href: "#about" },
-    { id: "contact", label: "联系", href: "#contact" }
+    { id: "home", label: { en: "Home", zh: "首页" }, href: "#home" },
+    { id: "products", label: { en: "Products", zh: "产品" }, href: "#products" },
+    { id: "about", label: { en: "About", zh: "关于" }, href: "#about" },
+    { id: "contact", label: { en: "Contact", zh: "联系" }, href: "#contact" }
   ],
 
   // Hero
   hero: {
     image: "assets/images/hero.jpg",
-    title: "发现你的专属优雅",
-    subtitle: "精心挑选 · 品质保证",
-    ctaText: "✨ 探索产品",
+    title: { en: "Hero Title", zh: "Hero 标题" },
+    subtitle: { en: "Subtitle", zh: "副标题" },
+    ctaText: { en: "Explore", zh: "探索产品" },
     ctaLink: "#products"
   },
 
-  // 产品分类
-  productCategories: ["全部", "新品上市", "热销推荐", "经典系列"],
+  // 产品区块元信息
+  productsMeta: {
+    title: { en: "Our Products", zh: "我们的产品" }
+  },
+
+  // 产品分类（支持中/英文）
+  productCategories: [
+    { en: "All", zh: "全部" },
+    { en: "New Arrivals", zh: "新品上市" },
+    { en: "Best Sellers", zh: "热销推荐" },
+    { en: "Classic", zh: "经典系列" }
+  ],
 
   // 产品列表
   products: [
     {
-      id: 1,
-      name: "淡水珍珠项链",
-      category: "热销推荐",
+      name: { en: "Freshwater Pearl Necklace", zh: "淡水珍珠项链" },
+      category: { en: "Best Sellers", zh: "热销推荐" },
       price: "$29.00",
       image: "assets/images/product_1.jpg",
-      description: "优雅淡水珍珠，适合日常佩戴"
+      description: { en: "Elegant pearls.", zh: "优雅淡水珍珠。" }
     }
     // ... 更多产品
   ],
@@ -495,47 +538,60 @@ window.SITE_CONFIG = {
   // 品牌故事
   about: {
     image: "assets/images/about.jpg",
-    title: "关于我们",
+    title: { en: "About Us", zh: "关于我们" },
     paragraphs: [
-      "我们的品牌始于对美的追求...",
-      "每一件产品都经过精心挑选..."
+      { en: "Our brand was born from passion.", zh: "我们的品牌始于对美的追求。" },
+      { en: "Every piece is carefully selected.", zh: "每一件产品都经过精心挑选。" }
     ]
   },
 
   // 联系方式
   contact: {
+    title: { en: "Contact Us", zh: "联系我们" },
     wechat: {
       enabled: true,
       qrImage: "assets/qrcodes/wechat-qr.png",
-      label: "微信咨询",
-      hint: "扫描二维码添加微信好友"
+      label: { en: "WeChat", zh: "微信咨询" },
+      hint: { en: "Scan to add on WeChat", zh: "扫描二维码添加微信好友" },
+      modalTitle: { en: "Add on WeChat", zh: "添加微信" },
+      modalHint: { en: "Scan the QR code", zh: "请使用微信扫描下方二维码" }
     },
     whatsapp: {
       enabled: true,
       phone: "8613800138000",
-      message: "你好，我对你们的产品很感兴趣",
+      message: { en: "Hello!", zh: "你好！" },
       qrImage: "assets/qrcodes/whatsapp-qr.png",
-      label: "WhatsApp 联系",
-      hint: "点击通过 WhatsApp 联系我们"
+      label: { en: "WhatsApp", zh: "WhatsApp 联系" },
+      hint: { en: "Chat on WhatsApp", zh: "点击通过 WhatsApp 联系我们" },
+      modalTitle: { en: "WhatsApp", zh: "WhatsApp 联系" },
+      modalHint: { en: "Scan or click", zh: "扫描或点击聊天" }
     },
     website: {
       enabled: true,
       url: "https://your-website.com",
-      label: "🌐 访问官方网站",
+      label: { en: "Visit Website", zh: "访问官方网站" },
       openNewTab: true
     },
     email: {
       enabled: false,
       address: "hello@brand.com",
-      label: "📧 发送邮件"
+      label: { en: "Send Email", zh: "发送邮件" }
+    },
+    siteQR: {
+      enabled: true,
+      url: "https://{username}.github.io/{repo}/",
+      qrImage: "assets/qrcodes/site-qr.png",
+      label: { en: "Scan to Visit", zh: "扫码访问" },
+      hint: { en: "QR to site", zh: "扫码打开网站" },
+      showOnPage: true
     }
   },
 
   // SEO
   seo: {
-    title: "Your Brand | Elegant Jewelry",
-    description: "Discover handcrafted jewelry for everyday elegance.",
-    keywords: "jewelry, accessories, fashion",
+    title: { en: "Your Brand | Jewelry", zh: "您的品牌 | 珠宝" },
+    description: { en: "Discover handcrafted jewelry.", zh: "发现手工珠宝。" },
+    keywords: "jewelry, accessories",
     ogImage: "assets/images/og-image.jpg",
     favicon: "assets/images/favicon.png"
   },
@@ -559,6 +615,7 @@ window.SITE_CONFIG = {
 | **Phase 3: 打包测试** | PyInstaller spec + build 脚本 + 打包验证 + 模板路径处理 | 0.5 天 | ✅ 完成 |
 | **Phase 4: 文档** | README + SKILL.md 更新 + CLAUDE.md 更新 + Rule 更新 | 0.5 天 | ✅ 完成 |
 | **Phase 5: 部署测试** | 生成示例站 → 端到端验证（CLI 生成 + 输出目录确认 + WhatsApp QR 生成） | 0.5 天 | ✅ 完成 |
+| **Phase 6: 多语言 & Web 管理后台** | i18n 中英文支持 + Web 管理后台（Flask API + SPA 前端）+ ImgBB 图床 + 站点 QR + 增量部署 + 产品排序 | 3 天 | ✅ 完成 |
 
 ---
 
@@ -580,10 +637,15 @@ window.SITE_CONFIG = {
 ## 十一、非功能需求
 
 - [x] 配置工具打包为独立 .exe，接收方无需安装 Python 或任何环境
-- [x] 网站纯静态，可部署到任何静态托管平台
+- [x] 网站纯静态 SPA，可部署到任何静态托管平台
 - [x] 全站响应式，移动优先（375px - 1440px+）
-- [x] 产品数量无上限，支持分类过滤
-- [x] WhatsApp 二维码可选择自动生成或手动提供
+- [x] 产品数量无上限，支持分类过滤 + ↑↓ 拖拽排序
+- [x] WhatsApp / 站点二维码可选择自动生成或手动提供
 - [x] 主题色/字体/文案全部可配置
 - [x] 支持自定义域名（CNAME）
 - [x] SEO 全量 HTML 渲染，搜索引擎友好
+- [x] 中/英文双语切换（i18n），所有字段支持多语言
+- [x] Web 管理后台（SPA），手机端可完成全部配置与发布
+- [x] ImgBB 图床集成，图片云端存储支持高清大图
+- [x] GitHub Pages 一键部署 + 增量合并（修改部分不覆盖已有）
+- [x] 用户认证系统（admin/editor 角色权限）

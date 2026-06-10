@@ -14,29 +14,37 @@
 
 ## 技术栈
 - **Python 3.8+**
+- **Flask**: Web 管理后台后端
 - **Tkinter**: GUI 界面（标准库，零额外依赖）
-- **qrcode[pil]**: WhatsApp 二维码自动生成
+- **qrcode[pil]**: WhatsApp / 站点二维码自动生成
 - **Pillow (PIL)**: 图片格式校验
 - **PyInstaller**: 打包为独立 .exe
-- **HTML/CSS/JS**: 网站模板（纯静态，零框架依赖）
+- **HTML/CSS/JS**: 网站模板 + 管理后台前端（纯静态 SPA，零框架依赖）
 
 ## 项目架构规则
 
-### 1. 配置工具模块划分（三层架构）
+### 1. 配置工具模块划分（四层架构）
 ```
 configurator/__main__.py   ← 路由层：CLI/GUI 双模式切换
 configurator/core.py        ← 业务层：配置校验、资源处理、网站生成
 configurator/gui.py         ← 界面层：Tkinter 标签页窗口
+
+admin/app.py                ← Web 管理层：Flask API + 用户认证
+admin/templates/            ← Web 管理页面模板
+template/admin/index.html   ← 管理后台前端（纯静态 SPA）
 ```
 
-- `__main__.py` 是唯一入口，根据有无命令行参数自动切换到 CLI 或 GUI 模式
+- `__main__.py` 是桌面工具唯一入口，根据有无命令行参数自动切换到 CLI 或 GUI 模式
 - `core.py` 不依赖 `gui.py`，CLI 和 GUI 共享同一套核心逻辑
 - `gui.py` 调用 `core.py` 的函数，不直接操作文件 I/O
+- `admin/` 是独立子系统，提供 Web 端配置管理与用户认证
 
-### 2. 网站模板规则
-- 模板 `template/index.html` 必须是单文件（CSS/JS 内联）
+### 2. 网站与后台模板规则
+- 主站模板 `template/index.html` 必须是单文件（CSS/JS 内联），支持中/英文切换
+- 管理后台前端 `template/admin/index.html` 是纯静态 SPA（CSS/JS 内联）
 - 设计严格遵循 Mejuri 风格规范（见 `.codebuddy/rules/qrcode-landing-configurator.mdc`）
-- 所有内容通过 `config.js` 的 `window.SITE_CONFIG` 对象驱动
+- 所有内容通过 `config.live.js` 的 `window.SITE_CONFIG` 对象驱动（多语言 i18n 结构）
+- 管理后台通过 `config.live.js` 回显已有配置，部署时增量合并
 - CSS 使用 Variables 实现主题色可配置
 
 ### 3. 资源文件处理规则
@@ -46,9 +54,11 @@ configurator/gui.py         ← 界面层：Tkinter 标签页窗口
 - 输出目录结构固定为 `output/assets/{images,qrcodes,videos}/`
 
 ### 4. 配置输出规则
-- 所有配置序列化为 `output/config.js`，格式为 `window.SITE_CONFIG = {...};`
-- 模板 HTML 通过 `<script src="config.js">` 引入配置
-- 模板 HTML 内容固定，所有差异通过 config.js 控制
+- 所有配置序列化为 `output/config.live.js`（带上时间戳版本号），格式为 `window.SITE_CONFIG = {...};`
+- 主站 HTML 通过 `<script src="config.live.js">` 引入配置
+- 模板 HTML 内容固定，所有差异通过 config.live.js 控制
+- 管理员部署时删除旧的 `config.js` 文件
+- 增量部署：部署前拉取远程 config.live.js，深度合并本地修改，避免全量覆盖
 
 ### 5. 打包规则（对标 image_to_excel）
 - 使用 PyInstaller 的 `.spec` 文件控制打包
@@ -60,7 +70,7 @@ configurator/gui.py         ← 界面层：Tkinter 标签页窗口
 ## 文件结构
 ```
 qrcode_landing/
-├── configurator/                    # 配置工具
+├── configurator/                    # 桌面配置工具
 │   ├── __main__.py                  # 入口（CLI + GUI 双模式）
 │   ├── core.py                      # 核心业务逻辑
 │   ├── gui.py                       # Tkinter GUI（标签页）
@@ -68,9 +78,30 @@ qrcode_landing/
 │   ├── QRCodeLanding.spec           # PyInstaller spec
 │   ├── build_onefile.bat            # 一键打包
 │   └── requirements.txt             # Python 依赖
-├── template/                        # 网站模板
-│   └── index.html                   # 单文件 H5 模板
+├── admin/                           # Web 管理后台
+│   ├── __init__.py
+│   ├── __main__.py                  # 入口（python -m admin）
+│   ├── app.py                       # Flask 应用（API + 模板渲染）
+│   ├── auth.py                      # 用户认证（SHA-256）
+│   ├── requirements.txt
+│   ├── _data/                       # 用户数据存储
+│   └── templates/                   # Jinja2 模板
+│       ├── base.html                # 布局基模板
+│       ├── login.html               # 登录页
+│       ├── dashboard.html           # 仪表盘
+│       ├── brand.html               # 品牌编辑
+│       ├── products.html            # 产品编辑
+│       ├── pages.html               # 页面内容编辑
+│       ├── contact.html             # 联系方式编辑
+│       ├── output.html              # 输出/部署设置
+│       └── users.html               # 用户管理
+├── template/                        # 前端模板
+│   ├── index.html                   # 主站首页（SPA，中/英文）
+│   └── admin/
+│       └── index.html               # 管理后台前端（纯静态 SPA）
 ├── output/                          # 默认输出目录（gitignore）
+├── push_all.bat                     # 一键推送源码+品牌站
+├── start_admin.bat                  # 启动管理后台
 ├── CLAUDE.md                        # 本文件：开发规则
 ├── SKILL.md                         # 技能描述
 ├── PLAN.md                          # 方案文档
