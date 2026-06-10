@@ -1,0 +1,115 @@
+{
+  "name": "qrcode-landing-skills",
+  "version": "1.0",
+  "description": "QRCode 营销网站标准化操作技能",
+  "skills": [
+    {
+      "id": "deploy-dev",
+      "name": "部署到 DEV 环境",
+      "description": "修改配置后部署到开发环境验证效果",
+      "permission": "editor",
+      "api_endpoint": "POST /api/deploy-dev",
+      "steps": [
+        "确认 DEV 环境",
+        "加载 current_config_dev.json",
+        "generate_site(site-dev/)",
+        "deploy_to_github(py-test, gh-pages, site-dev/)",
+        "返回 DEV URL"
+      ],
+      "output_url": "https://Test2025-start.github.io/py-test/site-dev/"
+    },
+    {
+      "id": "deploy-prod",
+      "name": "发布到生产环境",
+      "description": "验证通过后发布到正式站点",
+      "permission": "admin",
+      "api_endpoint": "POST /api/deploy-prod",
+      "steps": [
+        "确认 PROD 环境",
+        "加载 current_config.json",
+        "二次确认对话框",
+        "generate_site()",
+        "deploy_to_github(独立仓库, gh-pages, /)",
+        "记录审计日志"
+      ],
+      "requires_confirmation": true
+    },
+    {
+      "id": "switch-env",
+      "name": "切换环境",
+      "description": "DEV/PROD 环境切换",
+      "permission": "editor",
+      "api_endpoint": "POST /api/switch-env",
+      "steps": [
+        "选择目标环境",
+        "加载对应配置文件",
+        "切换部署目标"
+      ]
+    },
+    {
+      "id": "rollback-config",
+      "name": "配置回滚",
+      "description": "回滚到历史版本配置",
+      "permission": "admin",
+      "api_endpoint": "POST /api/config/rollback",
+      "steps": [
+        "查看版本历史",
+        "选择目标版本",
+        "预览确认",
+        "恢复配置",
+        "新版本号自增"
+      ]
+    },
+    {
+      "id": "add-product",
+      "name": "新增产品",
+      "description": "添加新产品到营销网站",
+      "permission": "editor",
+      "steps": [
+        "填写产品信息（中英文）",
+        "选择分类",
+        "上传图片",
+        "保存配置",
+        "部署 DEV 验证"
+      ]
+    },
+    {
+      "id": "verify-dev",
+      "name": "DEV 环境验证",
+      "description": "部署前/后检查清单",
+      "permission": "editor",
+      "checklist": [
+        "页面正常加载",
+        "Hero 图片显示",
+        "产品列表完整",
+        "分类过滤正常",
+        "中英文切换",
+        "微信二维码",
+        "WhatsApp 跳转",
+        "响应式布局",
+        "管理后台加载",
+        "无控制台报错"
+      ]
+    },
+    {
+      "id": "view-history",
+      "name": "查看版本历史",
+      "description": "浏览配置变更历史",
+      "permission": "editor",
+      "api_endpoint": "GET /api/config/history"
+    },
+    {
+      "id": "export-config",
+      "name": "导出配置",
+      "description": "导出当前配置为 JSON",
+      "permission": "editor",
+      "api_endpoint": "GET /api/config/export"
+    }
+  ],
+  "workflow_dependency": "add-product → deploy-dev → verify-dev → deploy-prod",
+  "reference_docs": [
+    "qrcode_landing/docs/plan.md",
+    "qrcode_landing/docs/rule.md",
+    "qrcode_landing/docs/skill.md"
+  ]
+}
