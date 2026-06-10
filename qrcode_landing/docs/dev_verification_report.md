@@ -39,7 +39,7 @@
 |------|:--:|
 | 获取配置 JSON API | ✅ |
 | 配置版本历史 | ✅ |
-| DEV 站点生成 → Desktop/my-website-dev/site-dev/ | ✅ |
+| DEV 站点生成 → output/site-dev/ (项目根目录) | ✅ |
 
 ### 安全生产
 | 测试 | 结果 |
@@ -52,14 +52,17 @@
 ## 三、生成站点结构验证
 
 ```
-~/Desktop/my-website-dev/site-dev/
+<project_root>/output/site-dev/
 ├── index.html          ✅ 5691 chars (从1038行精简到~150行)
+├── config.js           ✅ 站点配置
 ├── css/
 │   └── style.css       ✅ 376行 独立样式表
 ├── js/
 │   ├── i18n.js         ✅ 多语言翻译
 │   └── main.js         ✅ 主应用逻辑
-└── images/             ✅ 产品图片
+├── assets/images/      ✅ 产品图片
+├── assets/qrcodes/     ✅ 二维码图片
+└── admin/              ✅ SPA管理后台
 ```
 
 验证通过：
