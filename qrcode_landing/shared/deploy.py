@@ -101,9 +101,12 @@ def _get_github_pages_url(repo_url: str, subdir: str = "") -> str:
     return ""
 
 
+# 项目根目录 (py-test/)
+PROJECT_ROOT = Path(__file__).parent.parent.parent
+
+
 def get_output_dir(env: str = "dev") -> Path:
-    """获取分环境的输出目录"""
-    from pathlib import Path
+    """获取分环境的输出目录（统一在项目根目录下的 output/）"""
     if env == "dev":
-        return Path.home() / "Desktop" / "my-website-dev" / "site-dev"
-    return Path.home() / "Desktop" / "my-website-prod"
+        return PROJECT_ROOT / "output" / "site-dev"
+    return PROJECT_ROOT / "output" / "site-prod"

@@ -38,6 +38,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "qrcode-landing-admin-secret-2026")
 
 # ---- 目录与配置 ----
+# 项目根目录 (py-test/)
+PROJECT_ROOT = Path(__file__).parent.parent.parent
 DATA_DIR = Path(__file__).parent / "_data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -562,8 +564,8 @@ def config_output():
         flash("部署设置已保存", "success")
         return redirect(url_for("config_output"))
     dc = _load_deploy_config()
-    output_dir = str(Path.home() / "Desktop" / ("my-website-dev" if CURRENT_ENV["env"] == "dev" else "my-website-prod"))
-    return render_template("output.html", deploy=dc, output_dir=output_dir,
+    output_dir = get_output_dir(CURRENT_ENV["env"])
+    return render_template("output.html", deploy=dc, output_dir=str(output_dir),
                            user=session.get("user"), role=session.get("role"),
                            current_env=CURRENT_ENV["env"])
 
@@ -576,7 +578,7 @@ def api_generate():
     """生成网站 + 可选部署（根据当前环境选择目标）"""
     data = request.get_json() or {}
     deploy = data.get("deploy", False)
-    output_dir = data.get("output_dir", str(Path.home() / "Desktop" / "my-website"))
+    output_dir = data.get("output_dir", str(PROJECT_ROOT / "output"))
 
     config = _load_config()
     dc = _load_deploy_config()
@@ -639,7 +641,7 @@ def api_deploy_prod():
         dc = _load_deploy_config()
         subdir = dc.get("subdir", "")
 
-        output_path = Path.home() / "Desktop" / "my-website-prod"
+        output_path = PROJECT_ROOT / "output" / "site-prod"
         if subdir:
             output_path = output_path / subdir
 
