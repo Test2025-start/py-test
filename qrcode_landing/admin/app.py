@@ -9,6 +9,13 @@ from pathlib import Path
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, send_from_directory
 
+# Token 加密支持
+try:
+    from cryptography.fernet import Fernet
+    _CRYPTO_AVAILABLE = True
+except ImportError:
+    _CRYPTO_AVAILABLE = False
+
 # 添加父目录到 path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -17,6 +24,7 @@ from admin.auth import (
     init_default_admin, authenticate, login_required, admin_required,
     get_all_users, create_user, update_user, delete_user
 )
+from shared.deploy import deploy_to_github, get_output_dir
 
 # ---- 日志配置 ----
 logging.basicConfig(
@@ -82,6 +90,48 @@ def _audit_log(action: str, details: str = ""):
         logger.error("审计日志写入失败: %s", e)
 
 
+# ---- Token 加密 ---- 
+
+def _get_cipher() -> Fernet:
+    """获取加密器（自动生成/加载密钥）"""
+    if not _CRYPTO_AVAILABLE:
+        raise RuntimeError("请安装 cryptography 库: pip install cryptography")
+    key_file = DATA_DIR / ".encryption_key"
+    if not key_file.exists():
+        key = Fernet.generate_key()
+        key_file.write_bytes(key)
+    return Fernet(key_file.read_bytes())
+
+
+def _encrypt_token(token: str) -> str:
+    """加密 Token（如果 cryptography 不可用则明文存储并告警）"""
+    if not token:
+        return ""
+    if not _CRYPTO_AVAILABLE:
+        logger.warning("cryptography 未安装，Token 将以明文存储！")
+        return "PLAIN:" + token
+    try:
+        return _get_cipher().encrypt(token.encode()).decode()
+    except Exception as e:
+        logger.error("Token 加密失败: %s", e)
+        return "PLAIN:" + token
+
+
+def _decrypt_token(encrypted: str) -> str:
+    """解密 Token，兼容 PLAIN: 前缀的明文格式"""
+    if not encrypted:
+        return ""
+    if encrypted.startswith("PLAIN:"):
+        return encrypted[6:]
+    if not _CRYPTO_AVAILABLE:
+        return encrypted
+    try:
+        return _get_cipher().decrypt(encrypted.encode()).decode()
+    except Exception:
+        logger.warning("Token 解密失败，可能密钥已变更，请重新配置")
+        return ""
+
+
 # ============ 配置持久化（环境隔离） ============
 
 def _load_config() -> dict:
@@ -132,7 +182,11 @@ def _load_deploy_config() -> dict:
     dc_path = _get_deploy_config_path()
     if dc_path.exists():
         try:
-            return json.loads(dc_path.read_text(encoding="utf-8"))
+            raw = json.loads(dc_path.read_text(encoding="utf-8"))
+            # 解密 Token
+            if raw.get("token"):
+                raw["token"] = _decrypt_token(raw["token"])
+            return raw
         except json.JSONDecodeError:
             pass
     # DEV 默认配置
@@ -147,7 +201,11 @@ def _load_deploy_config() -> dict:
 def _save_deploy_config(cfg: dict):
     dc_path = _get_deploy_config_path()
     dc_path.parent.mkdir(parents=True, exist_ok=True)
-    dc_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 加密 Token 后存储
+    storage_cfg = dict(cfg)
+    if storage_cfg.get("token"):
+        storage_cfg["token"] = _encrypt_token(storage_cfg["token"])
+    dc_path.write_text(json.dumps(storage_cfg, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 # ============ 环境管理 API ============
@@ -202,6 +260,48 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for("login"))
+
+
+# ============ SPA 认证 API ============
+
+@app.route("/api/login", methods=["POST"])
+def api_login():
+    """SPA 登录接口，返回 JSON"""
+    data = request.get_json() or {}
+    username = data.get("username", "").strip()
+    password = data.get("password", "")
+    user = authenticate(username, password)
+    if user:
+        session["user"] = user["username"]
+        session["role"] = user["role"]
+        _audit_log("login", f"SPA 登录: {username}")
+        return jsonify({
+            "ok": True,
+            "user": {"username": user["username"], "role": user["role"]},
+            "env": CURRENT_ENV["env"]
+        })
+    return jsonify({"ok": False, "error": "用户名或密码错误"}), 401
+
+
+@app.route("/api/session")
+def api_session():
+    """获取当前会话状态（供 SPA 初始化时检查）"""
+    if "user" in session:
+        return jsonify({
+            "ok": True,
+            "authenticated": True,
+            "user": {"username": session["user"], "role": session.get("role")},
+            "env": CURRENT_ENV["env"]
+        })
+    return jsonify({"ok": True, "authenticated": False})
+
+
+@app.route("/api/logout", methods=["POST"])
+def api_logout():
+    """SPA 登出接口"""
+    _audit_log("logout", f"SPA 登出: {session.get('user', 'unknown')}")
+    session.clear()
+    return jsonify({"ok": True})
 
 
 # ============ 路由：仪表盘 ============
@@ -453,7 +553,11 @@ def api_generate():
     }
 
     if deploy:
-        deploy_ok, deploy_msg, deploy_url = _do_deploy(output_path, dc)
+        deploy_ok, deploy_msg, deploy_url = deploy_to_github(
+            output_path, dc.get("repo_url", ""), dc.get("token", ""),
+            dc.get("branch", "gh-pages"), subdir,
+            commit_message=f"Deploy: site update [{CURRENT_ENV['env']}]"
+        )
         if not deploy_ok:
             return jsonify({"ok": False, "errors": [f"部署失败: {deploy_msg}"]}), 500
 
@@ -497,7 +601,11 @@ def api_deploy_prod():
             CURRENT_ENV["env"] = old_env
             return jsonify({"ok": False, "errors": errors}), 400
 
-        deploy_ok, deploy_msg, deploy_url = _do_deploy(output_path, dc)
+        deploy_ok, deploy_msg, deploy_url = deploy_to_github(
+            output_path, dc.get("repo_url", ""), dc.get("token", ""),
+            dc.get("branch", "gh-pages"), subdir,
+            commit_message=f"Deploy: PROD release [{reason}]"
+        )
         if not deploy_ok:
             CURRENT_ENV["env"] = old_env
             return jsonify({"ok": False, "errors": [f"部署失败: {deploy_msg}"]}), 500
@@ -517,70 +625,6 @@ def api_deploy_prod():
         CURRENT_ENV["env"] = old_env
 
 
-def _do_deploy(output_path: Path, dc: dict) -> tuple[bool, str, str]:
-    """执行部署操作，返回 (成功, 消息, URL)"""
-    repo_url = dc.get("repo_url", "")
-    token = dc.get("token", "")
-    branch = dc.get("branch", "gh-pages")
-
-    if not repo_url or not token:
-        return False, "请先配置 GitHub 仓库 URL 和 Token", ""
-
-    # 拼接带 token 的 URL
-    if token and repo_url.startswith("https://"):
-        remote_url = repo_url.replace("https://", f"https://{token}@")
-    else:
-        remote_url = repo_url
-
-    cwd = str(output_path)
-
-    def _git(args):
-        r = subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True)
-        return r.returncode, r.stdout.strip(), r.stderr.strip()
-
-    # git init
-    git_dir = output_path / ".git"
-    if not git_dir.exists():
-        code, out, err = _git(["init"])
-        if code != 0:
-            logger.error("git init 失败: %s", err)
-            return False, f"git init 失败: {err}", ""
-
-    # remote
-    _git(["remote", "remove", "origin"])
-    code, out, err = _git(["remote", "add", "origin", remote_url])
-    if code != 0:
-        logger.error("添加远程仓库失败: %s", err)
-        return False, f"添加远程仓库失败: {err}", ""
-
-    # add + commit + push
-    _git(["add", "-A"])
-    _git(["commit", "-m", f"Deploy: site update [{CURRENT_ENV['env']}]", "--allow-empty"])
-    code, out, err = _git(["push", "-f", "origin", f"HEAD:{branch}"])
-
-    if code != 0:
-        logger.error("推送失败: %s", err)
-        if "Authentication" in err or "403" in err:
-            return False, "认证失败，请检查 GitHub Token", ""
-        return False, f"推送失败: {err}", ""
-
-    # 生成访问 URL
-    deploy_url = _get_deploy_url(repo_url, dc.get("subdir", ""))
-    return True, "部署成功", deploy_url
-
-
-def _get_deploy_url(repo_url: str, subdir: str = "") -> str:
-    """根据仓库 URL 和子目录推导访问 URL"""
-    import re
-    m = re.match(r'https?://github\.com/([^/]+)/([^/]+?)(?:\.git)?$', repo_url)
-    if m:
-        user = m.group(1)
-        repo = m.group(2)
-        url = f"https://{user}.github.io/{repo}/"
-        if subdir:
-            url += f"{subdir}/"
-        return url
-    return ""
 
 
 # ============ 路由：配置版本历史 ============

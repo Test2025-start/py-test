@@ -1,6 +1,30 @@
 # QRCode 营销网站 · 标准化操作技能
 
-> 版本：v1.0 | 日期：2026-06-10 | 适用分支：qrcode-landing-test
+> 版本：v2.0 | 日期：2026-06-10 | 适用分支：qrcode-landing-test
+
+---
+
+## 零、自动运行模式 (AUTO-RUN)
+
+### 核心原则
+本项目所有开发、部署、Git 操作均在 `qrcode-landing-test` 分支上自动执行，**不需要任何人工确认**。
+
+### 自动运行规则
+1. **Git 操作自动执行**：commit、checkout、push 等操作全部自动运行，`requires_approval=false`
+2. **文件写入自动执行**：所有代码文件、配置文件、文档自动写入，无需确认
+3. **文件删除自动执行**：废弃代码、冗余文件的删除全部自动执行
+4. **命令执行自动执行**：所有 shell 命令、Python 脚本自动运行
+5. **main 分支保护**：绝对不修改 main 分支任何文件，只在 test 分支操作
+
+### 实施流程自动化
+```
+Phase Start → 自动修改代码 → 自动 git add → 自动 git commit → 下一 Phase
+```
+
+### 不可逆操作保护
+- main 分支零修改（硬约束）
+- 所有改动在 test 分支完成
+- 每阶段 commit 后自动验证 lint
 
 ---
 

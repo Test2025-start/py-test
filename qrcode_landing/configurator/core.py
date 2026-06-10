@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import logging
 import os
 import re
 import shutil
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger("configurator")
 
 try:
     from PIL import Image
@@ -102,15 +106,19 @@ def process_assets(config: dict, output_dir: Path) -> list[str]:
         src_path = Path(src)
         if not src_path.exists():
             warnings.append(f"{label}: 文件不存在 - {src}")
+            logger.warning("%s: 文件不存在 - %s", label, src)
             return False
         if not validate_image(src_path):
             warnings.append(f"{label}: 不是有效的图片文件 - {src}")
+            logger.warning("%s: 不是有效的图片 - %s", label, src)
             return False
         try:
             shutil.copy2(src_path, dest)
+            logger.info("%s: 复制成功 → %s", label, dest)
             return True
         except Exception as e:
             warnings.append(f"{label}: 复制失败 - {e}")
+            logger.error("%s: 复制失败 - %s", label, e)
             return False
 
     # Logo
@@ -125,12 +133,14 @@ def process_assets(config: dict, output_dir: Path) -> list[str]:
         ext = Path(hero["image"]).suffix or ".jpg"
         safe_copy(hero["image"], images_dir / ("hero" + ext), "Hero 图片")
 
-    # 产品图片
+    # 产品图片（使用 MD5 前8位命名，避免序号硬编码导致图片断裂）
     products = config.get("products", [])
     for i, p in enumerate(products):
         if p.get("image"):
             ext = Path(p["image"]).suffix or ".jpg"
-            safe_copy(p["image"], images_dir / f"product_{i+1}{ext}", f"产品图 #{i+1}")
+            # 用图片路径的 MD5 前8位生成稳定文件名
+            img_hash = hashlib.md5(p["image"].encode()).hexdigest()[:8]
+            safe_copy(p["image"], images_dir / f"product_{img_hash}{ext}", f"产品图 #{i+1}")
 
     # 关于图片
     about = config.get("about", {})
@@ -238,7 +248,9 @@ def _adjust_config_paths(config: dict) -> dict:
     for i, p in enumerate(products):
         if p.get("image"):
             orig = Path(p["image"])
-            p["image"] = f"assets/images/product_{i+1}{orig.suffix}"
+            # 使用 MD5 前8位（与 process_assets 保持一致）
+            img_hash = hashlib.md5(p["image"].encode()).hexdigest()[:8]
+            p["image"] = f"assets/images/product_{img_hash}{orig.suffix}"
 
     about = c.get("about", {})
     if about.get("image"):
@@ -274,6 +286,7 @@ def generate_site(config: dict, output_dir: str | Path) -> tuple[bool, list[str]
     # 1. 校验配置
     errors = validate_config(config)
     if errors:
+        logger.error("配置校验失败: %d 个错误", len(errors))
         return False, errors, warnings
 
     # 2. 创建输出目录
@@ -286,6 +299,7 @@ def generate_site(config: dict, output_dir: str | Path) -> tuple[bool, list[str]
                 elif item.is_dir() and item.name != ".git":
                     shutil.rmtree(item)
         output_dir.mkdir(parents=True, exist_ok=True)
+        logger.info("输出目录就绪: %s", output_dir)
     except Exception as e:
         return False, [f"无法创建输出目录: {e}"], warnings
 
@@ -293,13 +307,17 @@ def generate_site(config: dict, output_dir: str | Path) -> tuple[bool, list[str]
     try:
         asset_warnings = process_assets(config, output_dir)
         warnings.extend(asset_warnings)
+        logger.info("资源处理完成, %d 个警告", len(asset_warnings))
     except Exception as e:
+        logger.exception("资源处理失败")
         return False, [f"资源处理失败: {e}"], warnings
 
     # 4. 生成 config.js
     try:
         generate_config_js(config, output_dir)
+        logger.info("config.js 生成成功")
     except Exception as e:
+        logger.exception("config.js 生成失败")
         return False, [f"config.js 生成失败: {e}"], warnings
 
     # 5. 复制模板
@@ -316,7 +334,9 @@ def generate_site(config: dict, output_dir: str | Path) -> tuple[bool, list[str]
             admin_dst = output_dir / "admin"
             admin_dst.mkdir(parents=True, exist_ok=True)
             shutil.copy2(admin_src, admin_dst / "index.html")
+        logger.info("模板复制完成")
     except Exception as e:
+        logger.exception("模板复制失败")
         return False, [f"模板复制失败: {e}"], warnings
 
     # 6. 可选：CNAME
