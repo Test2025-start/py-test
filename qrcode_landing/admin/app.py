@@ -808,7 +808,8 @@ def main():
     print("  QRCode 营销网站 — Web 管理后台 (环境隔离版)")
     print("  http://localhost:5000")
     print("  默认账号: admin / admin123")
-    print(f"  当前环境: {'🔧 DEV (开发)' if CURRENT_ENV['env'] == 'dev' else '🔴 PROD (生产)'}")
+    env_label = "[DEV]" if CURRENT_ENV["env"] == "dev" else "[PROD]"
+    print(f"  当前环境: {env_label}")
     print("=" * 55 + "\n")
     app.run(host="0.0.0.0", port=5000, debug=False)
 
