@@ -1,8 +1,10 @@
-"""Web 管理后台 — Flask 应用"""
+"""Web 管理后台 — Flask 应用 (环境隔离版)"""
 import json
+import logging
 import os
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, send_from_directory
@@ -16,41 +18,168 @@ from admin.auth import (
     get_all_users, create_user, update_user, delete_user
 )
 
+# ---- 日志配置 ----
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s [%(levelname)s] %(name)s: %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S'
+)
+logger = logging.getLogger("admin")
+
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "qrcode-landing-admin-secret-2026")
 
-# 配置文件存储目录
+# ---- 目录与配置 ----
 DATA_DIR = Path(__file__).parent / "_data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
-CONFIG_FILE = DATA_DIR / "current_config.json"
 
-# 部署配置
-DEPLOY_CONFIG_FILE = Path(__file__).parent / ".deploy_config.json"
+# 分环境配置文件
+CONFIG_FILE_DEV = DATA_DIR / "current_config_dev.json"
+CONFIG_FILE_PROD = DATA_DIR / "current_config.json"
+
+# 部署配置（分环境）
+DEPLOY_CONFIG_DIR = DATA_DIR / "deploy"
+DEPLOY_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+DEPLOY_CONFIG_DEV = DEPLOY_CONFIG_DIR / ".deploy_config_dev.json"
+DEPLOY_CONFIG_PROD = DEPLOY_CONFIG_DIR / ".deploy_config_prod.json"
+
+# 审计日志
+AUDIT_LOG_FILE = DATA_DIR / "audit.log"
+
+# 当前活跃环境（默认 DEV，安全优先）
+CURRENT_ENV = {"env": "dev"}
 
 # 初始化默认管理员
 init_default_admin()
 
 
-# ============ 配置持久化 ============
+# ---- 工具函数 ----
+
+def _get_config_path() -> Path:
+    """根据当前环境返回配置文件路径"""
+    return CONFIG_FILE_DEV if CURRENT_ENV["env"] == "dev" else CONFIG_FILE_PROD
+
+
+def _get_deploy_config_path() -> Path:
+    """根据当前环境返回部署配置文件路径"""
+    return DEPLOY_CONFIG_DEV if CURRENT_ENV["env"] == "dev" else DEPLOY_CONFIG_PROD
+
+
+def _audit_log(action: str, details: str = ""):
+    """记录审计日志"""
+    entry = {
+        "timestamp": datetime.now().isoformat(),
+        "user": session.get("user", "unknown"),
+        "env": CURRENT_ENV["env"],
+        "action": action,
+        "details": details
+    }
+    try:
+        with open(AUDIT_LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        logger.info("AUDIT: [%s] %s %s", CURRENT_ENV["env"], action, details)
+    except Exception as e:
+        logger.error("审计日志写入失败: %s", e)
+
+
+# ============ 配置持久化（环境隔离） ============
 
 def _load_config() -> dict:
-    if CONFIG_FILE.exists():
-        return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+    config_path = _get_config_path()
+    if config_path.exists():
+        try:
+            return json.loads(config_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            logger.error("配置文件解析失败: %s", e)
     return core.get_default_config()
 
 
 def _save_config(cfg: dict):
-    CONFIG_FILE.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    config_path = _get_config_path()
+    # 添加版本号和时间戳
+    cfg["_meta"] = {
+        "version": cfg.get("_meta", {}).get("version", 0) + 1,
+        "updated_at": datetime.now().isoformat(),
+        "updated_by": session.get("user", "unknown"),
+        "env": CURRENT_ENV["env"]
+    }
+    # 保存当前配置
+    config_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 保存版本历史
+    _save_config_history(cfg)
+    logger.info("配置已保存: %s (版本 %s)", config_path.name, cfg["_meta"]["version"])
+
+
+def _save_config_history(cfg: dict):
+    """保存配置版本历史（保留最近10个）"""
+    try:
+        history_dir = DATA_DIR / "config_history"
+        history_dir.mkdir(parents=True, exist_ok=True)
+        version = cfg["_meta"]["version"]
+        env = CURRENT_ENV["env"]
+        history_file = history_dir / f"v{version:04d}_{env}.json"
+        # 保存时不包含 _meta 的循环引用
+        history_file.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+        # 清理旧版本（保留最近10个）
+        env_files = sorted(history_dir.glob(f"*_{env}.json"))
+        for old_file in env_files[:-10]:
+            old_file.unlink()
+    except Exception as e:
+        logger.error("版本历史保存失败: %s", e)
 
 
 def _load_deploy_config() -> dict:
-    if DEPLOY_CONFIG_FILE.exists():
-        return json.loads(DEPLOY_CONFIG_FILE.read_text(encoding="utf-8"))
-    return {"repo_url": "", "branch": "gh-pages", "token": ""}
+    dc_path = _get_deploy_config_path()
+    if dc_path.exists():
+        try:
+            return json.loads(dc_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            pass
+    # DEV 默认配置
+    if CURRENT_ENV["env"] == "dev":
+        return {"repo_url": "https://github.com/Test2025-start/py-test.git",
+                "branch": "gh-pages", "token": "", "subdir": "site-dev"}
+    # PROD 默认配置
+    return {"repo_url": "https://github.com/Test2025-start/tyla-rita-brand-site.git",
+            "branch": "gh-pages", "token": "", "subdir": ""}
 
 
 def _save_deploy_config(cfg: dict):
-    DEPLOY_CONFIG_FILE.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    dc_path = _get_deploy_config_path()
+    dc_path.parent.mkdir(parents=True, exist_ok=True)
+    dc_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+# ============ 环境管理 API ============
+
+@app.route("/api/env/status")
+@login_required
+def api_env_status():
+    """获取当前环境状态"""
+    return jsonify({
+        "env": CURRENT_ENV["env"],
+        "config_file": str(_get_config_path().name),
+    })
+
+
+@app.route("/api/env/switch", methods=["POST"])
+@login_required
+def api_env_switch():
+    """切换 DEV/PROD 环境"""
+    data = request.get_json() or {}
+    new_env = data.get("env", "")
+    if new_env not in ("dev", "prod"):
+        return jsonify({"ok": False, "error": "无效环境，请选择 dev 或 prod"}), 400
+    old_env = CURRENT_ENV["env"]
+    CURRENT_ENV["env"] = new_env
+    _audit_log("env_switch", f"{old_env} → {new_env}")
+    logger.info("环境切换: %s → %s", old_env, new_env)
+    return jsonify({
+        "ok": True,
+        "env": new_env,
+        "config_file": str(_get_config_path().name),
+        "message": f"已切换到 {'DEV(开发)' if new_env == 'dev' else 'PROD(生产)'} 环境"
+    })
 
 
 # ============ 路由：认证 ============
@@ -86,7 +215,8 @@ def dashboard():
     contact = config.get("contact", {})
     return render_template("dashboard.html",
                            brand=brand, products=products, contact=contact,
-                           user=session.get("user"), role=session.get("role"))
+                           user=session.get("user"), role=session.get("role"),
+                           current_env=CURRENT_ENV["env"])
 
 
 # ============ 路由：配置页面 ============
@@ -107,7 +237,8 @@ def config_brand():
         flash("品牌设置已保存", "success")
         return redirect(url_for("config_brand"))
     return render_template("brand.html", brand=config.get("brand", {}),
-                           user=session.get("user"), role=session.get("role"))
+                           user=session.get("user"), role=session.get("role"),
+                           current_env=CURRENT_ENV["env"])
 
 
 @app.route("/config/products", methods=["GET", "POST"])
@@ -150,7 +281,8 @@ def config_products():
     return render_template("products.html",
                            products=products, categories=categories,
                            products_meta=products_meta,
-                           user=session.get("user"), role=session.get("role"))
+                           user=session.get("user"), role=session.get("role"),
+                           current_env=CURRENT_ENV["env"])
 
 
 @app.route("/config/pages", methods=["GET", "POST"])
@@ -206,7 +338,8 @@ def config_pages():
                            seo=config.get("seo", {}),
                            nav=config.get("navigation", []),
                            i18n=config.get("i18n", {}),
-                           user=session.get("user"), role=session.get("role"))
+                           user=session.get("user"), role=session.get("role"),
+                           current_env=CURRENT_ENV["env"])
 
 
 @app.route("/config/contact", methods=["GET", "POST"])
@@ -264,7 +397,8 @@ def config_contact():
 
     return render_template("contact.html",
                            contact=config.get("contact", {}),
-                           user=session.get("user"), role=session.get("role"))
+                           user=session.get("user"), role=session.get("role"),
+                           current_env=CURRENT_ENV["env"])
 
 
 @app.route("/config/output", methods=["GET", "POST"])
@@ -274,88 +408,249 @@ def config_output():
         dc = {
             "repo_url": request.form.get("repo_url", "").strip(),
             "branch": request.form.get("branch", "gh-pages").strip(),
-            "token": request.form.get("token", "").strip()
+            "token": request.form.get("token", "").strip(),
+            "subdir": request.form.get("subdir", "site-dev" if CURRENT_ENV["env"] == "dev" else "").strip()
         }
         _save_deploy_config(dc)
         flash("部署设置已保存", "success")
         return redirect(url_for("config_output"))
     dc = _load_deploy_config()
-    output_dir = str(Path.home() / "Desktop" / "my-website")
+    output_dir = str(Path.home() / "Desktop" / ("my-website-dev" if CURRENT_ENV["env"] == "dev" else "my-website-prod"))
     return render_template("output.html", deploy=dc, output_dir=output_dir,
-                           user=session.get("user"), role=session.get("role"))
+                           user=session.get("user"), role=session.get("role"),
+                           current_env=CURRENT_ENV["env"])
 
 
-# ============ 路由：生成 & 部署 ============
+# ============ 路由：生成 & 部署（环境隔离） ============
 
 @app.route("/api/generate", methods=["POST"])
 @login_required
 def api_generate():
+    """生成网站 + 可选部署（根据当前环境选择目标）"""
     data = request.get_json() or {}
     deploy = data.get("deploy", False)
     output_dir = data.get("output_dir", str(Path.home() / "Desktop" / "my-website"))
 
     config = _load_config()
+    dc = _load_deploy_config()
+    subdir = dc.get("subdir", "")
+
+    # 构建输出路径（DEV 时放入子目录）
     output_path = Path(output_dir)
+    if subdir:
+        output_path = output_path / subdir
 
     success, errors, warnings = core.generate_site(config, output_path)
 
     if not success:
         return jsonify({"ok": False, "errors": errors}), 400
 
-    result = {"ok": True, "warnings": warnings, "output_dir": str(output_path)}
+    result = {
+        "ok": True,
+        "warnings": warnings,
+        "output_dir": str(output_path),
+        "env": CURRENT_ENV["env"]
+    }
 
     if deploy:
-        dc = _load_deploy_config()
-        repo_url = dc.get("repo_url", "")
-        token = dc.get("token", "")
-        branch = dc.get("branch", "gh-pages")
-
-        if not repo_url or not token:
-            return jsonify({"ok": False, "errors": ["请先配置 GitHub 仓库 URL 和 Token"]}), 400
-
-        # 拼接带 token 的 URL
-        if token and repo_url.startswith("https://"):
-            remote_url = repo_url.replace("https://", f"https://{token}@")
-        else:
-            remote_url = repo_url
-
-        cwd = str(output_path)
-        import re
-
-        def _git(args):
-            r = subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True)
-            return r.returncode, r.stdout.strip(), r.stderr.strip()
-
-        # git init
-        git_dir = output_path / ".git"
-        if not git_dir.exists():
-            code, out, err = _git(["init"])
-            if code != 0:
-                return jsonify({"ok": False, "errors": [f"git init 失败: {err}"]}), 500
-
-        # remote
-        _git(["remote", "remove", "origin"])
-        code, out, err = _git(["remote", "add", "origin", remote_url])
-        if code != 0:
-            return jsonify({"ok": False, "errors": [f"添加远程仓库失败: {err}"]}), 500
-
-        # add + commit + push
-        _git(["add", "-A"])
-        _git(["commit", "-m", "Deploy: site update", "--allow-empty"])
-        code, out, err = _git(["push", "-f", "origin", f"HEAD:{branch}"])
-
-        if code != 0:
-            if "Authentication" in err or "403" in err:
-                err = "认证失败，请检查 GitHub Token"
-            return jsonify({"ok": False, "errors": [f"推送失败: {err}"]}), 500
+        deploy_ok, deploy_msg, deploy_url = _do_deploy(output_path, dc)
+        if not deploy_ok:
+            return jsonify({"ok": False, "errors": [f"部署失败: {deploy_msg}"]}), 500
 
         result["deployed"] = True
-        result["branch"] = branch
+        result["branch"] = dc.get("branch", "gh-pages")
+        result["deploy_url"] = deploy_url
+        _audit_log("deploy", f"部署到 {CURRENT_ENV['env']}: {deploy_url}")
 
     return jsonify(result)
 
 
-# ============ 路由：用户管理 ============
+@app.route("/api/deploy-prod", methods=["POST"])
+@admin_required
+def api_deploy_prod():
+    """PROD 环境部署（需要二次确认）"""
+    data = request.get_json() or {}
+    confirm = data.get("confirm", False)
+    reason = data.get("reason", "").strip()
+
+    # PROD 二次确认
+    if not confirm:
+        return jsonify({"ok": False, "error": "PROD 部署需要二次确认"}), 400
+    if not reason:
+        return jsonify({"ok": False, "error": "请填写发布理由"}), 400
+
+    # 切换到 PROD 环境
+    old_env = CURRENT_ENV["env"]
+    CURRENT_ENV["env"] = "prod"
+
+    try:
+        config = _load_config()
+        dc = _load_deploy_config()
+        subdir = dc.get("subdir", "")
+
+        output_path = Path.home() / "Desktop" / "my-website-prod"
+        if subdir:
+            output_path = output_path / subdir
+
+        success, errors, warnings = core.generate_site(config, output_path)
+        if not success:
+            CURRENT_ENV["env"] = old_env
+            return jsonify({"ok": False, "errors": errors}), 400
+
+        deploy_ok, deploy_msg, deploy_url = _do_deploy(output_path, dc)
+        if not deploy_ok:
+            CURRENT_ENV["env"] = old_env
+            return jsonify({"ok": False, "errors": [f"部署失败: {deploy_msg}"]}), 500
+
+        _audit_log("deploy_prod", f"原因: {reason} | URL: {deploy_url}")
+
+        return jsonify({
+            "ok": True,
+            "warnings": warnings,
+            "deployed": True,
+            "deploy_url": deploy_url,
+            "message": f"✅ PROD 发布成功！访问: {deploy_url}"
+        })
+
+    finally:
+        # 恢复原环境（如果原来是 dev）
+        CURRENT_ENV["env"] = old_env
+
+
+def _do_deploy(output_path: Path, dc: dict) -> tuple[bool, str, str]:
+    """执行部署操作，返回 (成功, 消息, URL)"""
+    repo_url = dc.get("repo_url", "")
+    token = dc.get("token", "")
+    branch = dc.get("branch", "gh-pages")
+
+    if not repo_url or not token:
+        return False, "请先配置 GitHub 仓库 URL 和 Token", ""
+
+    # 拼接带 token 的 URL
+    if token and repo_url.startswith("https://"):
+        remote_url = repo_url.replace("https://", f"https://{token}@")
+    else:
+        remote_url = repo_url
+
+    cwd = str(output_path)
+
+    def _git(args):
+        r = subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True)
+        return r.returncode, r.stdout.strip(), r.stderr.strip()
+
+    # git init
+    git_dir = output_path / ".git"
+    if not git_dir.exists():
+        code, out, err = _git(["init"])
+        if code != 0:
+            logger.error("git init 失败: %s", err)
+            return False, f"git init 失败: {err}", ""
+
+    # remote
+    _git(["remote", "remove", "origin"])
+    code, out, err = _git(["remote", "add", "origin", remote_url])
+    if code != 0:
+        logger.error("添加远程仓库失败: %s", err)
+        return False, f"添加远程仓库失败: {err}", ""
+
+    # add + commit + push
+    _git(["add", "-A"])
+    _git(["commit", "-m", f"Deploy: site update [{CURRENT_ENV['env']}]", "--allow-empty"])
+    code, out, err = _git(["push", "-f", "origin", f"HEAD:{branch}"])
+
+    if code != 0:
+        logger.error("推送失败: %s", err)
+        if "Authentication" in err or "403" in err:
+            return False, "认证失败，请检查 GitHub Token", ""
+        return False, f"推送失败: {err}", ""
+
+    # 生成访问 URL
+    deploy_url = _get_deploy_url(repo_url, dc.get("subdir", ""))
+    return True, "部署成功", deploy_url
+
+
+def _get_deploy_url(repo_url: str, subdir: str = "") -> str:
+    """根据仓库 URL 和子目录推导访问 URL"""
+    import re
+    m = re.match(r'https?://github\.com/([^/]+)/([^/]+?)(?:\.git)?$', repo_url)
+    if m:
+        user = m.group(1)
+        repo = m.group(2)
+        url = f"https://{user}.github.io/{repo}/"
+        if subdir:
+            url += f"{subdir}/"
+        return url
+    return ""
+
+
+# ============ 路由：配置版本历史 ============
+
+@app.route("/api/config/history")
+@login_required
+def api_config_history():
+    """获取配置版本历史"""
+    history_dir = DATA_DIR / "config_history"
+    if not history_dir.exists():
+        return jsonify({"versions": []})
+
+    env = CURRENT_ENV["env"]
+    env_files = sorted(history_dir.glob(f"*_{env}.json"), reverse=True)
+
+    versions = []
+    for f in env_files[:20]:  # 最多返回20个
+        try:
+            cfg = json.loads(f.read_text(encoding="utf-8"))
+            meta = cfg.get("_meta", {})
+            versions.append({
+                "version": meta.get("version", 0),
+                "filename": f.name,
+                "updated_at": meta.get("updated_at", ""),
+                "updated_by": meta.get("updated_by", ""),
+                "env": env
+            })
+        except Exception:
+            pass
+
+    return jsonify({"versions": versions, "env": env})
+
+
+@app.route("/api/config/rollback", methods=["POST"])
+@admin_required
+def api_config_rollback():
+    """回滚到指定版本"""
+    data = request.get_json() or {}
+    target_version = data.get("version")
+    if target_version is None:
+        return jsonify({"ok": False, "error": "请指定目标版本号"}), 400
+
+    env = CURRENT_ENV["env"]
+    history_dir = DATA_DIR / "config_history"
+    target_file = history_dir / f"v{int(target_version):04d}_{env}.json"
+
+    if not target_file.exists():
+        return jsonify({"ok": False, "error": f"版本 v{target_version} 不存在"}), 404
+
+    try:
+        cfg = json.loads(target_file.read_text(encoding="utf-8"))
+        # 更新元信息
+        old_version = cfg.get("_meta", {}).get("version", 0)
+        cfg["_meta"] = {
+            "version": (cfg.get("_meta", {}).get("version", 0) or 0),
+            "updated_at": datetime.now().isoformat(),
+            "updated_by": session.get("user", "unknown"),
+            "env": env,
+            "rolled_back_from": old_version
+        }
+        _save_config(cfg)
+        _audit_log("rollback", f"回滚到 v{target_version} (env: {env})")
+        return jsonify({
+            "ok": True,
+            "message": f"已回滚到版本 v{target_version}",
+            "new_version": cfg["_meta"]["version"]
+        })
+    except Exception as e:
+        logger.exception("回滚失败")
+        return jsonify({"ok": False, "error": f"回滚失败: {e}"}), 500
 
 @app.route("/admin/users", methods=["GET", "POST"])
 @admin_required
@@ -382,7 +677,8 @@ def admin_users():
 
     users = get_all_users()
     return render_template("users.html", users=users,
-                           user=session.get("user"), role=session.get("role"))
+                           user=session.get("user"), role=session.get("role"),
+                           current_env=CURRENT_ENV["env"])
 
 
 # ============ 辅助 ============
@@ -417,11 +713,12 @@ def i18n_input(val, lang="zh"):
 # ============ 启动 ============
 
 def main():
-    print("\n" + "=" * 50)
-    print("  QRCode 营销网站 — Web 管理后台")
+    print("\n" + "=" * 55)
+    print("  QRCode 营销网站 — Web 管理后台 (环境隔离版)")
     print("  http://localhost:5000")
     print("  默认账号: admin / admin123")
-    print("=" * 50 + "\n")
+    print(f"  当前环境: {'🔧 DEV (开发)' if CURRENT_ENV['env'] == 'dev' else '🔴 PROD (生产)'}")
+    print("=" * 55 + "\n")
     app.run(host="0.0.0.0", port=5000, debug=False)
 
 

@@ -1,4 +1,4 @@
-"""用户认证与权限管理"""
+"""用户认证与权限管理（pbkdf2_hmac 安全升级版）"""
 import hashlib
 import json
 import os
@@ -20,7 +20,15 @@ def _ensure_data_dir():
 
 
 def _hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode()).hexdigest()
+    """使用 pbkdf2_hmac 加盐哈希密码"""
+    salt = os.urandom(32)
+    key = hashlib.pbkdf2_hmac(
+        'sha256',
+        password.encode('utf-8'),
+        salt,
+        100000  # 迭代次数
+    )
+    return salt.hex() + ':' + key.hex()
 
 
 def _load_users() -> dict:
@@ -49,11 +57,32 @@ def init_default_admin():
         _save_users(users)
 
 
+def _verify_password(stored_password: str, provided_password: str) -> bool:
+    """验证密码，兼容旧版 SHA-256 和新版 pbkdf2_hmac"""
+    # 新版格式：salt_hex:key_hex
+    if ':' in stored_password and len(stored_password.split(':')) == 2:
+        try:
+            salt_hex, key_hex = stored_password.split(':')
+            salt = bytes.fromhex(salt_hex)
+            key = bytes.fromhex(key_hex)
+            new_key = hashlib.pbkdf2_hmac(
+                'sha256',
+                provided_password.encode('utf-8'),
+                salt,
+                100000
+            )
+            return new_key == key
+        except (ValueError, TypeError):
+            return False
+    # 旧版兼容：纯 SHA-256
+    return stored_password == hashlib.sha256(provided_password.encode()).hexdigest()
+
+
 def authenticate(username: str, password: str) -> Optional[dict]:
     """验证用户，返回用户信息或 None"""
     users = _load_users()
     user = users.get(username)
-    if user and user["password"] == _hash_password(password):
+    if user and _verify_password(user["password"], password):
         return {"username": username, "role": user["role"]}
     return None
 
@@ -93,6 +122,8 @@ def update_user(username: str, password: Optional[str], role: Optional[str]) -> 
     if username not in users:
         return False, f"用户 {username} 不存在"
     if password:
+        if len(password) < 6:
+            return False, "密码长度不能少于6位"
         users[username]["password"] = _hash_password(password)
     if role:
         if role not in ("admin", "editor"):

@@ -324,9 +324,20 @@ def main():
         run_interactive(core, args.output)
         return
 
-    # 默认：GUI 模式
-    from . import gui
-    gui.main()
+    # 默认：显示帮助（GUI 已废弃，请使用 Web 管理后台）
+    print("=" * 56)
+    print("  QRCode 营销网站配置工具")
+    print("=" * 56)
+    print()
+    print("  GUI 桌面工具已废弃，推荐使用 Web 管理后台：")
+    print("    cd qrcode_landing/admin")
+    print("    python app.py")
+    print()
+    print("  CLI 模式可用：")
+    print("    python -m configurator --config config.json --output ./output")
+    print("    python -m configurator --interactive")
+    print()
+    parser.print_help()
 
 
 if __name__ == "__main__":
