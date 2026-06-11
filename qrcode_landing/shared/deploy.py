@@ -1,10 +1,15 @@
 """共享部署模块 — Git 推送到 GitHub Pages
 
 提供可复用的部署逻辑，供 admin/app.py 和 CLI 工具调用。
+
+支持子目录隔离部署：当指定 subdir 时，只更新 gh-pages 上的对应子目录，
+不会影响分支上的其他文件和目录。
 """
 import logging
 import re
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 logger = logging.getLogger("deploy")
@@ -20,6 +25,9 @@ def deploy_to_github(
 ) -> tuple[bool, str, str]:
     """
     将输出目录推送到 GitHub Pages。
+
+    当指定 subdir 时，克隆现有 gh-pages 分支，只替换子目录内容，
+    其他文件和目录完全不受影响。（增量更新模式）
     
     Args:
         output_dir: 生成站点的本地目录
@@ -45,47 +53,105 @@ def deploy_to_github(
         remote_url = repo_url.replace("https://", f"https://{token}@")
     else:
         remote_url = repo_url
-    
-    cwd = str(output_path)
-    
-    def _git(args: list[str]) -> tuple[int, str, str]:
-        """执行 git 命令"""
-        r = subprocess.run(
-            ["git"] + args, cwd=cwd,
-            capture_output=True, text=True
-        )
+
+    def _run(args: list[str], cwd: str) -> tuple[int, str, str]:
+        r = subprocess.run(["git"] + args, cwd=cwd,
+                           capture_output=True, text=True)
         return r.returncode, r.stdout.strip(), r.stderr.strip()
-    
-    # git init
-    git_dir = output_path / ".git"
-    if not git_dir.exists():
-        code, _, err = _git(["init"])
+
+    if not subdir:
+        # 无子目录模式（生产环境）：传统 git init + force push
+        cwd = str(output_path)
+        git_dir = output_path / ".git"
+        if not git_dir.exists():
+            code, _, err = _run(["init"], cwd)
+            if code != 0:
+                return False, f"git init 失败: {err}", ""
+        _run(["remote", "remove", "origin"], cwd)
+        code, _, err = _run(["remote", "add", "origin", remote_url], cwd)
         if code != 0:
-            logger.error("git init 失败: %s", err)
-            return False, f"git init 失败: {err}", ""
-    
-    # 配置远程仓库
-    _git(["remote", "remove", "origin"])
-    code, _, err = _git(["remote", "add", "origin", remote_url])
-    if code != 0:
-        logger.error("添加远程仓库失败: %s", err)
-        return False, f"添加远程仓库失败: {err}", ""
-    
-    # add + commit + force push
-    _git(["add", "-A"])
-    _git(["commit", "-m", commit_message, "--allow-empty"])
-    code, _, err = _git(["push", "-f", "origin", f"HEAD:{branch}"])
-    
-    if code != 0:
-        logger.error("推送失败: %s", err)
-        if "Authentication" in err or "403" in err:
-            return False, "认证失败，请检查 GitHub Token", ""
-        return False, f"推送失败: {err}", ""
-    
-    # 生成访问 URL
-    deploy_url = _get_github_pages_url(repo_url, subdir)
-    logger.info("部署成功: %s", deploy_url)
-    return True, "部署成功", deploy_url
+            return False, f"添加远程仓库失败: {err}", ""
+        _run(["add", "-A"], cwd)
+        _run(["commit", "-m", commit_message, "--allow-empty"], cwd)
+        code, _, err = _run(["push", "-f", "origin", f"HEAD:{branch}"], cwd)
+        if code != 0:
+            if "Authentication" in err or "403" in err:
+                return False, "认证失败，请检查 GitHub Token", ""
+            return False, f"推送失败: {err}", ""
+        deploy_url = _get_github_pages_url(repo_url, subdir)
+        return True, "部署成功", deploy_url
+
+    # === 子目录模式（DEV 环境）：增量更新，保护其他内容 ===
+    tmpdir = tempfile.mkdtemp(prefix="ghpages_deploy_")
+    try:
+        # 1. 克隆现有 gh-pages 分支
+        logger.info("克隆现有 gh-pages 分支...")
+        code, _, err = _run(
+            ["clone", "--depth", "1", "--branch", branch,
+             remote_url, tmpdir], cwd=str(Path(tmpdir).parent))
+        if code != 0:
+            # 分支不存在，用 git init 新建
+            logger.info("gh-pages 分支不存在，创建新分支")
+            code, _, err = _run(["init"], tmpdir)
+            if code != 0:
+                return False, f"git init 失败: {err}", ""
+            _run(["remote", "add", "origin", remote_url], tmpdir)
+            _run(["checkout", "-b", branch], tmpdir)
+        else:
+            # 克隆成功，设置 remote
+            _run(["remote", "set-url", "origin", remote_url], tmpdir)
+
+        # 2. 替换子目录内容
+        target_dir = Path(tmpdir) / subdir
+        if target_dir.exists():
+            shutil.rmtree(target_dir)
+        target_dir.mkdir(parents=True, exist_ok=True)
+
+        # 复制所有生成文件到子目录
+        for item in output_path.iterdir():
+            if item.name == ".git":
+                continue
+            dest = target_dir / item.name
+            if item.is_dir():
+                shutil.copytree(item, dest, dirs_exist_ok=True)
+            else:
+                shutil.copy2(item, dest)
+
+        logger.info("已复制 %d 个文件到 %s/", 
+                     sum(1 for _ in output_path.rglob("*") if _.is_file()),
+                     subdir)
+
+        # 3. 提交并推送（普通 push，不用 force）
+        _run(["add", "-A"], tmpdir)
+        code, _, err = _run(["commit", "-m", commit_message, "--allow-empty"],
+                            tmpdir)
+        # code=1 表示 nothing to commit（无变化），这是正常的
+        if code not in (0, 1):
+            return False, f"提交失败: {err}", ""
+
+        code, _, err = _run(["push", "origin", branch], tmpdir)
+        if code != 0:
+            if "rejected" in err.lower() or "non-fast-forward" in err.lower():
+                # 远端被其他人改了，拉取合并后再推
+                logger.info("检测到远端更新，先拉取合并...")
+                _run(["pull", "origin", branch, "--rebase"], tmpdir)
+                code, _, err = _run(["push", "origin", branch], tmpdir)
+                if code != 0:
+                    return False, f"推送失败(合并后): {err}", ""
+            elif "Authentication" in err or "403" in err:
+                return False, "认证失败，请检查 GitHub Token", ""
+            else:
+                return False, f"推送失败: {err}", ""
+
+        deploy_url = _get_github_pages_url(repo_url, subdir)
+        logger.info("增量部署成功: %s", deploy_url)
+        return True, "部署成功（子目录隔离，未影响其他内容）", deploy_url
+
+    finally:
+        # 清理临时目录
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+    return False, "未知错误", ""
 
 
 def _get_github_pages_url(repo_url: str, subdir: str = "") -> str:

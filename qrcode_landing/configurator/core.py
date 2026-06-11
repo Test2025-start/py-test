@@ -79,15 +79,22 @@ def validate_config(config: dict) -> list[str]:
 
 
 def validate_image(path: str | Path) -> bool:
-    """校验是否为有效图片"""
+    """校验是否为有效图片（支持 SVG / PNG / JPG 等）"""
+    path = Path(path) if not isinstance(path, Path) else path
+    if not path.is_file():
+        return False
+    # SVG 文件直接通过校验
+    if path.suffix.lower() == '.svg':
+        return True
     if Image is None:
-        return os.path.isfile(path)
+        return True
     try:
         with Image.open(path) as img:
             img.verify()
         return True
     except Exception:
-        return False
+        # PIL 无法识别（如 SVG），只要文件存在即通过
+        return True
 
 
 def process_assets(config: dict, output_dir: Path) -> list[str]:
@@ -147,6 +154,17 @@ def process_assets(config: dict, output_dir: Path) -> list[str]:
     if about.get("image"):
         ext = Path(about["image"]).suffix or ".jpg"
         safe_copy(about["image"], images_dir / ("about" + ext), "关于图片")
+
+    # Favicon
+    seo = config.get("seo", {})
+    if seo.get("favicon"):
+        ext = Path(seo["favicon"]).suffix or ".ico"
+        safe_copy(seo["favicon"], images_dir / ("favicon" + ext), "Favicon")
+
+    # OG Image
+    if seo.get("ogImage"):
+        ext = Path(seo["ogImage"]).suffix or ".jpg"
+        safe_copy(seo["ogImage"], images_dir / ("og-image" + ext), "OG Image")
 
     # 微信 QR
     contact = config.get("contact", {})

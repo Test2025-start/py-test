@@ -193,8 +193,8 @@ def _load_deploy_config() -> dict:
             pass
     # DEV 默认配置
     if CURRENT_ENV["env"] == "dev":
-        return {"repo_url": "https://github.com/Test2025-start/py-test.git",
-                "branch": "gh-pages", "token": "", "subdir": "site-dev"}
+        return {"repo_url": "https://github.com/Test2025-start/dev-tyla-rita-brand-site.git",
+                "branch": "main", "token": "", "subdir": ""}
     # PROD 默认配置
     return {"repo_url": "https://github.com/Test2025-start/tyla-rita-brand-site.git",
             "branch": "gh-pages", "token": "", "subdir": ""}

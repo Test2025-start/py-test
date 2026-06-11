@@ -15,7 +15,7 @@ RUN apt-get update && \
     && rm -rf /var/lib/apt/lists/*
 
 # 安装 Python 依赖
-COPY requirements.txt .
+COPY qrcode_landing/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # 复制应用代码
@@ -31,5 +31,5 @@ EXPOSE 5000
 ENV PYTHONUNBUFFERED=1
 ENV SECRET_KEY=""
 
-# 启动管理后台
-CMD ["python", "-m", "qrcode_landing.admin.app"]
+# 启动管理后台 (生产模式)
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "120", "qrcode_landing.admin.app:app"]
