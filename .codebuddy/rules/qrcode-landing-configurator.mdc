@@ -1,8 +1,7 @@
 ---
-description: 二维码营销网站配置工具项目规范 - Mejuri风格网站模板、架构分层、打包规则、产品数据管理、响应式布局规则
+description: 二维码营销网站配置工具项目规范 - Mejuri风格网站模板、架构分层、打包规则、产品数据管理、响应式布局、多语言i18n、增量部署
 alwaysApply: false
 ---
-
 # 二维码营销网站配置工具 — 项目规则
 
 ## 项目模式：配置工具 + Web 管理后台 + 网站模板 三组件
@@ -34,7 +33,7 @@ alwaysApply: false
 ### 2. 色调 CSS Variables
 
 ```css
-:root {
+::root {
   --color-bg:       #FFFFFF;
   --color-accent-bg:#FAF8F5;
   --color-primary:  #C9A96E;      /* 香槟金 */
@@ -79,7 +78,7 @@ alwaysApply: false
 - 卡片结构：图片 → 分类标签 → 产品名 → 价格
 
 #### 6.2 分类过滤
-- 过滤标签从 `config.js` 的 `productCategories` 数组生成
+- 过滤标签从 `config.live.js` 的 `productCategories` 数组生成
 - 点击标签通过 JS 过滤产品列表，带 CSS transition 过渡效果
 - 「全部」标签默认选中，显示所有产品
 - 过滤逻辑：`product.category === tagLabel` 或 tagLabel === "全部"
@@ -286,7 +285,7 @@ window.SITE_CONFIG = { /* 完整 JSON 对象 */ };
 | Spec 文件 | `{ProjectName}.spec` | `QRCodeLanding.spec` |
 | 打包脚本 | `build_onefile.bat` | `configurator/build_onefile.bat` |
 | 网站首页 | `index.html` | `output/index.html` |
-| 配置文件 | `config.js` | `output/config.js` |
+| 配置文件 | `config.live.js` | `output/config.live.js` |
 | 域名文件 | `CNAME` | `output/CNAME` |
 | Hero 图 | `hero.ext` | `assets/images/hero.jpg` |
 | 产品图 | `product_{id}.ext` | `assets/images/product_1.jpg` |
