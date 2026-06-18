@@ -2,6 +2,7 @@
 """
 PyInstaller spec for ImageToExcel — 图片批量导入Excel工具
 打包为单文件窗口化 exe（GUI 模式）
+输出目录和备份逻辑由 build.py 统一管理
 """
 import os
 
@@ -17,6 +18,10 @@ a = Analysis(
         "xlsxwriter",
         "PIL",
         "PIL.Image",
+        "reportlab",
+        "reportlab.lib.pagesizes",
+        "reportlab.lib.units",
+        "reportlab.pdfgen.canvas",
     ],
     hookspath=[],
     hooksconfig={},

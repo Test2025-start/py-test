@@ -18,6 +18,10 @@ CLI 参数:
     -sy, --spacing-y N     图片垂直间距/像素 (默认: 5)
     -w, --width N          图片显示宽度/像素 (默认: 原图宽度)
     -ht, --height N        图片显示高度/像素 (默认: 原图高度)
+    --start-seq CELL       起始单元格编码 (默认: A1)，如 ABC19
+    --label-pos POSITION   编号位置: above(上方/默认) 或 below(下方)
+    --spacer-cols N        间隔列数 (默认: 1)
+    --spacer-rows N        间隔行数 (默认: 1)
     --compatible           兼容模式(默认): 兼容 WPS/旧版Excel/PDF导出
     --embedded             嵌入模式: Excel 365 Place in Cell (WPS不兼容)
 
@@ -78,6 +82,36 @@ def run_cli():
         type=int, default=None,
         help="图片显示高度/像素 (默认: 原图高度)",
     )
+    parser.add_argument(
+        "--start-seq",
+        type=str, default="A1",
+        help="起始单元格编码 (默认: A1)，如 A1、ABC19",
+    )
+    parser.add_argument(
+        "--label-pos",
+        type=str, default="above", choices=["above", "below"],
+        help="编号位置 (默认: above/上方)",
+    )
+    parser.add_argument(
+        "--spacer-cols",
+        type=int, default=1,
+        help="间隔列数 (默认: 1)",
+    )
+    parser.add_argument(
+        "--spacer-rows",
+        type=int, default=1,
+        help="间隔行数 (默认: 1)",
+    )
+    parser.add_argument(
+        "--pdf",
+        action="store_true",
+        help="同时生成 PDF 目录",
+    )
+    parser.add_argument(
+        "--pdf-title",
+        type=str, default="Catalog",
+        help="PDF 标题栏文字 (默认: Catalog)",
+    )
     mode_group = parser.add_mutually_exclusive_group()
     mode_group.add_argument(
         "--compatible",
@@ -103,7 +137,9 @@ def run_cli():
     print(f"输出文件: {args.output_excel}")
     mode_name = "兼容模式" if args.compatible_mode else "嵌入模式 (Place in Cell)"
     print(f"列数: {args.columns} | 水平间距: {args.spacing_x}px | 垂直间距: {args.spacing_y}px")
-    print(f"模式: {mode_name}")
+    print(f"模式: {mode_name} | 起始编码: {args.start_seq} | 编号位置: {args.label_pos}")
+    if args.spacer_cols > 0 or args.spacer_rows > 0:
+        print(f"间隔: {args.spacer_cols}列 x {args.spacer_rows}行")
     if args.width:
         print(f"显示宽度: {args.width}px | 显示高度: {args.height if args.height else '原图'}")
     print()
@@ -116,8 +152,26 @@ def run_cli():
         columns=args.columns,
         spacing_x=args.spacing_x,
         spacing_y=args.spacing_y,
-        compatible_mode=args.compatible_mode,
+        start_sequence=args.start_seq,
+        label_position=args.label_pos,
+        spacer_cols=args.spacer_cols,
+        spacer_rows=args.spacer_rows,
     )
+
+    if success and args.pdf:
+        import os
+        from image_to_excel.pdf_generator import generate_pdf_catalog
+        base, _ = os.path.splitext(args.output_excel)
+        pdf_path = base + ".pdf"
+        print(f"\n正在生成 PDF: {pdf_path}")
+        generate_pdf_catalog(
+            image_dir=args.image_dir,
+            output_pdf=pdf_path,
+            columns=args.columns,
+            title=args.pdf_title,
+            start_sequence=args.start_seq,
+            label_position=args.label_pos,
+        )
 
     sys.exit(0 if success else 1)
 
