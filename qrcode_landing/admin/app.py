@@ -377,16 +377,14 @@ def uploaded_file(filename):
 # ============ 静态文件服务 ============
 
 @app.route("/app")
-@login_required
 def spa_app():
-    """SPA 管理后台入口（替代 Jinja2 模板）"""
+    """SPA 管理后台入口（自带登录，无需 @login_required）"""
     return send_from_directory(
         Path(__file__).parent / "static", "index.html"
     )
 
 
 @app.route("/app/<path:filename>")
-@login_required
 def spa_static(filename):
     """SPA 静态资源"""
     return send_from_directory(
