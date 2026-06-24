@@ -88,6 +88,14 @@
     
     .empty { text-align:center; padding:40px 20px; color:var(--text-light); }
     .spinner { display:inline-block; width:20px; height:20px; border:2px solid #ddd; border-top-color:var(--primary); border-radius:50%; animation:spin .6s linear infinite; }
+
+    .img-upload-wrap { display:flex; align-items:center; gap:8px; }
+    .img-upload-wrap .form-i { flex:1; }
+    .img-up-btn { display:inline-flex; align-items:center; gap:4px; padding:9px 14px; background:#F5F0EB; border:1px dashed #C9A96E; border-radius:6px; color:var(--primary-dark); font-size:13px; font-weight:500; cursor:pointer; transition:.15s; white-space:nowrap; }
+    .img-up-btn:hover { background:#EDE5DA; }
+    .img-preview { margin-top:6px; display:none; }
+    .img-preview.show { display:block; }
+    .img-preview img { max-width:120px; max-height:80px; border-radius:6px; border:1px solid var(--border); object-fit:cover; }
     @keyframes spin { to { transform:rotate(360deg); } }
     
     .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:200; display:flex; align-items:center; justify-content:center; }
@@ -121,6 +129,28 @@ let state = { user:null, role:null, env:'dev', config:null, view:'dashboard', me
 
 function msg(text, type='ok') { state.messages = [{text,type}]; render(); setTimeout(()=>{state.messages=[];render();},4000); }
 function msgErr(text) { msg(text,'err'); }
+
+// ============ 图片上传组件 ============
+async function uploadFile(file, inputEl) {
+  const fd = new FormData(); fd.append('file', file);
+  const r = await fetch('/api/upload', {method:'POST', body:fd}).then(r=>r.json());
+  if (r.ok) { inputEl.value = r.url; inputEl.dispatchEvent(new Event('input')); msg('图片上传成功'); }
+  else msgErr(r.error||'上传失败');
+}
+
+function imgInput(name, value, label) {
+  const id = 'img_'+name+'_'+Date.now();
+  return h('div',{class:'form-g'},
+    h('label',{},label||'图片'),
+    h('div',{class:'img-upload-wrap'},
+      h('input',{class:'form-i',name:name,value:value||'',placeholder:'粘贴URL或点击上传按钮',id:id}),
+      h('label',{class:'img-up-btn',html:'📁 上传',style:{cursor:'pointer'}},
+        h('input',{type:'file',accept:'image/*',onchange:function(e){var f=e.target.files[0];if(f)uploadFile(f,this.parentElement.parentElement.querySelector('input.form-i'))},style:{display:'none'}})
+      )
+    ),
+    value ? h('div',{class:'img-preview show'},h('img',{src:value,alt:'preview',onerror:function(){this.parentElement.style.display='none'}})) : null
+  );
+}
 
 async function init() {
   const s = await API('/api/session');
@@ -164,6 +194,22 @@ async function addProduct(e) {
   msg('产品已添加');
   await loadConfig();
   navigate('products');
+}
+
+async function updateProductImage(idx) {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async function() {
+    const file = inp.files[0];
+    if (!file) return;
+    const fd = new FormData(); fd.append('file', file);
+    const up = await fetch('/api/upload', {method:'POST', body:fd}).then(r=>r.json());
+    if (!up.ok) { msgErr(up.error||'上传失败'); return; }
+    const r = await API('/api/product/image', {method:'POST', body:JSON.stringify({index:idx, image:up.url})});
+    if (r.ok) { msg('产品图片已更新'); await loadConfig(); navigate('products'); }
+    else msgErr(r.error||'更新失败');
+  };
+  inp.click();
 }
 
 async function deleteProduct(idx) {
@@ -279,8 +325,10 @@ async function doLogout() {
 // ============ Navigation ============
 function navigate(view) {
   state.view = view;
+  state._usersLoaded = false;
   if (view !== 'login' && !state.config) loadConfig().then(render);
   else render();
+  if (view === 'users') initUsers();
 }
 
 // ============ Render ============
@@ -402,6 +450,7 @@ function renderBrand() {
       h('form',{method:'POST',action:'/config/brand',onsubmit:saveBrand},
         h('div',{class:'form-g'},
           h('div',{class:'lang-labels'},h('span',{},'EN'),h('span',{},'中文')),
+          h('label',{},'品牌名称'),
           h('div',{class:'form-row'},
             h('input',{class:'form-i',name:'brand_name_en',value:f('name','en'),placeholder:'English'}),
             h('input',{class:'form-i',name:'brand_name_zh',value:f('name','zh'),placeholder:'中文'})
@@ -409,11 +458,13 @@ function renderBrand() {
         ),
         h('div',{class:'form-g'},
           h('div',{class:'lang-labels'},h('span',{},'EN'),h('span',{},'中文')),
+          h('label',{},'品牌标语'),
           h('div',{class:'form-row'},
             h('input',{class:'form-i',name:'brand_slogan_en',value:f('slogan','en'),placeholder:'English slogan'}),
             h('input',{class:'form-i',name:'brand_slogan_zh',value:f('slogan','zh'),placeholder:'中文标语'})
           )
         ),
+        imgInput('brand_logo', brand.logo||'', '品牌 Logo'),
         h('div',{class:'form-row'},
           h('div',{class:'form-g'},h('label',{},'主色'),h('div',{class:'color-row'},h('input',{type:'color',name:'primaryColor',value:brand.primaryColor||'#C9A96E'}),h('input',{class:'form-i',name:'primaryColor_text',value:brand.primaryColor||'#C9A96E',style:{width:'100px'},oninput:function(){this.previousElementSibling.value=this.value}}))),
           h('div',{class:'form-g'},h('label',{},'辅色'),h('div',{class:'color-row'},h('input',{type:'color',name:'secondaryColor',value:brand.secondaryColor||'#2D2D2D'}),h('input',{class:'form-i',name:'secondaryColor_text',value:brand.secondaryColor||'#2D2D2D',style:{width:'100px'}}))),
@@ -422,9 +473,6 @@ function renderBrand() {
         ),
         h('button',{class:'btn btn-primary',type:'submit'},'💾 保存品牌设置')
       )
-    )
-  );
-}
 
 function renderProducts() {
   const c = state.config || {};
@@ -452,7 +500,10 @@ function renderProducts() {
             h('p',{},i18n(p.category)+' · '+(p.price||'N/A')),
             h('p',{},i18n(p.description))
           ),
-          h('div',{class:'actions'},h('button',{class:'btn btn-danger btn-sm',onclick:()=>deleteProduct(i)},'删除'))
+          h('div',{class:'actions'},
+            h('button',{class:'btn btn-outline btn-sm',onclick:()=>updateProductImage(i),style:{marginRight:'6px'}},'🖼 换图'),
+            h('button',{class:'btn btn-danger btn-sm',onclick:()=>deleteProduct(i)},'删除')
+          )
         ))
       )
     ),
@@ -476,7 +527,7 @@ function renderProducts() {
           ),
           h('div',{class:'form-g'},h('label',{},'价格'),h('input',{class:'form-i',name:'new_product_price',placeholder:'$29.00'}))
         ),
-        h('div',{class:'form-g'},h('label',{},'图片 URL'),h('input',{class:'form-i',name:'new_product_image',placeholder:'https://...'})),
+        imgInput('new_product_image', '', '产品图片'),
         h('div',{class:'form-g'},
           h('div',{class:'lang-labels'},h('span',{},'EN'),h('span',{},'中文')),
           h('div',{class:'form-row'},
@@ -521,7 +572,7 @@ function renderPages() {
           h('div',{class:'form-g'},h('label',{},'CTA 按钮文字'),h('div',{class:'form-row'},h('input',{class:'form-i',name:'hero_ctaText_en',value:i18nField(hero.ctaText,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:'hero_ctaText_zh',value:i18nField(hero.ctaText,'zh'),placeholder:'中文'}))),
           h('div',{class:'form-g'},h('label',{},'CTA 链接'),h('input',{class:'form-i',name:'hero_ctaLink',value:hero.ctaLink||'#products'}))
         ),
-        h('div',{class:'form-g'},h('label',{},'Hero 图片 URL'),h('input',{class:'form-i',name:'hero_image',value:hero.image||''})),
+        imgInput('hero_image', hero.image||'', 'Hero 图片'),
         h('button',{class:'btn btn-primary',type:'submit'},'💾 保存 Hero')
       )
     ),
@@ -532,7 +583,7 @@ function renderPages() {
         h('input',{type:'hidden',name:'action',value:'save_about'}),
         h('div',{class:'form-g'},h('label',{},'标题'),h('div',{class:'form-row'},h('input',{class:'form-i',name:'about_title_en',value:i18nField(about.title,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:'about_title_zh',value:i18nField(about.title,'zh'),placeholder:'中文'}))),
         h('div',{class:'form-g'},h('label',{},'正文（每行一段，中英文对应）'),h('div',{class:'form-row'},h('textarea',{class:'form-i',name:'about_paragraphs_en',rows:4,placeholder:'EN paragraphs...'},(about.paragraphs||[]).map(p=>p.en||'').join('\n')),h('textarea',{class:'form-i',name:'about_paragraphs_zh',rows:4,placeholder:'中文段落...'},(about.paragraphs||[]).map(p=>p.zh||'').join('\n')))),
-        h('div',{class:'form-g'},h('label',{},'关于图片 URL'),h('input',{class:'form-i',name:'about_image',value:about.image||''})),
+        imgInput('about_image', about.image||'', '关于图片'),
         h('button',{class:'btn btn-primary',type:'submit'},'💾 保存关于')
       )
     ),
@@ -544,8 +595,8 @@ function renderPages() {
         h('div',{class:'form-g'},h('label',{},'页面标题'),h('div',{class:'form-row'},h('input',{class:'form-i',name:'seo_title_en',value:i18nField(seo.title,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:'seo_title_zh',value:i18nField(seo.title,'zh'),placeholder:'中文'}))),
         h('div',{class:'form-g'},h('label',{},'页面描述'),h('div',{class:'form-row'},h('input',{class:'form-i',name:'seo_description_en',value:i18nField(seo.description,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:'seo_description_zh',value:i18nField(seo.description,'zh'),placeholder:'中文'}))),
         h('div',{class:'form-g'},h('label',{},'关键词'),h('input',{class:'form-i',name:'seo_keywords',value:seo.keywords||''})),
-        h('div',{class:'form-g'},h('label',{},'OG 图片 URL'),h('input',{class:'form-i',name:'seo_ogImage',value:seo.ogImage||''})),
-        h('div',{class:'form-g'},h('label',{},'Favicon URL'),h('input',{class:'form-i',name:'seo_favicon',value:seo.favicon||''})),
+        imgInput('seo_ogImage', seo.ogImage||'', 'OG 分享图片'),
+        imgInput('seo_favicon', seo.favicon||'', 'Favicon 图标'),
         h('button',{class:'btn btn-primary',type:'submit'},'💾 保存 SEO')
       )
     ),
@@ -584,7 +635,7 @@ function renderContact() {
             h('div',{class:'form-g'},h('label',{},'提示文字'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_hint_en',value:i18nField(d.hint,'en'),placeholder:'EN hint'}),h('input',{class:'form-i',name:key+'_hint_zh',value:i18nField(d.hint,'zh'),placeholder:'中文提示'}))),
             h('div',{class:'form-g'},h('label',{},'弹窗标题'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_modalTitle_en',value:i18nField(d.modalTitle,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_modalTitle_zh',value:i18nField(d.modalTitle,'zh'),placeholder:'中文'}))),
             h('div',{class:'form-g'},h('label',{},'弹窗提示'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_modalHint_en',value:i18nField(d.modalHint,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_modalHint_zh',value:i18nField(d.modalHint,'zh'),placeholder:'中文'}))),
-            h('div',{class:'form-g'},h('label',{},'二维码图片 URL'),h('input',{class:'form-i',name:key+'_qrImage',value:d.qrImage||''}))
+            imgInput(key+'_qrImage', d.qrImage||'', '二维码图片')
           ] : key==='whatsapp' ? [
             h('div',{class:'form-g'},h('label',{},'手机号（含国家码，如 8613800138000）'),h('input',{class:'form-i',name:key+'_phone',value:d.phone||''})),
             h('div',{class:'form-g'},h('label',{},'默认消息'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_message_en',value:i18nField(d.message,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_message_zh',value:i18nField(d.message,'zh'),placeholder:'中文'}))),
@@ -592,7 +643,7 @@ function renderContact() {
             h('div',{class:'form-g'},h('label',{},'提示'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_hint_en',value:i18nField(d.hint,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_hint_zh',value:i18nField(d.hint,'zh'),placeholder:'中文'}))),
             h('div',{class:'form-g'},h('label',{},'弹窗标题'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_modalTitle_en',value:i18nField(d.modalTitle,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_modalTitle_zh',value:i18nField(d.modalTitle,'zh'),placeholder:'中文'}))),
             h('div',{class:'form-g'},h('label',{},'弹窗提示'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_modalHint_en',value:i18nField(d.modalHint,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_modalHint_zh',value:i18nField(d.modalHint,'zh'),placeholder:'中文'}))),
-            h('div',{class:'form-g'},h('label',{},'二维码图片 URL（可选，不填则自动生成）'),h('input',{class:'form-i',name:key+'_qrImage',value:d.qrImage||''}))
+            imgInput(key+'_qrImage', d.qrImage||'', '二维码图片（可选，不填则自动生成）')
           ] : key==='website' ? [
             h('div',{class:'form-g'},h('label',{},'网站 URL'),h('input',{class:'form-i',name:key+'_url',value:d.url||'',placeholder:'https://...'})),
             h('div',{class:'form-g'},h('label',{},'标记'),h('div',{class:'form-row'},h('input',{class:'form-i',name:key+'_label_en',value:i18nField(d.label,'en'),placeholder:'EN'}),h('input',{class:'form-i',name:key+'_label_zh',value:i18nField(d.label,'zh'),placeholder:'中文'}))),
@@ -656,14 +707,93 @@ async function initHistory() {
 }
 
 function renderUsers() {
+  const users = state.userList || [];
   return h('div',{class:'main'},
     h('h1',{class:'page-title'},'👥 用户管理'),
     renderMessages(),
+    // 用户列表
     h('div',{class:'card'},
-      h('div',{class:'card-title'},'用户列表（刷新页面查看最新）'),
-      h('p',{style:{fontSize:'13px',color:'#888'}},'通过表单下方可直接操作。如需查看最新用户列表，请打开 Jinja2 管理后台 /admin/users。')
+      h('div',{class:'card-title'},'用户列表 (' + users.length + ')'),
+      users.length ? h('table',{},
+        h('thead',{},h('tr',{},
+          h('th',{},'用户名'),h('th',{},'角色'),h('th',{},'创建时间'),h('th',{},'创建人'),h('th',{style:{width:'80px'}},'操作')
+        )),
+        h('tbody',{},...users.map(u => h('tr',{},
+          h('td',{},h('strong',{},u.username)),
+          h('td',{},h('span',{class:'tag '+(u.role==='admin'?'tag-admin':'tag-editor')},u.role)),
+          h('td',{style:{fontSize:'12px',color:'#888'}},(u.created_at||'-').slice(0,10)),
+          h('td',{style:{fontSize:'12px',color:'#888'}},u.created_by||'-'),
+          h('td',{},u.username!=='admin' ? h('button',{class:'btn btn-danger btn-sm',onclick:()=>deleteUser(u.username)},'删除') : h('span',{style:{fontSize:'11px',color:'#BBB'}},'系统管理员'))
+        )))
+      ) : h('div',{class:'empty'},'暂无用户')
+    ),
+    // 创建用户
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'＋ 创建用户'),
+      h('form',{id:'createUserForm',onsubmit:createUser},
+        h('div',{class:'form-row'},
+          h('div',{class:'form-g'},h('label',{},'用户名'),h('input',{class:'form-i',name:'username',placeholder:'输入用户名',required:true})),
+          h('div',{class:'form-g'},h('label',{},'密码'),h('input',{class:'form-i',type:'password',name:'password',placeholder:'输入密码',required:true})),
+          h('div',{class:'form-g'},h('label',{},'角色'),h('select',{class:'form-i',name:'role'},h('option',{value:'editor'},'Editor（编辑者）'),h('option',{value:'admin'},'Admin（管理员）')))
+        ),
+        h('p',{style:{fontSize:'12px',color:'#888',marginBottom:'12px'}},'· Editor: 可编辑内容 + 生成部署 · Admin: 全部权限 + 管理用户'),
+        h('button',{class:'btn btn-primary',type:'submit'},'＋ 创建用户')
+      )
+    ),
+    // 修改用户
+    h('div',{class:'card'},
+      h('div',{class:'card-title'},'✏️ 修改用户密码/角色'),
+      h('form',{id:'updateUserForm',onsubmit:updateUser},
+        h('div',{class:'form-row'},
+          h('div',{class:'form-g'},h('label',{},'用户名'),h('input',{class:'form-i',name:'username',placeholder:'输入用户名',required:true})),
+          h('div',{class:'form-g'},h('label',{},'新密码（留空不修改）'),h('input',{class:'form-i',type:'password',name:'password',placeholder:'留空则不修改'})),
+          h('div',{class:'form-g'},h('label',{},'新角色（留空不修改）'),h('select',{class:'form-i',name:'role'},h('option',{value:''},'不修改'),h('option',{value:'editor'},'Editor'),h('option',{value:'admin'},'Admin')))
+        ),
+        h('button',{class:'btn btn-outline btn-primary',type:'submit'},'✏️ 修改用户')
+      )
     )
   );
+}
+
+async function initUsers() {
+  state._usersLoaded = true;
+  const r = await API('/api/users');
+  if (r.ok) { state.userList = r.users; render(); }
+  else msgErr('加载用户列表失败');
+}
+
+async function createUser(e) {
+  e.preventDefault();
+  const f = e.target;
+  const fd = new FormData();
+  fd.append('action','create'); fd.append('username',f.username.value.trim());
+  fd.append('password',f.password.value); fd.append('role',f.role.value);
+  const r = await fetch('/admin/users',{method:'POST',body:fd});
+  if (r.redirected) { msg('用户创建成功'); f.reset(); initUsers(); }
+  else msgErr('创建失败');
+}
+
+async function updateUser(e) {
+  e.preventDefault();
+  const f = e.target;
+  const uname = f.username.value.trim();
+  if (!uname) { msgErr('请输入用户名'); return; }
+  const fd = new FormData();
+  fd.append('action','update'); fd.append('username',uname);
+  if (f.password.value) fd.append('password',f.password.value);
+  if (f.role.value) fd.append('role',f.role.value);
+  const r = await fetch('/admin/users',{method:'POST',body:fd});
+  if (r.redirected) { msg('用户修改成功'); f.reset(); initUsers(); }
+  else msgErr('修改失败');
+}
+
+async function deleteUser(username) {
+  if (!confirm('确认删除用户 '+username+'？')) return;
+  const fd = new FormData();
+  fd.append('action','delete'); fd.append('username',username);
+  const r = await fetch('/admin/users',{method:'POST',body:fd});
+  if (r.redirected) { msg('用户 '+username+' 已删除'); initUsers(); }
+  else msgErr('删除失败');
 }
 
 function renderMessages() {

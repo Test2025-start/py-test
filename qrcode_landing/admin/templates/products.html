@@ -87,8 +87,12 @@
             <input type="text" name="new_product_price" class="form-input" placeholder="$29.00">
         </div>
         <div class="form-group">
-            <label>图片路径（可选）</label>
-            <input type="text" name="new_product_image" class="form-input" placeholder="C:\images\product.jpg">
+            <label>产品图片</label>
+            <div class="img-upload-wrap">
+                <input type="text" name="new_product_image" class="form-input" placeholder="粘贴URL或点击上传按钮">
+                <label class="img-up-btn">📁 上传<input type="file" accept="image/*" style="display:none" onchange="uploadAndFill(this)"></label>
+            </div>
+            <div class="img-preview"><img src="" alt="preview" onerror="this.parentElement.style.display='none'" /></div>
         </div>
     </div>
     <div class="form-group">

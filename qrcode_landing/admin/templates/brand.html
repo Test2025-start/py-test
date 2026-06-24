@@ -22,8 +22,12 @@
         </div>
     </div>
     <div class="form-group">
-        <label>Logo 图片路径（可选）</label>
-        <input type="text" name="brand_logo" class="form-input" value="{{ brand.logo or '' }}" placeholder="如 C:\images\logo.png">
+        <label>品牌 Logo</label>
+        <div class="img-upload-wrap">
+            <input type="text" name="brand_logo" class="form-input" value="{{ brand.logo or '' }}" placeholder="粘贴URL或点击上传按钮">
+            <label class="img-up-btn">📁 上传<input type="file" accept="image/*" style="display:none" onchange="uploadAndFill(this)"></label>
+        </div>
+        {% if brand.logo %}<div class="img-preview"><img src="{{ brand.logo }}" alt="preview" onerror="this.parentElement.style.display='none'" /></div>{% endif %}
     </div>
 </div>
 

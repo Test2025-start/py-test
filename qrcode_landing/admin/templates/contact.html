@@ -14,8 +14,12 @@
         </label>
     </div>
     <div class="form-group">
-        <label>QR 图片路径（可选）</label>
-        <input type="text" name="wechat_qrImage" class="form-input" value="{{ contact.wechat.qrImage or '' }}" placeholder="C:\images\wechat-qr.png">
+        <label>微信二维码</label>
+        <div class="img-upload-wrap">
+            <input type="text" name="wechat_qrImage" class="form-input" value="{{ contact.wechat.qrImage or '' }}" placeholder="粘贴URL或点击上传按钮">
+            <label class="img-up-btn">📁 上传<input type="file" accept="image/*" style="display:none" onchange="uploadAndFill(this)"></label>
+        </div>
+        {% if contact.wechat.qrImage %}<div class="img-preview"><img src="{{ contact.wechat.qrImage }}" alt="preview" onerror="this.parentElement.style.display='none'" /></div>{% endif %}
     </div>
     <div class="form-row">
         <div class="form-group">
@@ -51,8 +55,12 @@
         <input type="text" name="whatsapp_phone" class="form-input" value="{{ contact.whatsapp.phone or '' }}">
     </div>
     <div class="form-group">
-        <label>QR 图片路径（可选，留空自动生成）</label>
-        <input type="text" name="whatsapp_qrImage" class="form-input" value="{{ contact.whatsapp.qrImage or '' }}" placeholder="留空则自动生成">
+        <label>WhatsApp 二维码（可选，留空自动生成）</label>
+        <div class="img-upload-wrap">
+            <input type="text" name="whatsapp_qrImage" class="form-input" value="{{ contact.whatsapp.qrImage or '' }}" placeholder="留空则自动生成">
+            <label class="img-up-btn">📁 上传<input type="file" accept="image/*" style="display:none" onchange="uploadAndFill(this)"></label>
+        </div>
+        {% if contact.whatsapp.qrImage %}<div class="img-preview"><img src="{{ contact.whatsapp.qrImage }}" alt="preview" onerror="this.parentElement.style.display='none'" /></div>{% endif %}
     </div>
     <div class="form-row">
         <div class="form-group">
@@ -144,8 +152,12 @@
         <input type="text" name="siteqr_url" class="form-input" value="{{ contact.siteQR.url or '' }}" placeholder="https://user.github.io/repo/">
     </div>
     <div class="form-group">
-        <label>自定义二维码图片（可选）</label>
-        <input type="text" name="siteqr_qrImage" class="form-input" value="{{ contact.siteQR.qrImage or '' }}" placeholder="留空则自动生成">
+        <label>站点二维码（可选，留空自动生成）</label>
+        <div class="img-upload-wrap">
+            <input type="text" name="siteqr_qrImage" class="form-input" value="{{ contact.siteQR.qrImage or '' }}" placeholder="留空则自动生成">
+            <label class="img-up-btn">📁 上传<input type="file" accept="image/*" style="display:none" onchange="uploadAndFill(this)"></label>
+        </div>
+        {% if contact.siteQR.qrImage %}<div class="img-preview"><img src="{{ contact.siteQR.qrImage }}" alt="preview" onerror="this.parentElement.style.display='none'" /></div>{% endif %}
     </div>
     <div class="form-row">
         <div class="form-group">

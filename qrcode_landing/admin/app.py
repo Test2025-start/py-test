@@ -35,7 +35,7 @@ logging.basicConfig(
 logger = logging.getLogger("admin")
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "qrcode-landing-admin-secret-2026")
+app.secret_key = os.environ.get("SECRET_KEY") or "qrcode-landing-admin-secret-2026"
 
 # ---- 目录与配置 ----
 # 项目根目录 (py-test/)
@@ -247,14 +247,18 @@ def api_env_switch():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
-        user = authenticate(username, password)
-        if user:
-            session["user"] = user["username"]
-            session["role"] = user["role"]
-            return redirect(url_for("dashboard"))
-        flash("用户名或密码错误", "error")
+        try:
+            username = request.form.get("username", "").strip()
+            password = request.form.get("password", "")
+            user = authenticate(username, password)
+            if user:
+                session["user"] = user["username"]
+                session["role"] = user["role"]
+                return redirect(url_for("dashboard"))
+            flash("用户名或密码错误", "error")
+        except Exception as e:
+            import traceback
+            return f"<pre>LOGIN ERROR:\n{traceback.format_exc()}</pre>", 500
     return render_template("login.html")
 
 
@@ -269,20 +273,24 @@ def logout():
 @app.route("/api/login", methods=["POST"])
 def api_login():
     """SPA 登录接口，返回 JSON"""
-    data = request.get_json() or {}
-    username = data.get("username", "").strip()
-    password = data.get("password", "")
-    user = authenticate(username, password)
-    if user:
-        session["user"] = user["username"]
-        session["role"] = user["role"]
-        _audit_log("login", f"SPA 登录: {username}")
-        return jsonify({
-            "ok": True,
-            "user": {"username": user["username"], "role": user["role"]},
-            "env": CURRENT_ENV["env"]
-        })
-    return jsonify({"ok": False, "error": "用户名或密码错误"}), 401
+    try:
+        data = request.get_json() or {}
+        username = data.get("username", "").strip()
+        password = data.get("password", "")
+        user = authenticate(username, password)
+        if user:
+            session["user"] = user["username"]
+            session["role"] = user["role"]
+            _audit_log("login", f"SPA 登录: {username}")
+            return jsonify({
+                "ok": True,
+                "user": {"username": user["username"], "role": user["role"]},
+                "env": CURRENT_ENV["env"]
+            })
+        return jsonify({"ok": False, "error": "用户名或密码错误"}), 401
+    except Exception as e:
+        import traceback
+        return jsonify({"ok": False, "error": f"Server Error: {e}", "traceback": traceback.format_exc()}), 500
 
 
 @app.route("/api/session")
@@ -333,6 +341,39 @@ def preview():
                            current_env=CURRENT_ENV["env"])
 
 
+# ============ 图片上传 ============
+
+UPLOAD_DIR = DATA_DIR / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+ALLOWED_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico', '.bmp'}
+
+@app.route("/api/upload", methods=["POST"])
+@login_required
+def api_upload():
+    """上传图片，返回访问URL"""
+    f = request.files.get("file")
+    if not f or not f.filename:
+        return jsonify({"ok": False, "error": "未选择文件"}), 400
+    ext = Path(f.filename).suffix.lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        return jsonify({"ok": False, "error": f"不支持的文件格式: {ext}"}), 400
+    # 生成唯一文件名
+    import uuid
+    safe_name = f"{uuid.uuid4().hex[:10]}{ext}"
+    save_path = UPLOAD_DIR / safe_name
+    f.save(str(save_path))
+    url = f"/uploads/{safe_name}"
+    logger.info("图片上传成功: %s → %s", f.filename, save_path)
+    return jsonify({"ok": True, "url": url, "filename": safe_name})
+
+
+@app.route("/uploads/<path:filename>")
+def uploaded_file(filename):
+    """访问上传的图片"""
+    return send_from_directory(str(UPLOAD_DIR), filename)
+
+
 # ============ 静态文件服务 ============
 
 @app.route("/app")
@@ -373,21 +414,26 @@ def dashboard():
 @app.route("/config/brand", methods=["GET", "POST"])
 @login_required
 def config_brand():
-    config = _load_config()
-    if request.method == "POST":
-        brand = config.setdefault("brand", {})
-        brand["name"] = _parse_i18n(request, "brand_name")
-        brand["slogan"] = _parse_i18n(request, "brand_slogan")
-        brand["primaryColor"] = request.form.get("primaryColor", "#C9A96E")
-        brand["secondaryColor"] = request.form.get("secondaryColor", "#2D2D2D")
-        brand["bgColor"] = request.form.get("bgColor", "#FFFFFF")
-        brand["accentBg"] = request.form.get("accentBg", "#FAF8F5")
-        _save_config(config)
-        flash("品牌设置已保存", "success")
-        return redirect(url_for("config_brand"))
-    return render_template("brand.html", brand=config.get("brand", {}),
-                           user=session.get("user"), role=session.get("role"),
-                           current_env=CURRENT_ENV["env"])
+    try:
+        config = _load_config()
+        if request.method == "POST":
+            brand = config.setdefault("brand", {})
+            brand["name"] = _parse_i18n(request, "brand_name")
+            brand["slogan"] = _parse_i18n(request, "brand_slogan")
+            brand["primaryColor"] = request.form.get("primaryColor", "#C9A96E")
+            brand["secondaryColor"] = request.form.get("secondaryColor", "#2D2D2D")
+            brand["bgColor"] = request.form.get("bgColor", "#FFFFFF")
+            brand["accentBg"] = request.form.get("accentBg", "#FAF8F5")
+            brand["logo"] = request.form.get("brand_logo", "")
+            _save_config(config)
+            flash("品牌设置已保存", "success")
+            return redirect(url_for("config_brand"))
+        return render_template("brand.html", brand=config.get("brand", {}),
+                               user=session.get("user"), role=session.get("role"),
+                               current_env=CURRENT_ENV["env"])
+    except Exception as e:
+        import traceback
+        return f"<pre>BRAND ERROR:\n{traceback.format_exc()}</pre>", 500
 
 
 @app.route("/config/products", methods=["GET", "POST"])
@@ -572,6 +618,19 @@ def config_output():
 
 # ============ 路由：生成 & 部署（环境隔离） ============
 
+def _resolve_upload_paths(cfg: dict) -> dict:
+    """将 /uploads/ 相对路径转为服务器绝对路径，让 process_assets 能找到文件"""
+    import copy
+    c = copy.deepcopy(cfg)
+    def walk(obj):
+        if isinstance(obj, dict): return {k: walk(v) for k, v in obj.items()}
+        elif isinstance(obj, list): return [walk(v) for v in obj]
+        elif isinstance(obj, str) and obj.startswith('/uploads/'):
+            return str(UPLOAD_DIR / obj.replace('/uploads/', ''))
+        return obj
+    return walk(c)
+
+
 @app.route("/api/generate", methods=["POST"])
 @login_required
 def api_generate():
@@ -580,7 +639,7 @@ def api_generate():
     deploy = data.get("deploy", False)
     output_dir = data.get("output_dir", str(PROJECT_ROOT / "output"))
 
-    config = _load_config()
+    config = _resolve_upload_paths(_load_config())
     dc = _load_deploy_config()
     subdir = dc.get("subdir", "")
 
@@ -637,7 +696,7 @@ def api_deploy_prod():
     CURRENT_ENV["env"] = "prod"
 
     try:
-        config = _load_config()
+        config = _resolve_upload_paths(_load_config())
         dc = _load_deploy_config()
         subdir = dc.get("subdir", "")
 
@@ -745,6 +804,31 @@ def api_config_rollback():
         logger.exception("回滚失败")
         return jsonify({"ok": False, "error": f"回滚失败: {e}"}), 500
 
+@app.route("/api/product/image", methods=["POST"])
+@login_required
+def api_product_image():
+    """更新单个产品图片"""
+    data = request.get_json() or {}
+    idx = data.get("index", -1)
+    image_url = data.get("image", "")
+    config = _load_config()
+    products = config.get("products", [])
+    if not isinstance(idx, int) or idx < 0 or idx >= len(products):
+        return jsonify({"ok": False, "error": f"产品索引无效: {idx}"}), 400
+    products[idx]["image"] = image_url
+    _save_config(config)
+    _audit_log("product_image", f"产品 #{idx+1} 图片更新")
+    return jsonify({"ok": True, "index": idx, "image": image_url})
+
+
+@app.route("/api/users")
+@admin_required
+def api_users():
+    """获取用户列表 (JSON)"""
+    users = get_all_users()
+    return jsonify({"ok": True, "users": users})
+
+
 @app.route("/admin/users", methods=["GET", "POST"])
 @admin_required
 def admin_users():
@@ -801,6 +885,10 @@ def i18n_input(val, lang="zh"):
     if isinstance(val, dict):
         return val.get(lang, "")
     return val or ""
+
+# 同时注册为全局函数（模板中 {{ i18n_input(x, 'en') }} 语法需要）
+app.add_template_global(i18n_val, 'i18n_val')
+app.add_template_global(i18n_input, 'i18n_input')
 
 
 # ============ 启动 ============

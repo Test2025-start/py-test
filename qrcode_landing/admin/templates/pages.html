@@ -28,6 +28,22 @@
         <label>SEO 关键词（英文逗号分隔）</label>
         <input type="text" name="seo_keywords" class="form-input" value="{{ seo.keywords or '' }}">
     </div>
+    <div class="form-group">
+        <label>OG 分享图片</label>
+        <div class="img-upload-wrap">
+            <input type="text" name="seo_ogImage" class="form-input" value="{{ seo.ogImage or '' }}" placeholder="粘贴URL或点击上传按钮">
+            <label class="img-up-btn">📁 上传<input type="file" accept="image/*" style="display:none" onchange="uploadAndFill(this)"></label>
+        </div>
+        {% if seo.ogImage %}<div class="img-preview"><img src="{{ seo.ogImage }}" alt="preview" onerror="this.parentElement.style.display='none'" /></div>{% endif %}
+    </div>
+    <div class="form-group">
+        <label>Favicon 图标</label>
+        <div class="img-upload-wrap">
+            <input type="text" name="seo_favicon" class="form-input" value="{{ seo.favicon or '' }}" placeholder="粘贴URL或点击上传按钮">
+            <label class="img-up-btn">📁 上传<input type="file" accept="image/*" style="display:none" onchange="uploadAndFill(this)"></label>
+        </div>
+        {% if seo.favicon %}<div class="img-preview"><img src="{{ seo.favicon }}" alt="preview" onerror="this.parentElement.style.display='none'" /></div>{% endif %}
+    </div>
     <button type="submit" class="btn btn-primary btn-sm">💾 保存 SEO</button>
 </div>
 </form>
@@ -60,8 +76,12 @@
 <div class="card">
     <div class="card-title">🎯 Hero 区域（首页大图）</div>
     <div class="form-group">
-        <label>Hero 大图路径</label>
-        <input type="text" name="hero_image" class="form-input" value="{{ hero.image or '' }}" placeholder="C:\images\hero.jpg">
+        <label>Hero 大图</label>
+        <div class="img-upload-wrap">
+            <input type="text" name="hero_image" class="form-input" value="{{ hero.image or '' }}" placeholder="粘贴URL或点击上传按钮">
+            <label class="img-up-btn">📁 上传<input type="file" accept="image/*" style="display:none" onchange="uploadAndFill(this)"></label>
+        </div>
+        {% if hero.image %}<div class="img-preview"><img src="{{ hero.image }}" alt="preview" onerror="this.parentElement.style.display='none'" /></div>{% endif %}
     </div>
     <div class="form-group">
         <div class="lang-labels"><span>EN</span><span>ZH</span></div>
@@ -111,8 +131,12 @@
         </div>
     </div>
     <div class="form-group">
-        <label>关于图片路径</label>
-        <input type="text" name="about_image" class="form-input" value="{{ about.image or '' }}" placeholder="C:\images\about.jpg">
+        <label>关于图片</label>
+        <div class="img-upload-wrap">
+            <input type="text" name="about_image" class="form-input" value="{{ about.image or '' }}" placeholder="粘贴URL或点击上传按钮">
+            <label class="img-up-btn">📁 上传<input type="file" accept="image/*" style="display:none" onchange="uploadAndFill(this)"></label>
+        </div>
+        {% if about.image %}<div class="img-preview"><img src="{{ about.image }}" alt="preview" onerror="this.parentElement.style.display='none'" /></div>{% endif %}
     </div>
     <div class="form-row">
         <div class="form-group">
