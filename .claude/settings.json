@@ -11,5 +11,6 @@
       "Bash(py -3 -m pip install xlsxwriter --quiet)",
       "Bash(py -3 -m image_to_excel \"image_to_excel/test_images\" \"image_to_excel/test_final.xlsx\" -c 5 -sx 8 -sy 8 -w 120 -ht 120)"
     ]
-  }
+  },
+  "enabledPlugins": {}
 }

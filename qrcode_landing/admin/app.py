@@ -24,7 +24,7 @@ from admin.auth import (
     init_default_admin, authenticate, login_required, admin_required,
     get_all_users, create_user, update_user, delete_user
 )
-from shared.deploy import deploy_to_github, get_output_dir
+from shared.deploy import deploy_to_github, get_output_dir, get_changed_files_summary
 
 # ---- 日志配置 ----
 logging.basicConfig(
@@ -633,13 +633,40 @@ def _resolve_upload_paths(cfg: dict) -> dict:
 @login_required
 def api_generate():
     """生成网站 + 可选部署（根据当前环境选择目标）"""
+    from shared.config_merge import merge_configs, detect_conflicts
+
     data = request.get_json() or {}
     deploy = data.get("deploy", False)
+    force_merge = data.get("force_merge", False)
     output_dir = data.get("output_dir", str(PROJECT_ROOT / "output"))
 
-    config = _resolve_upload_paths(_load_config())
+    config = _load_config()
     dc = _load_deploy_config()
     subdir = dc.get("subdir", "")
+
+    # 部署时检测冲突并合并配置
+    if deploy and dc.get("repo_url"):
+        from shared.config_merge import load_remote_config
+        import re
+        m = re.match(r'https?://github\.com/([^/]+)/([^/]+?)(?:\.git)?$', dc["repo_url"])
+        if m:
+            remote_url = f"https://{m.group(1)}.github.io/{m.group(2)}/config.js"
+            remote_config = load_remote_config(remote_url)
+            if remote_config:
+                conflicts = detect_conflicts(config, remote_config)
+                if conflicts and not force_merge:
+                    return jsonify({
+                        "ok": False,
+                        "error": "conflict",
+                        "conflicts": conflicts[:10],  # 最多返回10个
+                        "message": f"检测到 {len(conflicts)} 处配置冲突，请确认后使用 force_merge=true 重试"
+                    }), 409
+                # 合并配置
+                config = merge_configs(config, remote_config)
+                _save_config(config)
+                logger.info("已合并远程配置")
+
+    config = _resolve_upload_paths(config)
 
     # 构建输出路径（DEV 时放入子目录）
     output_path = Path(output_dir)
@@ -673,6 +700,25 @@ def api_generate():
         _audit_log("deploy", f"部署到 {CURRENT_ENV['env']}: {deploy_url}")
 
     return jsonify(result)
+
+
+@app.route("/api/changed-files")
+@login_required
+def api_changed_files():
+    """获取将要变更的文件列表（用于部署前预览）"""
+    output_dir = str(PROJECT_ROOT / "output")
+    dc = _load_deploy_config()
+    subdir = dc.get("subdir", "")
+    output_path = Path(output_dir)
+    if subdir:
+        output_path = output_path / subdir
+
+    changed = get_changed_files_summary(output_path, subdir)
+    return jsonify({
+        "ok": True,
+        "changed_files": changed,
+        "count": len(changed)
+    })
 
 
 @app.route("/api/deploy-prod", methods=["POST"])

@@ -62,6 +62,44 @@ textarea.fi{resize:vertical;min-height:70px}
 .img-preview img{max-width:120px;max-height:80px;border-radius:6px;border:1px solid var(--border);object-fit:cover}
 .img-preview .img-rm{display:inline-block;margin-left:8px;font-size:12px;color:var(--danger);cursor:pointer;text-decoration:none}
 
+/* ========== 未发布横幅 ========== */
+.dirty-banner{background:linear-gradient(135deg,#FFF3CD,#FFE69C);color:#856404;padding:12px 20px;border-radius:8px;margin-bottom:16px;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #FFE69C;animation:fadeIn .3s}
+.dirty-banner .db-text{flex:1}
+.dirty-banner .db-btn{padding:6px 16px;background:var(--primary);color:#FFF;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.dirty-banner .db-btn:hover{background:var(--primary-dark)}
+
+/* ========== 上传进度 ========== */
+.upload-progress{margin-top:8px;padding:10px;background:#F8F6F3;border-radius:6px;font-size:13px;color:#888}
+.upload-progress .up-bar{height:4px;background:#EEE;border-radius:2px;overflow:hidden;margin-top:6px}
+.upload-progress .up-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-dark));border-radius:2px;transition:width .3s}
+
+/* ========== 批量上传 ========== */
+.batch-upload-area{border:2px dashed var(--border);border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:.2s;margin-bottom:16px;background:#FAFAFA}
+.batch-upload-area:hover,.batch-upload-area.dragover{border-color:var(--primary);background:#FDFBF7}
+.batch-upload-area .bu-icon{font-size:48px;margin-bottom:12px}
+.batch-upload-area .bu-text{font-size:15px;color:var(--text);margin-bottom:4px}
+.batch-upload-area .bu-hint{font-size:12px;color:#999}
+.batch-upload-panel{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px}
+.batch-upload-panel .bup-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.batch-upload-panel .bup-header h4{font-size:15px;font-weight:600}
+.batch-upload-item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--border);border-radius:6px;margin-bottom:8px}
+.batch-upload-item img{width:48px;height:48px;object-fit:cover;border-radius:4px;background:#f0f0f0}
+.batch-upload-item .bui-info{flex:1;min-width:0}
+.batch-upload-item .bui-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.batch-upload-item .bui-size{font-size:11px;color:#999}
+.batch-upload-item .bui-status{font-size:12px;font-weight:500}
+.batch-upload-item .bui-status.success{color:var(--success)}
+.batch-upload-item .bui-status.error{color:var(--danger)}
+.batch-upload-item .bui-status.uploading{color:var(--primary)}
+.batch-upload-item .bui-bar{height:3px;background:#EEE;border-radius:2px;overflow:hidden;margin-top:4px}
+.batch-upload-item .bui-bar-fill{height:100%;background:var(--primary);border-radius:2px;transition:width .2s}
+.batch-summary{padding:12px;background:#F8F6F3;border-radius:6px;font-size:13px;margin-top:12px}
+.batch-summary .bs-success{color:var(--success);font-weight:600}
+.batch-summary .bs-error{color:var(--danger);font-weight:600}
+.btn-batch{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#FFF;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.btn-batch:hover{opacity:.9}
+.btn-batch:disabled{opacity:.5;cursor:not-allowed}
+
 /* ========== 桌面布局 ========== */
 #app{display:none;min-height:100vh}
 .topbar{display:none;position:fixed;top:0;left:0;right:0;z-index:200;background:#1E1E1E;color:#FFF;padding:12px 16px;align-items:center;justify-content:space-between}
@@ -192,7 +230,11 @@ tr:hover td{background:#FAFAFA}
   <!-- 侧边栏 -->
   <nav class="sidebar" id="sidebar">
     <div class="sidebar-logo">⚡ Site Admin</div>
-    <div class="sidebar-info"><span id="sUser"></span><div class="role" id="sRole"></div></div>
+    <div class="sidebar-info">
+      <span id="sUser"></span>
+      <div class="role" id="sRole"></div>
+      <div id="envBadge" style="margin-top:6px;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;display:inline-block"></div>
+    </div>
     <div class="sidebar-nav">
       <a class="active" data-page="dashboard">📊 仪表盘</a>
       <div class="sec">内容配置</div>
@@ -204,6 +246,9 @@ tr:hover td{background:#FAFAFA}
       <a data-page="deploy">🚀 生成 & 部署</a>
       <div class="sec" id="adminSec" style="display:none">管理</div>
       <a data-page="users" id="navUsers" style="display:none">👥 用户管理</a>
+      <div class="sec">环境</div>
+      <a id="envSwitchLink" onclick="switchEnv()"></a>
+      <a id="envSiteLink" href="#" target="_blank" style="font-size:12px;color:#666"></a>
     </div>
     <div class="sidebar-footer"><a onclick="doLogout()">退出登录 →</a></div>
   </nav>
@@ -262,79 +307,147 @@ const SALT="qrcode-landing-2026";
 // =================== 状态 ===================
 let currentUser=null,currentConfig=null,currentUsers=null;
 let deployRepo="",deployBranch="gh-pages",deployToken="",imgbbKey="";
-let siteConfig=null;
+let siteConfig=null,isConfigDirty=false,cachedConfig=null;
+
+// =================== 环境识别 ===================
+var currentEnv='production'; // 默认生产环境
+var envConfig={
+  staging:{
+    name:'灰度',
+    icon:'🟢',
+    siteUrl:'https://test2025-start.github.io/dev-tyla-rita-brand-site/',
+    adminUrl:'https://test2025-start.github.io/dev-tyla-rita-brand-site/admin/',
+    repo:'dev-tyla-rita-brand-site'
+  },
+  production:{
+    name:'生产',
+    icon:'🔵',
+    siteUrl:'https://test2025-start.github.io/tyla-rita-brand-site/',
+    adminUrl:'https://test2025-start.github.io/tyla-rita-brand-site/admin/',
+    repo:'tyla-rita-brand-site'
+  }
+};
+// 通过 URL 自动识别环境
+(function(){
+  var host=location.hostname+location.pathname;
+  if(host.indexOf('dev-tyla-rita-brand-site')!==-1){
+    currentEnv='staging';
+  }else{
+    currentEnv='production';
+  }
+})();
 
 // =================== 工具 ===================
 function i18nGet(val,lang){return val&&typeof val==='object'?(val[lang]||val['en']||''):(val||'')}
 function i18nSet(existing,lang,value){if(typeof existing==='object'&&existing!==null){existing[lang]=value;return existing}const o={};o[lang]=value;return o}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
-// =================== 图片上传工具 ===================
+// =================== 图片压缩 & 上传工具 ===================
+var IMG_MAX_WIDTH=1200,IMG_JPEG_QUALITY=0.7,IMG_MAX_SIZE_NO_IMGBB=200*1024;
+
+function compressImage(file,maxWidth,quality){
+  maxWidth=maxWidth||IMG_MAX_WIDTH;quality=quality||IMG_JPEG_QUALITY;
+  return new Promise(function(resolve,reject){
+    var img=new Image();
+    var url=URL.createObjectURL(file);
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      var w=img.width,h=img.height;
+      if(w>maxWidth){h=Math.round(h*maxWidth/w);w=maxWidth;}
+      if(h>maxWidth){w=Math.round(w*maxWidth/h);h=maxWidth;}
+      var canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      canvas.toBlob(function(blob){blob?resolve(blob):reject(new Error('压缩失败'))},file.type==='image/png'?'image/png':'image/jpeg',quality);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('图片加载失败'));};
+    img.src=url;
+  });
+}
+
+function formatFileSize(bytes){
+  if(bytes<1024)return bytes+'B';
+  if(bytes<1024*1024)return (bytes/1024).toFixed(1)+'KB';
+  return (bytes/(1024*1024)).toFixed(1)+'MB';
+}
+
 function imgField(id,label,val){
   const isUrl=val&&(val.startsWith('http')||val.startsWith('data:'));
   return `<div class="img-upload-wrap"><input class="fi" id="${id}" value="${esc(val||'')}" placeholder="${label}" onchange="onImgChange('${id}')"><label class="img-up-btn">📷 上传<input type="file" accept="image/*" onchange="handleUpload(this,'${id}')"></label></div><div class="img-preview${isUrl?' show':''}" id="${id}_preview">${isUrl?('<img src="'+esc(val)+'" alt="preview"><a class="img-rm" onclick="clearImg(\''+id+'\')">移除</a>'):''}</div>`;
 }
+
 function handleUpload(inp,targetId){
-  const f=inp.files[0];if(!f)return;
+  var f=inp.files[0];if(!f)return;
   var preview=$(targetId+'_preview');
-  // 显示上传中状态
-  preview.innerHTML='<div style="text-align:center;padding:12px;color:var(--primary)"><span>⏳ 正在上传...</span><br><span id="'+targetId+'_prog" style="font-size:11px;color:#888"></span></div>';
+  preview.innerHTML='<div class="upload-progress" id="'+targetId+'_prog"><span>⏳ 准备上传...</span><div class="up-bar"><div class="up-fill" style="width:0%"></div></div></div>';
   preview.classList.add('show');
+
   if(imgbbKey){
-    // 方式1：上传到 ImgBB CDN（推荐，支持高清大图）
-    var form=new FormData();
-    form.append('image',f);
-    var xhr=new XMLHttpRequest();
-    xhr.open('POST','https://api.imgbb.com/1/image?key='+imgbbKey);
-    xhr.upload.addEventListener('progress',function(e){
-      if(e.lengthComputable){
-        var pct=Math.round(e.loaded/e.total*100);
-        var pg=$(targetId+'_prog');
-        if(pg)pg.textContent='上传中... '+pct+'%';
-      }
-    });
-    xhr.addEventListener('load',function(){
-      if(xhr.status===200){
-        try{
-          var d=JSON.parse(xhr.responseText);
-          if(d&&d.data&&d.data.url){
-            $(targetId).value=d.data.url;
-            preview.innerHTML='<img src="'+esc(d.data.url)+'" alt="preview"><a class="img-rm" href="javascript:void(0)" onclick="clearImg(\''+targetId+'\')">移除</a>';
-            toast('✅ 图片已上传至图床','success');
-          }else{toast('❌ ImgBB返回数据格式错误','error');preview.innerHTML='';preview.classList.remove('show');}
-        }catch(e){toast('❌ 解析ImgBB响应失败','error');preview.innerHTML='';preview.classList.remove('show');}
-      }else{
-        var errMsg='上传失败';
-        try{var rd=JSON.parse(xhr.responseText);if(rd&&rd.error)errMsg=rd.error.message||rd.error;if(typeof rd==='string'&&rd.includes('error'))errMsg=rd;}catch(e2){}
-        toast('❌ ImgBB上传失败: '+errMsg,'error');
-        preview.innerHTML='';preview.classList.remove('show');
-      }
-    });
-    xhr.addEventListener('error',function(){toast('❌ 网络错误，请检查网络连接','error');preview.innerHTML='';preview.classList.remove('show');});
-    xhr.send(form);
+    // ImgBB CDN 直传（保留原图质量）
+    compressImage(f,99999,0.95).then(function(blob){
+      var form=new FormData();form.append('image',blob||f);
+      var xhr=new XMLHttpRequest();
+      xhr.open('POST','https://api.imgbb.com/1/image?key='+imgbbKey);
+      xhr.upload.addEventListener('progress',function(e){
+        if(e.lengthComputable){
+          var pct=Math.round(e.loaded/e.total*100);
+          var pg=$(targetId+'_prog');
+          if(pg){pg.querySelector('span').textContent='上传中... '+pct+'%';pg.querySelector('.up-fill').style.width=pct+'%';}
+        }
+      });
+      xhr.addEventListener('load',function(){
+        if(xhr.status===200){
+          try{
+            var d=JSON.parse(xhr.responseText);
+            if(d&&d.data&&d.data.url){
+              $(targetId).value=d.data.url;
+              preview.innerHTML='<img src="'+esc(d.data.url)+'" alt="preview"><a class="img-rm" href="javascript:void(0)" onclick="clearImg(\''+targetId+'\')">移除</a>';
+              toast('✅ 图片已上传至图床','success');markDirty();
+            }else{toast('❌ ImgBB返回数据格式错误','error');preview.innerHTML='';preview.classList.remove('show');}
+          }catch(e){toast('❌ 解析ImgBB响应失败','error');preview.innerHTML='';preview.classList.remove('show');}
+        }else{
+          var errMsg='上传失败';
+          try{var rd=JSON.parse(xhr.responseText);if(rd&&rd.error)errMsg=rd.error.message||rd.error;}catch(e2){}
+          toast('❌ ImgBB上传失败: '+errMsg,'error');
+          preview.innerHTML='';preview.classList.remove('show');
+        }
+      });
+      xhr.addEventListener('error',function(){toast('❌ 网络错误，请检查网络连接','error');preview.innerHTML='';preview.classList.remove('show');});
+      xhr.send(form);
+    }).catch(function(e){toast('❌ '+e.message,'error');preview.innerHTML='';preview.classList.remove('show');});
   }else{
-    // 方式2：无ImgBB Key时，使用本地base64（限制200KB）
-    if(f.size>200*1024){
-      toast('⚠️ 未配置ImgBB Key，大图建议先压缩到200KB以下，或在部署设置中添加ImgBB Key','error',5000);
-    }
-    if(f.size>5*1024*1024){
-      toast('❌ 图片超过5MB且无ImgBB Key，无法上传','error');preview.innerHTML='';preview.classList.remove('show');return;
-    }
-    var r=new FileReader();
-    r.onload=function(){
-      var d=r.result;
-      if(d.length>5*1024*1024){
-        toast('❌ 图片太大！请使用ImgBB Key上传高清图片（单张最大32MB）','error');preview.innerHTML='';preview.classList.remove('show');return;
+    // 无 ImgBB Key → 压缩后 base64 内联
+    var pg=$(targetId+'_prog');
+    if(pg)pg.querySelector('span').textContent='⏳ 正在压缩图片...';
+    compressImage(f,IMG_MAX_WIDTH,IMG_JPEG_QUALITY).then(function(blob){
+      if(blob.size>IMG_MAX_SIZE_NO_IMGBB){
+        toast('⚠️ 压缩后仍有'+formatFileSize(blob.size)+'，建议配置ImgBB Key上传高清图片','info');
       }
-      $(targetId).value=d;
-      preview.innerHTML='<img src="'+esc(d)+'" alt="preview"><a class="img-rm" href="javascript:void(0)" onclick="clearImg(\''+targetId+'\')">移除</a>';
-      toast('✅ 图片已保存（本地模式，建议配置ImgBB Key）','info');
-    };
-    r.readAsDataURL(f);
+      if(blob.size>5*1024*1024){
+        toast('❌ 图片超过5MB，无法使用本地模式','error');preview.innerHTML='';preview.classList.remove('show');return;
+      }
+      if(pg){pg.querySelector('span').textContent='⏳ 正在保存...';pg.querySelector('.up-fill').style.width='80%';}
+      var r=new FileReader();
+      r.onload=function(){
+        $(targetId).value=r.result;
+        preview.innerHTML='<img src="'+esc(r.result)+'" alt="preview"><a class="img-rm" href="javascript:void(0)" onclick="clearImg(\''+targetId+'\')">移除</a>';
+        toast('✅ 图片已保存（本地模式，'+formatFileSize(blob.size)+'）','success');markDirty();
+      };
+      r.readAsDataURL(blob);
+    }).catch(function(e){
+      // 压缩失败时回退到原图
+      if(f.size>5*1024*1024){toast('❌ 图片过大且压缩失败','error');preview.innerHTML='';preview.classList.remove('show');return;}
+      var r2=new FileReader();
+      r2.onload=function(){
+        $(targetId).value=r2.result;
+        preview.innerHTML='<img src="'+esc(r2.result)+'" alt="preview"><a class="img-rm" href="javascript:void(0)" onclick="clearImg(\''+targetId+'\')">移除</a>';
+        toast('✅ 图片已保存（未压缩，'+formatFileSize(f.size)+'）','info');markDirty();
+      };
+      r2.readAsDataURL(f);
+    });
   }
 }
+
 function onImgChange(id){
-  // 手动粘贴URL时，实时更新预览
   var val=$(id).value.trim();
   var preview=$(id+'_preview');
   if(val&&(val.startsWith('http')||val.startsWith('data:'))){
@@ -344,7 +457,265 @@ function onImgChange(id){
     preview.innerHTML='';preview.classList.remove('show');
   }
 }
-function clearImg(id){$(id).value='';const p=$(id+'_preview');p.innerHTML='';p.classList.remove('show')}
+function clearImg(id){$(id).value='';const p=$(id+'_preview');p.innerHTML='';p.classList.remove('show');markDirty()}
+
+// =================== 批量上传系统 ===================
+var batchUploadQueue=[];var batchUploadActive=0;var batchUploadMaxConcurrent=5;var batchUploadCancelled=false;
+
+function renderBatchUploadArea(callbackId){
+  return `<div class="batch-upload-area" id="batchArea_${callbackId}" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleBatchDrop(event,'${callbackId}')" onclick="document.getElementById('batchInput_${callbackId}').click()">
+    <div class="bu-icon">📸</div>
+    <div class="bu-text">点击或拖拽图片到这里批量上传</div>
+    <div class="bu-hint">支持 JPG/PNG/GIF/WebP，最多同时上传 20 张</div>
+    <input type="file" id="batchInput_${callbackId}" accept="image/*" multiple style="display:none" onchange="handleBatchSelect(this,'${callbackId}')">
+  </div><div id="batchPanel_${callbackId}"></div>`;
+}
+
+function handleBatchDrop(e,callbackId){
+  e.preventDefault();e.stopPropagation();
+  var area=$('batchArea_'+callbackId);
+  if(area)area.classList.remove('dragover');
+  var files=Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/'));
+  if(files.length)startBatchUpload(files,callbackId);
+}
+
+function handleBatchSelect(inp,callbackId){
+  var files=Array.from(inp.files).filter(f=>f.type.startsWith('image/'));
+  if(files.length)startBatchUpload(files,callbackId);
+  inp.value='';
+}
+
+function startBatchUpload(files,callbackId){
+  if(files.length>20){toast('❌ 最多同时上传20张图片','error');return;}
+  // 显示当前上传模式
+  if(imgbbKey&&imgbbKey.trim()){
+    console.log('批量上传模式: ImgBB CDN (Key: '+imgbbKey.trim().substring(0,8)+'...)');
+  }else{
+    console.log('批量上传模式: base64 本地模式（无 ImgBB Key）');
+    toast('ℹ️ 使用本地模式上传（建议配置 ImgBB Key 上传高清图片）','info');
+  }
+  batchUploadCancelled=false;
+  batchUploadQueue=files.map((f,i)=>({file:f,id:i,status:'pending',progress:0,url:'',error:''}));
+  batchUploadActive=0;
+  renderBatchPanel(callbackId);
+  processBatchQueue(callbackId);
+}
+
+function renderBatchPanel(callbackId){
+  var panel=$('batchPanel_'+callbackId);
+  if(!panel)return;
+  var html='<div class="batch-upload-panel"><div class="bup-header"><h4>📸 批量上传 ('+batchUploadQueue.length+' 张)</h4>';
+  html+='<button class="btn btn-o btn-sm" onclick="cancelBatchUpload()">取消</button></div>';
+  batchUploadQueue.forEach(function(item){
+    var statusClass=item.status==='success'?'success':item.status==='error'?'error':item.status==='uploading'?'uploading':'';
+    var statusText=item.status==='pending'?'等待中':item.status==='uploading'?'上传中 '+item.progress+'%':item.status==='success'?'✅ 成功':item.status==='error'?'❌ '+item.error:'';
+    html+='<div class="batch-upload-item">';
+    if(item.url)html+='<img src="'+esc(item.url)+'" alt="preview">';
+    else html+='<div style="width:48px;height:48px;background:#f0f0f0;border-radius:4px;display:flex;align-items:center;justify-content:center">📷</div>';
+    html+='<div class="bui-info"><div class="bui-name">'+esc(item.file.name)+'</div><div class="bui-size">'+formatFileSize(item.file.size)+'</div>';
+    if(item.status==='uploading')html+='<div class="bui-bar"><div class="bui-bar-fill" style="width:'+item.progress+'%"></div></div>';
+    html+='</div><div class="bui-status '+statusClass+'">'+statusText+'</div>';
+    if(item.status==='error')html+='<button class="btn btn-o btn-sm" onclick="retryBatchItem('+item.id+','+callbackId+')">重试</button>';
+    html+='</div>';
+  });
+  var successCount=batchUploadQueue.filter(i=>i.status==='success').length;
+  var errorCount=batchUploadQueue.filter(i=>i.status==='error').length;
+  var doneCount=successCount+errorCount;
+  if(doneCount===batchUploadQueue.length){
+    html+='<div class="batch-summary">上传完成：<span class="bs-success">成功 '+successCount+' 张</span>';
+    if(errorCount)html+='，<span class="bs-error">失败 '+errorCount+' 张</span>';
+    html+='</div>';
+    if(successCount>0){
+      html+='<div style="margin-top:12px"><button class="btn btn-p" onclick="showBatchProductCreator()">🛍️ 从已上传图片批量创建产品</button></div>';
+    }
+  }
+  html+='</div>';
+  panel.innerHTML=html;
+}
+
+function processBatchQueue(callbackId){
+  if(batchUploadCancelled)return;
+  while(batchUploadActive<batchUploadMaxConcurrent){
+    var next=batchUploadQueue.find(i=>i.status==='pending');
+    if(!next)break;
+    next.status='uploading';
+    batchUploadActive++;
+    uploadBatchItem(next,callbackId);
+  }
+  renderBatchPanel(callbackId);
+}
+
+function uploadBatchItem(item,callbackId){
+  var file=item.file;
+  var doUpload=function(blob){
+    var useBlob=blob||file;
+    // 有 ImgBB Key 时直传 CDN
+    if(imgbbKey&&imgbbKey.trim()){
+      var form=new FormData();form.append('image',useBlob);
+      var xhr=new XMLHttpRequest();
+      xhr.open('POST','https://api.imgbb.com/1/image?key='+imgbbKey.trim());
+      xhr.upload.addEventListener('progress',function(e){
+        if(e.lengthComputable){item.progress=Math.round(e.loaded/e.total*100);renderBatchPanel(callbackId);}
+      });
+      xhr.addEventListener('load',function(){
+        if(xhr.status===200){
+          try{var d=JSON.parse(xhr.responseText);if(d&&d.data&&d.data.url){item.url=d.data.url;item.status='success';}else{item.status='error';item.error='格式错误';}}catch(e){item.status='error';item.error='解析失败';}
+          batchUploadActive--;renderBatchPanel(callbackId);processBatchQueue(callbackId);
+        }else if(xhr.status===400||xhr.status===403){
+          // ImgBB Key 无效，自动降级到 base64
+          console.warn('ImgBB 上传失败(HTTP '+xhr.status+')，自动降级到 base64 模式');
+          var r=new FileReader();
+          r.onload=function(){item.url=r.result;item.status='success';item.isBase64=true;batchUploadActive--;renderBatchPanel(callbackId);processBatchQueue(callbackId);};
+          r.onerror=function(){item.status='error';item.error='降级也失败了';batchUploadActive--;renderBatchPanel(callbackId);processBatchQueue(callbackId);};
+          r.readAsDataURL(useBlob);
+        }else{item.status='error';item.error='HTTP '+xhr.status;batchUploadActive--;renderBatchPanel(callbackId);processBatchQueue(callbackId);}
+      });
+      xhr.addEventListener('error',function(){item.status='error';item.error='网络错误';batchUploadActive--;renderBatchPanel(callbackId);processBatchQueue(callbackId);});
+      xhr.send(form);
+    }else{
+      // 无 ImgBB Key → 压缩后 base64 内联
+      var r=new FileReader();
+      r.onload=function(){
+        item.url=r.result;item.status='success';item.isBase64=true;
+        batchUploadActive--;renderBatchPanel(callbackId);processBatchQueue(callbackId);
+      };
+      r.onerror=function(){item.status='error';item.error='读取失败';batchUploadActive--;renderBatchPanel(callbackId);processBatchQueue(callbackId);};
+      r.readAsDataURL(useBlob);
+    }
+  };
+  compressImage(file,IMG_MAX_WIDTH,IMG_JPEG_QUALITY).then(doUpload).catch(function(){doUpload(file);});
+}
+
+function retryBatchItem(id,callbackId){
+  var item=batchUploadQueue.find(i=>i.id===id);
+  if(item){item.status='pending';item.progress=0;item.error='';processBatchQueue(callbackId);}
+}
+
+function cancelBatchUpload(){
+  batchUploadCancelled=true;
+  batchUploadQueue.forEach(function(i){if(i.status==='pending')i.status='cancelled';});
+}
+
+function getBatchUploadedUrls(){
+  return batchUploadQueue.filter(i=>i.status==='success'&&i.url).map(i=>i.url);
+}
+
+// =================== 批量创建产品 ===================
+function showBatchProductCreator(){
+  var urls=getBatchUploadedUrls();
+  if(!urls.length){toast('❌ 没有已上传的图片','error');return;}
+  var cfg=currentConfig||{};
+  var cats=(cfg.productCategories||[]).map(c=>i18nGet(c,'zh')||i18nGet(c,'en'));
+  var catOptions=cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+
+  var html='<div class="card" id="batchProductCreator"><div class="card-title">🛍️ 批量创建产品 ('+urls.length+' 张图片)</div>';
+  html+='<p style="font-size:13px;color:#888;margin-bottom:16px">为每张图片填写产品信息，然后点击"批量添加"。</p>';
+
+  urls.forEach(function(url,i){
+    html+='<div style="display:flex;gap:12px;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;align-items:start">';
+    html+='<img src="'+esc(url)+'" style="width:80px;height:80px;object-fit:cover;border-radius:6px;background:#f0f0f0">';
+    html+='<div style="flex:1">';
+    html+='<div class="fr"><div class="fg"><div class="lh">EN</div><input class="fi bpc-name-en" placeholder="Product name (EN)" required></div><div class="fg"><div class="lh">ZH</div><input class="fi bpc-name-zh" placeholder="产品名称（中文）"></div></div>';
+    html+='<div class="fr"><div class="fg"><select class="fi bpc-cat" style="margin-top:4px">'+catOptions+'</select></div><div class="fg"><input class="fi bpc-price" placeholder="价格 如 $29.00" style="margin-top:4px"></div></div>';
+    html+='<input type="hidden" class="bpc-image" value="'+esc(url)+'">';
+    html+='</div></div>';
+  });
+
+  html+='<div style="margin-top:16px;display:flex;gap:12px">';
+  html+='<button class="btn btn-p" onclick="batchCreateProducts()">✅ 批量添加到产品列表</button>';
+  html+='<button class="btn btn-o" onclick="document.getElementById(\'batchProductCreator\').remove()">取消</button>';
+  html+='</div></div>';
+
+  var existing=$('batchProductCreator');
+  if(existing)existing.remove();
+  var container=document.createElement('div');
+  container.innerHTML=html;
+  $('pageContainer').appendChild(container);
+  container.scrollIntoView({behavior:'smooth'});
+}
+
+function batchCreateProducts(){
+  var creator=$('batchProductCreator');
+  if(!creator)return;
+  var items=creator.querySelectorAll('[style*="border:1px solid"]');
+  var count=0;
+  items.forEach(function(item){
+    var nameEn=item.querySelector('.bpc-name-en').value.trim();
+    var nameZh=item.querySelector('.bpc-name-zh').value.trim();
+    var cat=item.querySelector('.bpc-cat').value;
+    var price=item.querySelector('.bpc-price').value.trim();
+    var image=item.querySelector('.bpc-image').value;
+    if(!nameEn&&!nameZh)return; // 跳过没有名称的
+    var p={
+      name:{},
+      category:{},
+      price:price,
+      image:image,
+      description:{}
+    };
+    if(nameEn)p.name.en=nameEn;
+    if(nameZh)p.name.zh=nameZh;
+    if(cat){p.category.en=cat;p.category.zh=cat;}
+    (currentConfig.products=currentConfig.products||[]).push(p);
+    count++;
+  });
+  if(count>0){
+    saveConfig();
+    renderProducts();
+    toast('✅ 成功添加 '+count+' 个产品','success');
+    creator.remove();
+  }else{
+    toast('❌ 请至少填写一个产品的名称','error');
+  }
+}
+
+// =================== 环境切换 ===================
+function initEnvUI(){
+  var env=envConfig[currentEnv];
+  var otherEnv=currentEnv==='staging'?'production':'staging';
+  var other=envConfig[otherEnv];
+  // 环境标识
+  var badge=$('envBadge');
+  if(badge){
+    badge.textContent=env.icon+' '+env.name+'环境';
+    badge.style.background=currentEnv==='staging'?'#E8F8F5':'#EBF5FB';
+    badge.style.color=currentEnv==='staging'?'#1E8449':'#2980B9';
+  }
+  // 切换链接
+  var switchLink=$('envSwitchLink');
+  if(switchLink){
+    switchLink.textContent='🔗 切换到'+other.name+'环境';
+    switchLink.href=other.adminUrl;
+  }
+  // 网站链接
+  var siteLink=$('envSiteLink');
+  if(siteLink){
+    siteLink.textContent='🌐 访问'+env.name+'网站';
+    siteLink.href=env.siteUrl;
+  }
+}
+
+function switchEnv(){
+  var otherEnv=currentEnv==='staging'?'production':'staging';
+  var other=envConfig[otherEnv];
+  window.location.href=other.adminUrl;
+}
+
+// =================== 配置脏标记 & 横幅 ===================
+function markDirty(){isConfigDirty=true;updateDirtyBanner()}
+function clearDirty(){isConfigDirty=false;updateDirtyBanner()}
+function updateDirtyBanner(){
+  var banner=$('dirtyBanner');
+  if(!banner)return;
+  if(isConfigDirty&&currentUser){
+    banner.style.display='flex';
+  }else{
+    banner.style.display='none';
+  }
+}
+function renderDirtyBanner(){
+  return isConfigDirty?'<div id="dirtyBanner" class="dirty-banner"><span class="db-text">⚠️ 配置未发布到线上，修改后请点击"一键发布"同步</span><button class="db-btn" onclick="showPage(\'deploy\');qsa(\'.sidebar-nav a.active\')[0]?.classList.remove(\'active\');document.querySelector(\'[data-page=deploy]\').classList.add(\'active\')">去发布</button></div>':'';
+}
 
 // =================== 存储 ===================
 function saveLocal(k,v){try{localStorage.setItem('qrc_'+k,JSON.stringify(v))}catch(e){}}
@@ -367,7 +738,7 @@ async function doLogin(){
       $('sUser').textContent=u;$('sRole').textContent=users[u].role;
       $('tbUser').textContent=u;
       if(users[u].role==='admin'){$('adminSec').style.display='block';$('navUsers').style.display='block'}
-      loadConfig();initNav();showPage('dashboard');renderDeployLog();
+      initEnvUI();loadConfig();initNav();showPage('dashboard');renderDeployLog();
     }else{
       showAlert('loginAlert','用户名或密码错误','e');
       $('loginPass').value='';$('loginPass').focus();
@@ -395,22 +766,14 @@ function initNav(){
 }
 
 async function loadConfig(){
-  // 优先从GitHub raw获取（绕过CDN缓存），fallback到相对路径
+  // 检查缓存
+  if(cachedConfig){siteConfig=cachedConfig;currentConfig=JSON.parse(JSON.stringify(cachedConfig));return;}
+  // 仅使用相对路径，移除 GitHub raw fallback
   var cfgUrl='../config.js?t='+Date.now();
   var loaded=false;
   try{var r=await fetch(cfgUrl);if(r.ok){var t=await r.text();var m=t.match(/SITE_CONFIG\s*=\s*([\s\S]*?);/);if(m){siteConfig=JSON.parse(m[1]);loaded=true}}}catch(e){}
-  // 如果解析失败，尝试直接获取GitHub raw（用于admin页面自身）
-  if(!loaded){
-    try{
-      var repoM=location.hostname.match(/^([^\.]+)\.github\.io/);
-      if(repoM){
-        var rawUrl='https://raw.githubusercontent.com/'+repoM[1]+'/'+location.pathname.match(/\/([^\/]+)\//)[1]+'/gh-pages/config.js?t='+Date.now();
-        var r2=await fetch(rawUrl);
-        if(r2.ok){var t2=await r2.text();var m2=t2.match(/SITE_CONFIG\s*=\s*([\s\S]*?);/);if(m2){siteConfig=JSON.parse(m2[1]);loaded=true}}
-      }
-    }catch(e2){}
-  }
   if(!loaded)siteConfig=JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  cachedConfig=JSON.parse(JSON.stringify(siteConfig));
   currentConfig=JSON.parse(JSON.stringify(siteConfig||DEFAULT_CONFIG));
   const du=loadLocal('deploy');if(du){deployRepo=du.repo||'';deployBranch=du.branch||'gh-pages';deployToken=du.token||'';imgbbKey=du.imgbbKey||''}
   currentUsers=loadLocal('users')||DEFAULT_USERS;
@@ -444,9 +807,9 @@ function calcProgress(){
 
 // =================== 页面渲染 ===================
 function showPage(name){
-  $('pageContainer').innerHTML='';$('mainAlert').className='alert';
+  $('pageContainer').innerHTML=renderDirtyBanner();$('mainAlert').className='alert';
   switch(name){
-    case 'dashboard':renderDashboard();renderDeployLog();break;
+    case 'dashboard':renderDashboard();setTimeout(renderDeployLog,100);break;
     case 'brand':renderBrand();break;
     case 'products':renderProducts();break;
     case 'pages':renderPages();break;
@@ -612,6 +975,10 @@ function renderProducts(){
     <div class="card"><div class="card-title">产品列表 (${p.length})</div>
       ${p.length?`<table><thead><tr><th>#</th><th>名称</th><th>分类</th><th>价格</th><th>图片</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">📦 暂无产品，请在下方添加</div>'}
     </div>
+    <div class="card"><div class="card-title">📸 批量上传产品图片</div>
+      <p style="font-size:13px;color:#888;margin-bottom:12px">批量上传图片后，可在添加产品时选择已上传的图片。</p>
+      ${renderBatchUploadArea('products')}
+    </div>
     <form onsubmit="addProduct(event)" style="margin:0">
     <div class="card"><div class="card-title">＋ 添加产品</div>
       <div class="fr"><div class="fg"><div class="lh">EN</div><label>名称</label><input class="fi" id="new_pname_en" placeholder="English" required></div><div class="fg"><div class="lh">ZH</div><label>中文名</label><input class="fi" id="new_pname_zh" placeholder="中文"></div></div>
@@ -753,8 +1120,14 @@ function saveContact(e){e.preventDefault();
 
 // ===== 部署 =====
 function renderDeploy(){
+  var env=envConfig[currentEnv];
+  var isStaging=currentEnv==='staging';
   $('pageContainer').innerHTML=`
     <h1 class="page-title">🚀 生成 & 部署</h1>
+    <div class="card" style="background:${isStaging?'#E8F8F5':'#EBF5FB'};border-color:${isStaging?'#27AE60':'#3498DB'}">
+      <div style="font-size:15px;font-weight:600">${env.icon} 当前环境：${env.name}环境</div>
+      <div style="font-size:13px;color:#888;margin-top:4px">网站：${env.siteUrl}</div>
+    </div>
     <form onsubmit="saveDeploy(event)" style="margin:0">
     <div class="card"><div class="card-title">📦 GitHub Pages 部署设置</div>
       <div class="fg"><label>仓库 URL</label><input class="fi" id="depo_repo" value="${esc(deployRepo)}" placeholder="https://github.com/用户名/仓库名.git"></div>
@@ -764,11 +1137,11 @@ function renderDeploy(){
       <p style="font-size:12px;color:#888;margin-top:4px"><a href="javascript:void(0)" onclick="alert('ImgBB免费图床申请方法：\n1. 打开 https://api.imgbb.com/\n2. 点击 \"Sign in\" 或 \"Registration\"\n3. 注册/登录后访问 https://api.imgbb.com/1/image?key=\n4. 或直接访问 https://imgbb.com/upload\n5. 登录后在 https://api.imgbb.com/ 获取您的API Key\n\n免费额度：10GB存储空间，单张最大32MB，支持JPG/PNG/GIF/WebP等格式。\n\n如果没有ImgBB Key，系统会改用本地base64存储（适合小图片）')">📖 如何获取免费 ImgBB Key？</a></p></div>
       <button type="submit" class="btn btn-p btn-sm">💾 保存部署设置</button>
     </div></form>
-    <div class="card"><div class="card-title">⚡ 一键生成</div>
-      <p style="font-size:13px;color:#888;margin-bottom:12px">所有配置保存后，点击下方按钮。首次部署需要填写上方 GitHub 信息。</p>
+    <div class="card"><div class="card-title">⚡ 部署操作</div>
+      <p style="font-size:13px;color:#888;margin-bottom:12px">所有配置保存后，点击下方按钮。</p>
       <div class="depoly-actions">
         <button class="btn btn-p" onclick="generateSite(false)">📁 仅下载 config.js</button>
-        <button class="btn btn-s" onclick="generateSite(true)">🚀 一键发布到线上</button>
+        <button class="btn btn-s" onclick="generateSite(true)">🚀 部署到${env.name}环境</button>
       </div>
       <div class="status" id="genStatus"></div>
     </div>`;
@@ -778,6 +1151,13 @@ function saveDeploy(e){e.preventDefault();deployRepo=$('depo_repo').value;deploy
 
 // ===== 生成 & 部署 =====
 async function generateSite(deploy){
+  if(deploy){
+    // 发布前确认对话框
+    const brand=i18nGet(currentConfig?.brand?.name)||'未配置';
+    const products=(currentConfig?.products||[]).length;
+    const msg=`即将发布到线上\n\n品牌: ${brand}\n产品数: ${products} 个\n\n确认发布吗？`;
+    if(!confirm(msg)){return;}
+  }
   const s=$('genStatus');
   if(!s)s.innerHTML='<span style="color:#888">⏳ 正在处理...</span>';
   else{s.innerHTML='<span style="color:#888">⏳ 正在生成 config.js...</span>';}
@@ -819,6 +1199,7 @@ async function generateSite(deploy){
       var forceUrl=siteUrl+'?t='+Date.now();
       if(s)s.innerHTML=`<span class="s-s">✅ 发布成功！</span><br>🌐 <a href="${forceUrl}" target="_blank">🔄 立即访问网站</a><br>🔧 <a href="${forceUrl}admin/" target="_blank">管理后台</a><br><span style="color:#888">⚡ 使用新配置文件 <code>${cfgFile}</code>，完全绕过CDN缓存</span>`;
       toast('🎉 网站发布成功！','success');
+      clearDirty();
   }catch(e){
     var errMsg=e.message||'未知错误';
     if(errMsg.includes('timeout')||errMsg.includes('aborted')){errMsg='上传超时！文件太大，建议减少图片数量或尺寸后重试。单个base64图片建议不超过200KB。';}
@@ -909,7 +1290,7 @@ async function updateUserPass(e){e.preventDefault();
 }
 function deleteUser(name){if(!confirm('确认删除用户 '+name+'？'))return;delete currentUsers[name];saveLocal('users',currentUsers);renderUsers();toast(name+' 已删除','info')}
 
-function saveConfig(){localStorage.setItem('qrc_config',JSON.stringify(currentConfig));}
+function saveConfig(){localStorage.setItem('qrc_config',JSON.stringify(currentConfig));markDirty()}
 
 // ===== 部署日志 =====
 const MAX_LOG=50; // 最多保留50条
@@ -1012,8 +1393,7 @@ function downloadQR(){
   localStorage.removeItem('qrc_user'); // 清理旧session，强制要求重新登录
   currentUsers=loadLocal('users')||DEFAULT_USERS;
   const du=loadLocal('deploy');if(du){deployRepo=du.repo||'';deployBranch=du.branch||'gh-pages';deployToken=du.token||'';imgbbKey=du.imgbbKey||''}
-  try{const r=await fetch('../config.js?t='+Date.now());if(r.ok){const t=await r.text();const m=t.match(/SITE_CONFIG\s*=\s*([\s\S]*?);/);if(m)siteConfig=JSON.parse(m[1])}}catch(e){siteConfig=JSON.parse(JSON.stringify(DEFAULT_CONFIG))}
-  currentConfig=JSON.parse(JSON.stringify(siteConfig||DEFAULT_CONFIG));
+  // 启动时不加载 config.js，登录后按需加载
   $('loginUser').focus();
   $('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 })();
