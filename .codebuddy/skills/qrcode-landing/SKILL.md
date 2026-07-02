@@ -5,6 +5,51 @@ description: QRCode 营销网站生成与部署技能。当用户需要配置品
 
 # QRCode 营销网站生成
 
+## 🔴 强制铁律（开工必读！）
+
+> **AI 在处理 qrcode-landing 任何任务前，必须先读这两个文档：**
+>
+> 1. **主蓝图**: `qrcode_landing/PROJECT_BLUEPRINT.md`
+> 2. **本 SKILL.md** 全文
+>
+> **不读文档直接操作 = 违规！会导致生产事故！**
+
+### 铁律1：PROD 部署必须人工确认
+
+任何影响 PROD 线上的操作，必须等待用户明确回复"确认"才能执行：
+
+| 必须确认的操作 | 风险等级 |
+|---------------|---------|
+| 修改 `output/test_site/` 下任何文件 | 🔴 高 |
+| `git push` 到 `tyla-rita-brand-site` 仓库 | 🔴 致命 |
+| `git push --force` 到 `gh-pages` 分支 | 🔴 致命 |
+| 调用 `generateSite(true)` 发布到线上 | 🔴 致命 |
+| 运行 `sync_dev_to_prod.py` 推送脚本 | 🔴 致命 |
+| 覆盖 `config.live.js` | 🔴 致命 |
+
+### 铁律2：环境判断自检
+
+操作前必须自问并显示给用户：
+
+```
+□ 这是 DEV 还是 PROD？
+□ 目标仓库地址是什么？
+□ 读取的是哪个配置文件？
+   - DEV → admin/_data/current_config_dev.json
+   - PROD → admin/_data/current_config_prod.json
+□ 这个操作会影响线上吗？
+```
+
+### 铁律3：三大仓库绝不混淆
+
+| 仓库 | 分支 | 用途 | 危险等级 |
+|------|------|------|---------|
+| `Test2025-start/py-test` | `qrcode-landing-test` | 源码 | 🟡 低 |
+| `Test2025-start/tyla-rita-brand-site` | `gh-pages` | **PROD 客户访问** | 🔴 致命 |
+| `Test2025-start/dev-tyla-rita-brand-site` | `main` | DEV 测试 | 🟠 中 |
+
+---
+
 ## 概述
 
 本技能用于创建和维护基于 QRCode 的营销落地页网站。网站采用全球评分第一的 **Mejuri** 轻奢风格，通过 `config.live.js` 配置文件驱动，支持中英文双语切换。
