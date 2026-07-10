@@ -24,7 +24,8 @@ from admin.auth import (
     init_default_admin, authenticate, login_required, admin_required,
     get_all_users, create_user, update_user, delete_user
 )
-from shared.deploy import deploy_to_github, get_output_dir, get_changed_files_summary
+from shared.deploy import deploy_to_github, get_output_dir, get_changed_files_summary, deploy as deploy_site
+from shared.env_registry import get_env, is_valid_env, list_envs, RegistryError
 
 # ---- 日志配置 ----
 logging.basicConfig(
@@ -43,15 +44,12 @@ PROJECT_ROOT = Path(__file__).parent.parent.parent
 DATA_DIR = Path(__file__).parent / "_data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-# 分环境配置文件
-CONFIG_FILE_DEV = DATA_DIR / "current_config_dev.json"
-CONFIG_FILE_PROD = DATA_DIR / "current_config.json"
-
-# 部署配置（分环境）
+# 部署配置目录（token 文件 .deploy_config_*.json 所在）
 DEPLOY_CONFIG_DIR = DATA_DIR / "deploy"
 DEPLOY_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-DEPLOY_CONFIG_DEV = DEPLOY_CONFIG_DIR / ".deploy_config_dev.json"
-DEPLOY_CONFIG_PROD = DEPLOY_CONFIG_DIR / ".deploy_config_prod.json"
+
+# 环境元数据（config 文件名、仓库 URL、分支、输出目录）从 env_registry.json 读取，
+# 不再硬编码 CONFIG_FILE_DEV/PROD 或 DEPLOY_CONFIG_DEV/PROD。见 shared.env_registry。
 
 # 审计日志
 AUDIT_LOG_FILE = DATA_DIR / "audit.log"
@@ -66,13 +64,15 @@ init_default_admin()
 # ---- 工具函数 ----
 
 def _get_config_path() -> Path:
-    """根据当前环境返回配置文件路径"""
-    return CONFIG_FILE_DEV if CURRENT_ENV["env"] == "dev" else CONFIG_FILE_PROD
+    """根据当前环境返回配置文件路径（文件名从环境注册表读取）。"""
+    env_entry = get_env(CURRENT_ENV["env"])
+    return DATA_DIR / env_entry["config_file"]
 
 
 def _get_deploy_config_path() -> Path:
-    """根据当前环境返回部署配置文件路径"""
-    return DEPLOY_CONFIG_DEV if CURRENT_ENV["env"] == "dev" else DEPLOY_CONFIG_PROD
+    """根据当前环境返回部署配置文件路径（文件名从环境注册表读取）。"""
+    env_entry = get_env(CURRENT_ENV["env"])
+    return DEPLOY_CONFIG_DIR / env_entry["deploy_config_file"]
 
 
 def _audit_log(action: str, details: str = ""):
@@ -138,11 +138,26 @@ def _decrypt_token(encrypted: str) -> str:
 
 def _load_config() -> dict:
     config_path = _get_config_path()
+    env = CURRENT_ENV["env"]
     if config_path.exists():
         try:
             return json.loads(config_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as e:
-            logger.error("配置文件解析失败: %s", e)
+            if env == "prod":
+                # PROD 永不回退 DEFAULT_CONFIG：损坏即显式报错，不静默覆盖线上
+                raise RuntimeError(
+                    f"PROD 配置文件损坏，拒绝回退默认值：{config_path}（{e}）"
+                ) from e
+            logger.error("配置文件解析失败，DEV 回退默认值: %s", e)
+            return core.get_default_config()
+    # 文件不存在
+    if env == "prod":
+        # PROD 永不回退 DEFAULT_CONFIG：缺失即显式报错
+        # （防止 "Your Brand" 默认值被部署覆盖线上 "LUXE Jewelry"）
+        raise RuntimeError(
+            f"PROD 配置文件缺失，拒绝回退默认值：{config_path}（须先创建 current_config_prod.json）"
+        )
+    logger.warning("DEV 配置文件缺失，回退默认值: %s", config_path)
     return core.get_default_config()
 
 
@@ -191,13 +206,10 @@ def _load_deploy_config() -> dict:
             return raw
         except json.JSONDecodeError:
             pass
-    # DEV 默认配置
-    if CURRENT_ENV["env"] == "dev":
-        return {"repo_url": "https://github.com/Test2025-start/dev-tyla-rita-brand-site.git",
-                "branch": "main", "token": "", "subdir": ""}
-    # PROD 默认配置
-    return {"repo_url": "https://github.com/Test2025-start/tyla-rita-brand-site.git",
-            "branch": "gh-pages", "token": "", "subdir": ""}
+    # 回退：从环境注册表取 repo_url/branch（token 为空，需用户在后台填入）
+    env_entry = get_env(CURRENT_ENV["env"])
+    return {"repo_url": env_entry["repo_url"],
+            "branch": env_entry["branch"], "token": "", "subdir": ""}
 
 
 def _save_deploy_config(cfg: dict):
@@ -228,8 +240,8 @@ def api_env_switch():
     """切换 DEV/PROD 环境"""
     data = request.get_json() or {}
     new_env = data.get("env", "")
-    if new_env not in ("dev", "prod"):
-        return jsonify({"ok": False, "error": "无效环境，请选择 dev 或 prod"}), 400
+    if not is_valid_env(new_env):
+        return jsonify({"ok": False, "error": f"无效环境，请选择 {list_envs()}"}), 400
     old_env = CURRENT_ENV["env"]
     CURRENT_ENV["env"] = new_env
     _audit_log("env_switch", f"{old_env} → {new_env}")
@@ -686,18 +698,18 @@ def api_generate():
     }
 
     if deploy:
-        deploy_ok, deploy_msg, deploy_url = deploy_to_github(
-            output_path, dc.get("repo_url", ""), dc.get("token", ""),
-            dc.get("branch", "gh-pages"), subdir,
-            commit_message=f"Deploy: site update [{CURRENT_ENV['env']}]"
+        confirm_prod = data.get("confirm_prod", False)
+        deploy_ok, deploy_msg = deploy_site(
+            CURRENT_ENV["env"], confirm=confirm_prod, output_dir=str(output_path)
         )
         if not deploy_ok:
             return jsonify({"ok": False, "errors": [f"部署失败: {deploy_msg}"]}), 500
 
+        deploy_url = get_env(CURRENT_ENV["env"]).get("site_url", "")
         result["deployed"] = True
         result["branch"] = dc.get("branch", "gh-pages")
         result["deploy_url"] = deploy_url
-        _audit_log("deploy", f"部署到 {CURRENT_ENV['env']}: {deploy_url}")
+        _audit_log("deploy", f"部署到 {CURRENT_ENV['env']}: {deploy_url} | {deploy_msg}")
 
     return jsonify(result)
 
@@ -753,16 +765,15 @@ def api_deploy_prod():
             CURRENT_ENV["env"] = old_env
             return jsonify({"ok": False, "errors": errors}), 400
 
-        deploy_ok, deploy_msg, deploy_url = deploy_to_github(
-            output_path, dc.get("repo_url", ""), dc.get("token", ""),
-            dc.get("branch", "gh-pages"), subdir,
-            commit_message=f"Deploy: PROD release [{reason}]"
+        deploy_ok, deploy_msg = deploy_site(
+            "prod", confirm=True, output_dir=str(output_path)
         )
         if not deploy_ok:
             CURRENT_ENV["env"] = old_env
             return jsonify({"ok": False, "errors": [f"部署失败: {deploy_msg}"]}), 500
 
-        _audit_log("deploy_prod", f"原因: {reason} | URL: {deploy_url}")
+        deploy_url = get_env("prod").get("site_url", "")
+        _audit_log("deploy_prod", f"原因: {reason} | URL: {deploy_url} | {deploy_msg}")
 
         return jsonify({
             "ok": True,

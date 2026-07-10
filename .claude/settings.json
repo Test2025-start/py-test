@@ -9,7 +9,17 @@
       "Read(//d/oneDrive/Desktop/**)",
       "Bash(py -3 -c \"import xlsxwriter; print\\(f'XlsxWriter {xlsxwriter.__version__}'\\)\")",
       "Bash(py -3 -m pip install xlsxwriter --quiet)",
-      "Bash(py -3 -m image_to_excel \"image_to_excel/test_images\" \"image_to_excel/test_final.xlsx\" -c 5 -sx 8 -sy 8 -w 120 -ht 120)"
+      "Bash(py -3 -m image_to_excel \"image_to_excel/test_images\" \"image_to_excel/test_final.xlsx\" -c 5 -sx 8 -sy 8 -w 120 -ht 120)",
+      "Bash(openspec new *)",
+      "Bash(openspec status *)",
+      "Bash(openspec instructions *)",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('applyRequires:', d['applyRequires']\\); print\\('isComplete:', d['isComplete']\\); [print\\(a['id'], '->', a['status']\\) for a in d['artifacts']]\")",
+      "Bash(openspec validate *)",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('applyRequires:', d['applyRequires']\\); [print\\(a['id'],'->',a['status'], 'deps:', a.get\\('missingDeps',[]\\)\\) for a in d['artifacts']]\")",
+      "Bash(cd d:/599663/tylaChoi/py-test/qrcode_landing && echo \"=== 1. 独立 SPA 部署路径：是否绕过 shared/deploy.py 直连 GitHub API? ===\" && grep -n \"api.github.com\\\\|contents/\\\\|PUT\\\\|githubDeploy\\\\|publish\\\\|deploy\" template/admin/index.html | head -15 && echo \"\" && echo \"=== 2. configurator 桌面工具是否部署/推送? ===\" && grep -n \"git push\\\\|deploy\\\\|push.*origin\\\\|subprocess.*git\\\\|github\" configurator/core.py configurator/__main__.py 2>/dev/null | head -15 && echo \"\" && echo \"=== 3. admin/_data 是否被 gitignore? \\(registry 能否跨机器共享\\) ===\" && grep -n \"_data\\\\|encryption_key\\\\|current_config\\\\|deploy_config\" ../.gitignore qrcode_landing/.gitignore .gitignore 2>/dev/null | head -20)",
+      "Read(//d/599663/tylaChoi/**)",
+      "Bash(openspec list *)",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('state:', d.get\\('state'\\)\\); print\\('progress:', d.get\\('progress'\\)\\); print\\('total tasks:', len\\(d.get\\('tasks',[]\\)\\)\\)\")"
     ]
   },
   "enabledPlugins": {}

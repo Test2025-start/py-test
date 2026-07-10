@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal
 
 set "MAIN_DIR=%~dp0..\.."
-set "SITE_DIR=%~dp0output\test_site"
+set "QL_DIR=%~dp0"
 
 :ask_message
 set "COMMIT_MSG="
@@ -23,14 +23,11 @@ git push
 
 echo.
 echo ========================================
-echo 🌐 [2/2] 推送品牌站仓库: tyla-rita-brand-site
+echo 🌐 [2/2] 部署品牌站到 PROD（护栏入口：非强推、需交互确认、部署后校验）
 echo ========================================
-cd /d "%SITE_DIR%"
-git checkout gh-pages 2>nul || git checkout -b gh-pages
-git add -A
-git commit -m "%COMMIT_MSG%"
-git push origin gh-pages --force
+cd /d "%QL_DIR%"
+python -m shared.deploy --env prod
 
 echo.
-echo ✅ 两个仓库全部推送完成!
+echo ✅ 完成! 源码已推送；品牌站经护栏入口部署（无 --force）。
 pause

@@ -15,6 +15,10 @@ qrcode_landing/configurator/dist/
 # IDE
 .idea/
 .qoder/
+.trae/
+
+# Temp / merge artifacts
+qrcode_landing/_tmp_*.js
 
 # OS / runtime
 .DS_Store

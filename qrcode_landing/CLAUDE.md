@@ -67,6 +67,14 @@ template/admin/index.html   ← 管理后台前端（纯静态 SPA）
 - `datas` 参数将 `template/` 目录打包进 exe
 - 输出名称：`QRCodeConfigurator`
 
+### 6. 环境安全护栏规则（env-safety-guardrails）
+- **环境元数据唯一权威**：`admin/_data/env_registry.json` 声明每个环境（dev/prod）的 `config_file`/`repo_url`/`branch`/`output_dir`/`deploy_config_file`。代码 MUST 从注册表读取，MUST NOT 硬编码这些值。注册表加载时 schema 校验，损坏即阻断启动。
+- **PROD 永不回退默认值**：`_load_config` 在 `env=prod` 且配置缺失/损坏时 MUST 抛错中止，绝不回退 `DEFAULT_CONFIG`（防止 "Your Brand" 覆盖线上）。DEV 可宽松回退。
+- **部署单一入口（Flask/CLI 路径）**：所有部署经 `shared/deploy.py` 的 `deploy(env, *, confirm, output_dir)` 入口，强制：目标展示、部署前 config diff、PROD 确认门、非强推、部署后校验。`push_all.bat`/`sync_dev_to_prod.py`/`/api/deploy-prod` 全部调用它。禁用 `--force`。
+- **PROD 确认门**：PROD 部署 MUST 交互确认（CLI 输入 yes）；无 `--yes` 旁路。
+- **静态部署路径护栏（独立 SPA）**：生产后台 SPA 的部署目标由 `envConfig`（URL 识别环境）锁定，操作者无法通过 localStorage 改向；`generateSite(deploy=true)` 内实现部署前 diff、PROD 显式确认、部署后回拉校验。
+- **文档单一真源**：`qrcode_landing/ARCHITECTURE.md` 与 `PROJECT_BLUEPRINT.md` 为规范源，各 skill 目录拷贝由 `scripts/sync_docs.py` 生成（勿手工编辑）；`sync_docs.py --check` 检测漂移（含 deploy_config vs registry 一致性），接入 `sync_dev_to_prod.py` 前置。
+
 ## 文件结构
 ```
 qrcode_landing/

@@ -6,6 +6,7 @@ admin/_data/audit.log
 admin/_data/users.json
 admin/_data/sessions.json
 admin/_data/.encryption_key
+admin/_data/uploads/
 
 # 输出产物
 output/

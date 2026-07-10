@@ -12,16 +12,23 @@ import re
 from pathlib import Path
 from datetime import datetime
 
-# === 路径配置 ===
-PROJECT_ROOT = Path(__file__).parent.parent
-DEV_CONFIG_PATH = PROJECT_ROOT / "admin" / "_data" / "current_config_dev.json"
-PROD_OUTPUT_DIR = PROJECT_ROOT / "output" / "test_site"
+# === 路径配置（从环境注册表读取，不硬编码）===
+import sys
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from shared.env_registry import get_env
+
+PROJECT_ROOT = Path(__file__).parent.parent          # qrcode_landing/
+PYTEST_ROOT = PROJECT_ROOT.parent                     # py-test/
+_DEV_ENV = get_env("dev")
+_PROD_ENV = get_env("prod")
+DEV_CONFIG_PATH = PROJECT_ROOT / "admin" / "_data" / _DEV_ENV["config_file"]
+PROD_OUTPUT_DIR = PYTEST_ROOT / _PROD_ENV["output_dir"]
 ASSETS_DIR = PROJECT_ROOT / "assets" / "dev_images"
 
-# PROD 部署信息
-PROD_REPO = "https://github.com/Test2025-start/tyla-rita-brand-site.git"
-PROD_BRANCH = "gh-pages"
-PROD_SITE_URL = "https://test2025-start.github.io/tyla-rita-brand-site/"
+# PROD 部署信息（从注册表）
+PROD_REPO = _PROD_ENV["repo_url"]
+PROD_BRANCH = _PROD_ENV["branch"]
+PROD_SITE_URL = _PROD_ENV.get("site_url", "")
 
 
 def load_dev_config() -> dict:
@@ -136,6 +143,15 @@ def main():
     print("=" * 60)
     print("[SYNC] DEV -> PROD Config Sync Tool")
     print("=" * 60)
+
+    # 0. 文档 drift 检测（过期则中止部署）
+    import subprocess
+    r = subprocess.run([sys.executable, str(Path(__file__).parent / "sync_docs.py"), "--check"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        print(r.stdout)
+        print("❌ 文档漂移，请先运行 `python scripts/sync_docs.py` 修正；已中止部署。")
+        return
     
     # 1. 加载 DEV 配置
     print("\n[1/5] Loading DEV config...")
@@ -181,10 +197,22 @@ def main():
     print(f"   Email:      {'[ON]' if contact.get('email',{}).get('enabled') else '[OFF]'} {contact.get('email',{}).get('address','')}")
     print(f"   Site QR:    {'[ON]' if contact.get('siteQR',{}).get('enabled') else '[OFF]'}")
     
-    print("\n[DONE] Sync complete! Next step: deploy to PROD repo")
+    print("\n[DONE] Sync complete! config.live.js 已生成到本地")
     print(f"   目标仓库: {PROD_REPO}")
     print(f"   目标分支: {PROD_BRANCH}")
     print(f"   访问地址: {PROD_SITE_URL}")
+
+    # 6. 部署到 PROD（交互确认，非强推，经 shared.deploy 护栏入口）
+    print("\n" + "=" * 60)
+    print("[DEPLOY] 部署到 PROD（经护栏入口）")
+    print("=" * 60)
+    ans = input("\n⚠️  确认部署到 PROD？输入 yes 继续，其他取消: ").strip().lower()
+    if ans != "yes":
+        print("已取消部署（config.live.js 已生成到本地，未推送）")
+        return
+    from shared.deploy import deploy
+    ok, msg = deploy("prod", confirm=True, output_dir=str(PROD_OUTPUT_DIR))
+    print(("✅ " if ok else "❌ ") + msg)
 
 
 if __name__ == "__main__":

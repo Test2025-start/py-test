@@ -297,15 +297,19 @@ push_all.bat 的问题：
 
 ---
 
-## 九、当前缺失项（已补全！）
+## 九、当前状态（env-safety-guardrails 实施后）
 
 | 项目 | 严重程度 | 状态 |
 |--------|---------|------|
-| `current_config_prod.json` | 🔴 致命 | ✅ **已创建**（从线上反向提取） |
-| `.deploy_config_prod.json` | 🔴 致命 | ✅ **已创建**（含 PROD Token） |
-| PROD/DEV 环境隔离机制 | 🟠 高 | ✅ **已加规则**（见规则4） |
-| 部署前自动对比 | 🟠 高 | ✅ **已加规则**（见规则5） |
-| 回滚机制 | 🟡 中 | 🟡 待完善（保留历史版本） |
+| `current_config_prod.json` 文件 | 🔴 致命 | ✅ 已创建（从线上反向提取） |
+| `app.py` 读错 PROD 文件名 bug | 🔴 致命 | ✅ 已修复（改读 `current_config_prod.json`，经注册表；测试验证返回 "LUXE Jewelry" 而非 "Your Brand"） |
+| PROD 永不回退 DEFAULT_CONFIG | 🔴 致命 | ✅ 已代码强制（fail-loud，缺失/损坏即抛错中止） |
+| 环境注册表 `env_registry.json` | 🟠 高 | ✅ 已建立（唯一权威 + schema 校验） |
+| 部署单一入口 + 护栏（Flask/CLI） | 🟠 高 | ✅ 已实施（`shared.deploy.deploy()`：目标展示/diff/确认门/非强推/部署后校验） |
+| `push_all.bat` 强推 PROD | 🟠 高 | ✅ 已移除 `--force`，改走护栏入口 |
+| 静态 SPA 部署护栏 | 🟠 高 | ✅ 已实施（`envConfig` URL 锁定目标 + 部署前 diff + PROD 确认 + 部署后校验） |
+| 文档单一真源 + drift 检测 | 🟠 高 | ✅ 已实施（`scripts/sync_docs.py` + `--check`） |
+| 回滚机制 | 🟡 中 | 🟡 部分完成（Flask 侧 `config_history` 已有；静态 SPA 侧待补） |
 
 ---
 

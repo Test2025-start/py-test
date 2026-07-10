@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "description": "环境元数据唯一权威来源。仅含非密信息；部署 token 仍在 admin/_data/deploy/.deploy_config_*.json。代码必须从此注册表读取环境元数据，不得硬编码。",
+  "required_fields": ["config_file", "repo_url", "branch", "output_dir", "deploy_config_file"],
+  "environments": {
+    "dev": {
+      "config_file": "current_config_dev.json",
+      "repo_url": "https://github.com/Test2025-start/dev-tyla-rita-brand-site.git",
+      "branch": "main",
+      "output_dir": "output_dev",
+      "deploy_config_file": ".deploy_config_dev.json",
+      "site_url": "https://test2025-start.github.io/dev-tyla-rita-brand-site/"
+    },
+    "prod": {
+      "config_file": "current_config_prod.json",
+      "repo_url": "https://github.com/Test2025-start/tyla-rita-brand-site.git",
+      "branch": "gh-pages",
+      "output_dir": "qrcode_landing/output/test_site",
+      "deploy_config_file": ".deploy_config_prod.json",
+      "site_url": "https://test2025-start.github.io/tyla-rita-brand-site/"
+    }
+  }
+}
