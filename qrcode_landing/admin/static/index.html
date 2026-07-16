@@ -1171,32 +1171,73 @@ async function quickDeploy(){
   if(!deployRepo||!deployToken){if(s)s.innerHTML='<span class="s-e">❌ 请先配置 GitHub 仓库和 Token</span>';toast('❌ 请先配置部署信息','error');return}
   
   const isProd=currentEnv==='production';
+  
+  if(s)s.innerHTML='<span style="color:#888">⏳ 正在准备配置...</span>';
+  
+  // 1. 拉取远程配置并合并（防多人覆盖）
+  var prepResult;
+  try{
+    prepResult=await prepareDeployConfig();
+  }catch(e){
+    if(s)s.innerHTML='<span class="s-e">❌ 配置准备失败: '+e.message+'</span>';
+    toast('❌ 配置准备失败','error');return;
+  }
+  
+  // 2. PROD 确认门
   const brand=i18nGet(currentConfig?.brand?.name)||'未配置';
   const products=(currentConfig?.products||[]).length;
-  
   const envLabel=isProd?'⚠️ 生产环境（PROD）':'灰度环境';
-  const msg=`快速更新到${envLabel}\n\n目标仓库: ${deployRepo}\n分支: ${deployBranch}\n品牌: ${brand}\n产品数: ${products} 个\n\n${isProd?'⚠️ 这是生产环境，确认快速更新配置吗？':'确认快速更新配置吗？'}`;
+  const msg=`快速更新到${envLabel}\n\n目标仓库: ${deployRepo}\n分支: ${deployBranch}\n品牌: ${brand}\n产品数: ${products} 个\n配置 diff: ${prepResult.diffMsg}\n\n${isProd?'⚠️ 这是生产环境，确认快速更新配置吗？':'确认快速更新配置吗？'}`;
   if(!confirm(msg))return;
   
-  if(s)s.innerHTML='<span style="color:#888">⏳ 正在快速更新配置...</span>';
+  if(s)s.innerHTML='<span style="color:#888">⏳ 正在生成配置文件...</span>';
   
   try{
     saveConfig();
-    const resp=await fetch('/api/quick-deploy',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({confirm:true})
-    });
-    const data=await resp.json();
     
-    if(data.ok){
-      if(s)s.innerHTML='<span class="s-s">✅ 配置更新成功！</span><br>🌐 <a href="'+(data.deploy_url||'')+'?t='+Date.now()+'" target="_blank">🔄 立即查看</a><br><span style="color:#888">⚡ 配置已秒级生效</span>';
-      toast('⚡ 配置更新成功！','success');
-      clearDirty();
-    }else{
-      if(s)s.innerHTML='<span class="s-e">❌ 更新失败: '+data.error+'</span>';
-      toast('❌ 更新失败: '+data.error,'error');
+    // 3. 生成 config.live.js 内容
+    var now=new Date();
+    var ver='v'+now.getFullYear()+(now.getMonth()+1).toString().padStart(2,'0')+now.getDate().toString().padStart(2,'0')+now.getHours().toString().padStart(2,'0')+now.getMinutes().toString().padStart(2,'0')+now.getSeconds().toString().padStart(2,'0');
+    var cfgFile='config.live.js';
+    const js=`window.SITE_CONFIG = ${JSON.stringify(currentConfig,null,2)};`;
+    const jsWithVer=`/* ${ver} */\n`+js;
+    
+    // 4. 大小预检（512KB）
+    if(js.length>524288){
+      var sizeKB=(js.length/1024).toFixed(0);
+      var b64Count=(currentConfig.products||[]).filter(function(p){return p.image&&p.image.startsWith('data:image')}).length;
+      if(s)s.innerHTML='<span class="s-e">❌ 配置文件过大 ('+sizeKB+'KB > 512KB)，无法部署。<br>原因：'+b64Count+' 张图片为 base64 内联，请重新上传至 ImgBB CDN。</span>';
+      toast('❌ 配置文件过大，请检查图片是否走了 CDN','error');return;
     }
+    
+    // 5. 直接调用 GitHub Content API 上传
+    const repoMatch=deployRepo.match(/github\.com\/([^\/]+?)\/([^\/]+?)(?:\.git)?$/);
+    if(!repoMatch){if(s)s.innerHTML='<span class="s-e">❌ 仓库 URL 格式错误</span>';toast('❌ 仓库URL格式错误','error');return}
+    const owner=repoMatch[1],repo=repoMatch[2];
+    const siteUrl='https://'+owner+'.github.io/'+repo+'/';
+    var cfgSize=(js.length/1024).toFixed(0);
+    
+    if(s)s.innerHTML='<span style="color:#888">⏳ 正在上传配置文件 ('+cfgSize+'KB)...</span>';
+    await uploadFile(owner,repo,deployBranch,cfgFile,jsWithVer,'Quick deploy: config update ['+ver+']',120);
+    
+    // 6. 部署后校验
+    var verifyMsg='';
+    try{
+      await new Promise(r=>setTimeout(r,2000));
+      var vr=await fetch(siteUrl+'config.live.js?t='+Date.now(),{cache:'no-store'});
+      if(vr.ok){var vt=await vr.text();var vm=vt.match(/SITE_CONFIG\s*=\s*([\s\S]*?);/);if(vm){
+        var vc=JSON.parse(vm[1]);
+        if(JSON.stringify(vc.brand&&vc.brand.name)!==JSON.stringify(currentConfig&&currentConfig.brand&&currentConfig.brand.name)){
+          verifyMsg='⚠️ 线上品牌字段暂不符（可能 CDN 缓存，几分钟后刷新）';
+        }
+      }}
+    }catch(e){verifyMsg='⚠️ 线上校验拉取失败（可能 CDN 延迟）'}
+    
+    // 7. 成功
+    var forceUrl=siteUrl+'?t='+Date.now();
+    if(s)s.innerHTML='<span class="s-s">✅ 配置更新成功！</span><br>🌐 <a href="'+forceUrl+'" target="_blank">🔄 立即查看</a><br><span style="color:#888">⚡ 配置已秒级生效</span>'+(verifyMsg?'<br><span style="color:#E67E22">'+verifyMsg+'</span>':'');
+    toast('⚡ 配置更新成功！','success');
+    clearDirty();
   }catch(e){
     if(s)s.innerHTML='<span class="s-e">❌ 更新失败: '+e.message+'</span>';
     toast('❌ 更新失败: '+e.message,'error');
