@@ -15,8 +15,20 @@ def get_weather(city: str) -> str:
     Returns:
         天气信息文本
     """
-    # 将在 Task 2 中实现
-    pass
+    if not city or not city.strip():
+        return "请提供城市名"
+
+    url = f"https://wttr.in/{city}?format=3&lang=zh"
+    try:
+        response = httpx.get(url, timeout=10.0)
+        if response.status_code == 200:
+            return response.text.strip()
+        elif response.status_code == 404:
+            return f"未找到城市：{city}，请检查城市名"
+        else:
+            return f"查询失败，错误码：{response.status_code}"
+    except httpx.HTTPError:
+        return "查询天气失败，请稍后重试"
 
 
 if __name__ == "__main__":
