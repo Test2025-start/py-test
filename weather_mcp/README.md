@@ -29,7 +29,7 @@ mcp dev server.py
   "mcpServers": {
     "weather": {
       "command": "python",
-      "args": ["D:/599663/tylaChoi/py-test/weather_mcp/server.py"]
+      "args": ["/absolute/path/to/weather_mcp/server.py"]
     }
   }
 }

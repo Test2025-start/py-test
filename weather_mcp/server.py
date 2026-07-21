@@ -2,6 +2,7 @@
 
 import httpx
 from mcp.server.fastmcp import FastMCP
+from urllib.parse import quote
 
 mcp = FastMCP("weather")
 
@@ -19,7 +20,7 @@ def get_weather(city: str) -> str:
     if not city or not city.strip():
         return "请提供城市名"
 
-    url = f"https://wttr.in/{city}?format=3&lang=zh"
+    url = f"https://wttr.in/{quote(city)}?format=3&lang=zh"
     try:
         response = httpx.get(url, timeout=10.0)
         if response.status_code == 200:
