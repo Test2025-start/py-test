@@ -6,6 +6,7 @@ from mcp.server.fastmcp import FastMCP
 mcp = FastMCP("weather")
 
 
+@mcp.tool()
 def get_weather(city: str) -> str:
     """查询指定城市的实时天气。
 
