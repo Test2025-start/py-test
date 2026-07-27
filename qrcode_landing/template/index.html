@@ -168,26 +168,7 @@
   </div>
 
   <!-- ============ Config (带版本号防缓存) ============ -->
-  <script>
-    (function() {
-      var script = document.createElement('script');
-      script.src = 'config.js?v=' + Date.now();
-      script.onload = function() {
-        if (window.SITE_CONFIG && window.SITE_CONFIG._version) {
-          console.log('Site config loaded, version:', window.SITE_CONFIG._version);
-        }
-      };
-      script.onerror = function() {
-        console.error('Failed to load config.js, retrying...');
-        setTimeout(function() {
-          var retryScript = document.createElement('script');
-          retryScript.src = 'config.js?v=' + Date.now();
-          document.head.appendChild(retryScript);
-        }, 2000);
-      };
-      document.head.appendChild(script);
-    })();
-  </script>
+  <script src="config.js?v=20260716122718"></script>
 
   <!-- ============ I18N Translations ============ -->
   <script src="js/i18n.js?v=20260716"></script>

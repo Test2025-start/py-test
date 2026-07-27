@@ -2,23 +2,52 @@
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
 
 # Build artifacts
 build/
+dist/
+*.exe
 image_to_excel/test_images/
+image_to_excel/dist/
 
 # Generated output
 output/
 output_dev/
 qrcode_landing/configurator/dist/
+qrcode_landing/output/
+qrcode_landing/test_output/
 
 # IDE
 .idea/
 .qoder/
 .trae/
+.vscode/
+
+# Agent tools
+.agents/
+.claude/
+.codebuddy/
+.cursor/
+.superpowers/
 
 # Temp / merge artifacts
 qrcode_landing/_tmp_*.js
+_wb_*.json
+*.spec
+*.bat
+*.log
+*.html
+lineage_run.log
+spark_ui_analysis_report.html
+
+# Temporary scripts
+_download_images.py
+download_test_images.py
+test_imgbb_upload.py
+
+# MCP config
+.mcp.json
 
 # OS / runtime
 .DS_Store
@@ -27,4 +56,5 @@ Thumbs.db
 # Large files
 *.xlsx
 *.png
+*.jpg
 release/*.zip
