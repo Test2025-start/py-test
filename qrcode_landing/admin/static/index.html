@@ -784,6 +784,8 @@ async function loadConfig(){
   var cfgUrl='../config.js?t='+Date.now();
   var loaded=false;
   try{var r=await fetch(cfgUrl);if(r.ok){var t=await r.text();var m=t.match(/SITE_CONFIG\s*=\s*([\s\S]*?);/);if(m){siteConfig=JSON.parse(m[1]);loaded=true}}}catch(e){}
+  // 容错：非贪婪正则可能在 dataURL 的 ';' 处提前截断，回退到贪婪匹配整段
+  if(!loaded){try{var r2=await fetch(cfgUrl);if(r2.ok){var t2=await r2.text();var m2=t2.match(/SITE_CONFIG\s*=\s*([\s\S]*)\s*;\s*$/);if(m2){siteConfig=JSON.parse(m2[1]);loaded=true}}}catch(e2){}}
   if(!loaded)siteConfig=JSON.parse(JSON.stringify(DEFAULT_CONFIG));
   cachedConfig=JSON.parse(JSON.stringify(siteConfig));
   currentConfig=JSON.parse(JSON.stringify(siteConfig||DEFAULT_CONFIG));
@@ -808,7 +810,7 @@ async function initConfigFromRemote(){
     var rr=await fetch(targetSite+'config.live.js?t='+Date.now(),{cache:'no-store'});
     if(rr.ok){
       var rt=await rr.text();
-      var rm=rt.match(/SITE_CONFIG\s*=\s*([\s\S]*?);/);
+      var rm=rt.match(/SITE_CONFIG\s*=\s*([\s\S]*)\s*;\s*$/);
       if(rm){
         var remoteConfig=JSON.parse(rm[1]);
         saveLocal('config',remoteConfig);
@@ -1255,7 +1257,7 @@ async function quickDeploy(){
     try{
       await new Promise(r=>setTimeout(r,2000));
       var vr=await fetch(siteUrl+'config.live.js?t='+Date.now(),{cache:'no-store'});
-      if(vr.ok){var vt=await vr.text();var vm=vt.match(/SITE_CONFIG\s*=\s*([\s\S]*?);/);if(vm){
+      if(vr.ok){var vt=await vr.text();var vm=vt.match(/SITE_CONFIG\s*=\s*([\s\S]*)\s*;\s*$/);if(vm){
         var vc=JSON.parse(vm[1]);
         if(JSON.stringify(vc.brand&&vc.brand.name)!==JSON.stringify(currentConfig&&currentConfig.brand&&currentConfig.brand.name)){
           verifyMsg='⚠️ 线上品牌字段暂不符（可能 CDN 缓存，几分钟后刷新）';
@@ -1354,7 +1356,7 @@ async function prepareDeployConfig(){
   if(targetSite){
     try{
       var rr=await fetch(targetSite+'config.live.js?t='+Date.now(),{cache:'no-store'});
-      if(rr.ok){var rt=await rr.text();var rm=rt.match(/SITE_CONFIG\s*=\s*([\s\S]*?);/);if(rm){remoteConfig=JSON.parse(rm[1]);}}
+      if(rr.ok){var rt=await rr.text();var rm=rt.match(/SITE_CONFIG\s*=\s*([\s\S]*)\s*;\s*$/);if(rm){remoteConfig=JSON.parse(rm[1]);}}
     }catch(e){}
   }
   var deleteMode=false;
@@ -1449,7 +1451,7 @@ async function generateSite(deploy){
       if(siteUrl){
         try{await new Promise(r=>setTimeout(r,2000));
           var vr=await fetch(siteUrl+'config.live.js?t='+Date.now(),{cache:'no-store'});
-          if(vr.ok){var vt=await vr.text();var vm=vt.match(/SITE_CONFIG\s*=\s*([\s\S]*?);/);if(vm){
+          if(vr.ok){var vt=await vr.text();var vm=vt.match(/SITE_CONFIG\s*=\s*([\s\S]*)\s*;\s*$/);if(vm){
             var vc=JSON.parse(vm[1]);
             if(JSON.stringify(vc.brand&&vc.brand.name)!==JSON.stringify(currentConfig&&currentConfig.brand&&currentConfig.brand.name)){
               verifyMsg='⚠️ 线上品牌字段暂不符（可能 CDN 缓存，几分钟后刷新）';

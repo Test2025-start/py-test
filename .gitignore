@@ -30,6 +30,16 @@ qrcode_landing/test_output/
 .codebuddy/
 .cursor/
 .superpowers/
+.playwright-mcp/
+.zcode/
+
+# Node.js
+node_modules/
+package-lock.json
+package.json
+
+# Temporary projects
+jewelry-store/
 
 # Temp / merge artifacts
 qrcode_landing/_tmp_*.js
